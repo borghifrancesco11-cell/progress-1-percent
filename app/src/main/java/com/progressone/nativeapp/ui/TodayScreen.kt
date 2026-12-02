@@ -200,8 +200,8 @@ fun TodayScreen(
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Date header
         item {
@@ -222,11 +222,11 @@ fun TodayScreen(
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(18.dp),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    ProgressRing(animatedScore / 100f, Modifier.size(112.dp), sizeDp = 112.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ProgressRing(animatedScore / 100f, Modifier.size(96.dp), sizeDp = 96.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Eyebrow("TODAY'S SCORE", Mint)
                         Text(
                             "$animatedScore / 100",
@@ -243,9 +243,9 @@ fun TodayScreen(
                         )
                     }
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
                 HorizontalDivider(color = GlassLight)
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     SmallStat(
                         "GOALS",
@@ -262,6 +262,11 @@ fun TodayScreen(
                     )
                 }
             }
+        }
+
+        // ---- ORCHESTRATOR COACH: what to improve next ----
+        item {
+            CoachCard(insight = coachInsight, onAction = onOpen)
         }
 
         // ---- SLIDE BAR: 4 menus, each with 2 logically paired features ----
@@ -440,7 +445,7 @@ private fun HomeRow(name: String, icon: ImageVector, subtitle: String, onClick: 
 
 @Composable
 private fun HomeTile(module: HomeModule, modifier: Modifier, onClick: () -> Unit) {
-    FrostCard(modifier.heightIn(min = 152.dp), onClick = onClick) {
+    FrostCard(modifier.heightIn(min = 122.dp), onClick = onClick) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

@@ -294,6 +294,32 @@ private fun GymOverview(
         }
 
         item {
+            FrostCard(Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Eyebrow("FREE SESSION", Ice)
+                        Text("Open Gym", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Build your workout live: add exercises, sets and weights.", style = MaterialTheme.typography.bodySmall, color = Mist)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    FilledTonalButton(onClick = {
+                        onStart(
+                            JSONObject()
+                                .put("id", "open_gym")
+                                .put("name", "Open Gym")
+                                .put("type", discipline)
+                                .put("exercises", JSONArray())
+                        )
+                    }) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Open")
+                    }
+                }
+            }
+        }
+
+        item {
             SectionHeading("Recommended for you", recommendationTag)
         }
 
@@ -451,6 +477,17 @@ private fun GymSession(
     val totalSets = exercises.sumOf { it.sets.size }
     val doneSets = exercises.sumOf { exercise -> exercise.sets.count { it.done } }
     val volume = exercises.sumOf { exercise -> exercise.sets.filter { it.done }.sumOf { it.reps * it.weight } }
+    var showAddExercise by remember { mutableStateOf(false) }
+
+    fun addSet(exIndex: Int) {
+        val updatedExercises = workingState.exercises.mapIndexed { i, exercise ->
+            if (i != exIndex) exercise else {
+                val templateSet = exercise.sets.lastOrNull() ?: GymSet(reps = 10, weight = 0.0, done = false)
+                exercise.copy(sets = exercise.sets + templateSet.copy(done = false))
+            }
+        }
+        publish(workingState.copy(exercises = updatedExercises))
+    }
 
     fun toggle(exIndex: Int, setIndex: Int) {
         val updatedExercises = workingState.exercises.mapIndexed { i, exercise ->
@@ -599,7 +636,34 @@ private fun GymSession(
                             }
                         }
                     }
+                    TextButton(
+                        onClick = { addSet(exIndex) },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Add set")
+                    }
                 }
+            }
+        }
+
+        if (exercises.isEmpty()) {
+            item {
+                EmptyPanel("Open Gym ready", "Add your first exercise to start logging sets and weights.") {
+                    showAddExercise = true
+                }
+            }
+        }
+
+        item {
+            OutlinedButton(
+                onClick = { showAddExercise = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Rounded.Add, contentDescription = null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Add exercise")
             }
         }
 
@@ -640,6 +704,52 @@ private fun GymSession(
         }
 
         item { Spacer(Modifier.height(16.dp)) }
+    }
+
+    if (showAddExercise) {
+        var exName by remember { mutableStateOf("") }
+        var setsText by remember { mutableStateOf("3") }
+        var repsText by remember { mutableStateOf("10") }
+        var weightText by remember { mutableStateOf("20") }
+        var restText by remember { mutableStateOf("90") }
+        var isBodyweight by remember { mutableStateOf(false) }
+        BottomSheetFrame("Add exercise", { showAddExercise = false }) {
+            FormField("Exercise name", exName, { exName = it })
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FormField("Sets", setsText, { setsText = it.take(2) }, Modifier.weight(1f))
+                FormField("Reps", repsText, { repsText = it.take(3) }, Modifier.weight(1f))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Bodyweight", Modifier.weight(1f))
+                Switch(checked = isBodyweight, onCheckedChange = { isBodyweight = it })
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!isBodyweight) {
+                    FormField("Weight (kg)", weightText, { weightText = it.take(6) }, Modifier.weight(1f))
+                }
+                FormField("Rest (sec)", restText, { restText = it.take(4) }, Modifier.weight(1f))
+            }
+            val parsedSets = setsText.toIntOrNull()?.coerceIn(1, 20) ?: 0
+            val parsedReps = repsText.toIntOrNull()?.coerceIn(1, 200) ?: 0
+            val parsedWeight = if (isBodyweight) 0.0 else weightText.cleanNumber().coerceAtLeast(0.0)
+            val parsedRest = restText.toIntOrNull()?.coerceIn(0, 600) ?: 90
+            Button(
+                onClick = {
+                    val newEx = GymExercise(
+                        name = exName.trim(),
+                        rest = parsedRest,
+                        bodyweight = isBodyweight,
+                        sets = List(parsedSets) { GymSet(reps = parsedReps, weight = parsedWeight, done = false) }
+                    )
+                    publish(workingState.copy(exercises = workingState.exercises + newEx))
+                    showAddExercise = false
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = exName.isNotBlank() && parsedSets > 0 && parsedReps > 0
+            ) {
+                Text("Add to workout")
+            }
+        }
     }
 }
 
