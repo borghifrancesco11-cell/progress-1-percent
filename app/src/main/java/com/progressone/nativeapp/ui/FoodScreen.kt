@@ -368,9 +368,9 @@ fun FoodScreen(
                     aiModelState = "failed"
                     aiAvailable = false
                 }
-            } catch (e: Exception) {
+            } catch (t: Throwable) {
                 if (requestId == recognitionRequestId) {
-                    aiStatusMessage = "AI analysis error: ${e.localizedMessage ?: "Processing error"}"
+                    aiStatusMessage = "AI analysis error: ${t.localizedMessage ?: t.javaClass.simpleName}"
                 }
             } finally {
                 if (requestId == recognitionRequestId) aiRunning = false
@@ -544,17 +544,22 @@ fun FoodScreen(
 
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val capturedName = pendingCameraName
-        val capturedFile = store.photoFile(capturedName)
-        if (ok && capturedName.isNotBlank() && capturedFile != null && capturedFile.isFile && capturedFile.length() > 0L) {
-            markUnsavedPhoto(capturedName)
-            photo = capturedName
-            showEditor = true
-            runAiRecognition(capturedName)
-        } else {
-            store.cleanupUnreferencedPhoto(capturedName)
-            if (ok) aiStatusMessage = "The camera did not return a readable photo."
-        }
         pendingCameraName = ""
+        runCatching {
+            val capturedFile = store.photoFile(capturedName)
+            if (ok && capturedName.isNotBlank() && capturedFile != null && capturedFile.isFile && capturedFile.length() > 0L) {
+                markUnsavedPhoto(capturedName)
+                photo = capturedName
+                showEditor = true
+                runAiRecognition(capturedName)
+            } else {
+                if (capturedName.isNotBlank()) store.cleanupUnreferencedPhoto(capturedName)
+                if (ok) aiStatusMessage = "The camera did not return a readable photo."
+            }
+        }.onFailure { err ->
+            if (capturedName.isNotBlank()) runCatching { store.cleanupUnreferencedPhoto(capturedName) }
+            aiStatusMessage = "Camera result error: ${err.localizedMessage ?: err.javaClass.simpleName}"
+        }
     }
 
     fun startCamera() {

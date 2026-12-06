@@ -9,3 +9,6 @@
 -allowaccessmodification
 
 -keepattributes Exceptions,InnerClasses,Signature,RuntimeVisibleAnnotations,AnnotationDefault,SourceFile,LineNumberTable
+
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
