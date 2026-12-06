@@ -167,7 +167,7 @@ jobs:
           arch: x86_64
           profile: medium_phone
           disable-animations: true
-          emulator-boot-timeout-seconds: 900
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew --no-daemon --dependency-verification strict connectedDebugAndroidTest
 

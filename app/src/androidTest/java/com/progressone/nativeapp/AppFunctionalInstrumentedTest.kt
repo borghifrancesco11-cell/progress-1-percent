@@ -78,7 +78,7 @@ class AppFunctionalInstrumentedTest {
         store.put("sleep", LocalStore.obj("date" to today, "minutes" to 460, "quality" to 4))
         val tracker = LocalStore.obj("id" to "test_hydration", "name" to "Hydration", "target" to 2.0, "unit" to "L")
         store.put("tracker", tracker)
-        store.put("log", LocalStore.obj("trackerId" to "test_hydration", "date" to today, "value" to 2.0))
+        store.saveEntry("test_hydration", today, 2.0, "done")
         store.put("task", LocalStore.obj("title" to "Review PR", "dueDate" to today, "done" to false))
         val subj = LocalStore.obj("id" to "test_math", "name" to "Math")
         store.put("subject", subj)
