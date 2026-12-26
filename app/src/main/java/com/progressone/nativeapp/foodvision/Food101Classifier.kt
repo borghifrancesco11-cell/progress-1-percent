@@ -13,6 +13,8 @@ import kotlinx.coroutines.withContext
 import java.io.Closeable
 import java.io.File
 import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import java.nio.FloatBuffer
 import java.security.MessageDigest
 import kotlin.math.exp
@@ -24,13 +26,15 @@ import kotlin.math.exp
  * Input: "pixel_values" [1, 3, 224, 224] RGB, normalized with ImageNet mean/std.
  * Output: "logits" [1, 101] float logits.
  *
- * The model ships inside the APK as an uncompressed asset. ONNX Runtime needs a real
- * file on disk, so the asset is materialised once into the app's private storage and
- * reused afterwards. Preparation is retryable: a transient failure (for example a full
- * disk) never poisons the session for the rest of the process lifetime.
+ * To keep the APK slim (~35 MB instead of ~388 MB), the model is downloaded on demand
+ * into app-private storage (noBackupFilesDir) with exact byte-size and SHA-256 verification.
+ * If an APK still bundles the asset, it is materialized automatically as a fallback.
  */
 class Food101Classifier private constructor(context: Context) : Closeable {
     data class Prediction(val label: String, val confidence: Float)
+    class ModelNotDownloadedException(
+        message: String = "Food Vision AI model (~336 MB) is not downloaded yet. Tap Download in Food to install it once."
+    ) : IllegalStateException(message)
 
     private val environment = OrtEnvironment.getEnvironment()
     private val options = OrtSession.SessionOptions().apply {
@@ -130,6 +134,8 @@ class Food101Classifier private constructor(context: Context) : Closeable {
     companion object {
         const val MODEL_FILE = "swin_food101_fp32.onnx"
         const val LABELS_FILE = "food101_labels.txt"
+        const val MODEL_URL =
+            "https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8/onnx/model.onnx"
         const val MODEL_SIZE_BYTES: Long = 352_389_545L
         const val MODEL_SHA256: String = "f79aefaa7af43b7a11ae47267a8f733cb1152dec223d4d3db8fc95ab5dc44a83"
         private const val TAG = "FoodVision"
@@ -138,6 +144,121 @@ class Food101Classifier private constructor(context: Context) : Closeable {
         private var instance: Food101Classifier? = null
 
         private val lock = Mutex()
+
+        /** True when the model is already downloaded on disk or bundled in APK assets. */
+        fun isModelInstalled(context: Context): Boolean {
+            val target = File(context.applicationContext.noBackupFilesDir, MODEL_FILE)
+            if (target.isFile && target.length() == MODEL_SIZE_BYTES) return true
+            return assetLength(context.applicationContext) == MODEL_SIZE_BYTES
+        }
+
+        /** True when a local downloaded copy exists in app-private storage (can be deleted to reclaim space). */
+        fun isDownloadedFile(context: Context): Boolean {
+            val target = File(context.applicationContext.noBackupFilesDir, MODEL_FILE)
+            return target.isFile && target.length() == MODEL_SIZE_BYTES
+        }
+
+        /** Downloads the pinned Food-101 ONNX model over HTTPS with exact size and SHA-256 verification. */
+        suspend fun downloadModel(
+            context: Context,
+            onProgress: (Float) -> Unit = {},
+        ): Result<File> = withContext(Dispatchers.IO) {
+            lock.withLock {
+                runCatching {
+                    val appContext = context.applicationContext
+                    val directory = appContext.noBackupFilesDir
+                    if (!directory.exists()) directory.mkdirs()
+                    val target = File(directory, MODEL_FILE)
+                    if (target.isFile && target.length() == MODEL_SIZE_BYTES && sha256(target) == MODEL_SHA256) {
+                        onProgress(1f)
+                        return@runCatching target
+                    }
+
+                    val usable = directory.usableSpace
+                    if (usable < MODEL_SIZE_BYTES + MIN_FREE_BYTES) {
+                        throw IllegalStateException(
+                            "Not enough free space for the AI model (need ${MODEL_SIZE_BYTES / 1024 / 1024} MB, " +
+                                "available ${usable / 1024 / 1024} MB)"
+                        )
+                    }
+
+                    val temporary = File(directory, "$MODEL_FILE.part")
+                    temporary.delete()
+                    var connection: HttpURLConnection? = null
+                    try {
+                        connection = (URL(MODEL_URL).openConnection() as HttpURLConnection).apply {
+                            instanceFollowRedirects = true
+                            connectTimeout = 20_000
+                            readTimeout = 30_000
+                            setRequestProperty("User-Agent", "Progress1Percent-Android")
+                        }
+                        val code = connection.responseCode
+                        if (code !in 200..299) {
+                            throw IllegalStateException("Model download failed (HTTP $code)")
+                        }
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        var totalRead = 0L
+                        var lastReported = -1
+                        connection.inputStream.use { input ->
+                            FileOutputStream(temporary).use { output ->
+                                val buffer = ByteArray(256 * 1024)
+                                while (true) {
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    if (count > 0) {
+                                        output.write(buffer, 0, count)
+                                        digest.update(buffer, 0, count)
+                                        totalRead += count
+                                        val pct = ((totalRead * 100L) / MODEL_SIZE_BYTES).toInt().coerceIn(0, 99)
+                                        if (pct != lastReported) {
+                                            lastReported = pct
+                                            onProgress(pct / 100f)
+                                        }
+                                    }
+                                }
+                                output.flush()
+                            }
+                        }
+                        if (totalRead != MODEL_SIZE_BYTES || temporary.length() != MODEL_SIZE_BYTES) {
+                            throw IllegalStateException(
+                                "Incomplete AI model download ($totalRead of $MODEL_SIZE_BYTES bytes)"
+                            )
+                        }
+                        val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+                        if (actualHash != MODEL_SHA256) {
+                            throw IllegalStateException("AI model integrity verification failed")
+                        }
+                        if (!temporary.renameTo(target)) {
+                            target.delete()
+                            if (!temporary.renameTo(target)) {
+                                throw IllegalStateException("Could not install the AI model file")
+                            }
+                        }
+                        onProgress(1f)
+                        Log.i(TAG, "Food vision model downloaded and verified (${target.length() / 1024 / 1024} MB)")
+                        target
+                    } catch (e: Throwable) {
+                        temporary.delete()
+                        throw e
+                    } finally {
+                        connection?.disconnect()
+                    }
+                }.onFailure { Log.e(TAG, "Food vision model download failed", it) }
+            }
+        }
+
+        /** Deletes the on-demand downloaded model file to reclaim ~336 MB of device storage. */
+        suspend fun deleteDownloadedModel(context: Context) = withContext(Dispatchers.IO) {
+            lock.withLock {
+                instance?.let {
+                    runCatching { it.close() }
+                    instance = null
+                }
+                val directory = context.applicationContext.noBackupFilesDir
+                File(directory, MODEL_FILE).delete()
+                File(directory, "$MODEL_FILE.part").delete()
+            }
+        }
 
         /**
          * Returns a ready classifier, preparing the model on first use.
@@ -165,19 +286,23 @@ class Food101Classifier private constructor(context: Context) : Closeable {
             }
         }
 
-        /** Copies the asset model to private storage so ONNX Runtime can mmap it. */
+        /** Returns the verified local model file, or materializes a bundled asset if present. */
         private fun materializeModel(context: Context): File {
             val directory = context.noBackupFilesDir
             if (!directory.exists()) directory.mkdirs()
             val target = File(directory, MODEL_FILE)
 
-            val expected = assetLength(context)
-            if (target.isFile && expected > 0 && target.length() == expected && sha256(target) == MODEL_SHA256) {
+            if (target.isFile && target.length() == MODEL_SIZE_BYTES && sha256(target) == MODEL_SHA256) {
                 return target
             }
 
+            val expected = assetLength(context)
+            if (expected <= 0L) {
+                throw ModelNotDownloadedException()
+            }
+
             val usable = directory.usableSpace
-            if (expected > 0 && usable < expected + MIN_FREE_BYTES) {
+            if (usable < expected + MIN_FREE_BYTES) {
                 throw IllegalStateException(
                     "Not enough free space for the AI model (need ${expected / 1024 / 1024} MB, " +
                         "available ${usable / 1024 / 1024} MB)"
@@ -192,11 +317,6 @@ class Food101Classifier private constructor(context: Context) : Closeable {
                         input.copyTo(output, bufferSize = 256 * 1024)
                         output.flush()
                     }
-                }
-                if (expected > 0 && temporary.length() != expected) {
-                    throw IllegalStateException(
-                        "Incomplete AI model download (${temporary.length()} of $expected bytes)"
-                    )
                 }
                 if (temporary.length() != MODEL_SIZE_BYTES || sha256(temporary) != MODEL_SHA256) {
                     throw IllegalStateException("AI model integrity verification failed")

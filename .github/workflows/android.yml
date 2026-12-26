@@ -112,7 +112,7 @@ jobs:
           printf 'sdk.dir=%s\n' "$sdk_root" > local.properties
           printf 'ANDROID_SDK_PATH=%s\n' "$sdk_root" >> "$GITHUB_ENV"
 
-      - name: Download e verifica dei modelli ONNX
+      - name: Verifica modelli ONNX (APK slim + macro estimator)
         shell: bash
         run: |
           set -euo pipefail
@@ -122,16 +122,8 @@ jobs:
             exit 1
           fi
 
-          chmod +x scripts/download_food_model.sh
-          ./scripts/download_food_model.sh
-
-          test -f "$MODEL_PATH"
-          actual_size="$(stat -c '%s' "$MODEL_PATH")"
-          if [[ "$actual_size" != "$MODEL_SIZE_BYTES" ]]; then
-            echo "::error::Dimensione inattesa del modello Food-101: $actual_size byte (attesi $MODEL_SIZE_BYTES)"
-            exit 1
-          fi
-          printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_PATH" | sha256sum --check --strict
+          # Food-101 (~336 MB) is downloaded on demand in-app to keep the APK lightweight (~35 MB).
+          rm -f "$MODEL_PATH"
 
           test -f "$MACRO_MODEL_PATH"
           actual_macro_size="$(stat -c '%s' "$MACRO_MODEL_PATH")"

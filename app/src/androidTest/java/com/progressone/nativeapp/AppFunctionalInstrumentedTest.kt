@@ -58,7 +58,12 @@ class AppFunctionalInstrumentedTest {
         runBlocking {
             assertTrue(MacroModel.prepare(context))
             assertTrue(MacroModel.isReady())
-            assertTrue(Food101Classifier.prepare(context).isSuccess)
+            val visionResult = Food101Classifier.prepare(context)
+            if (Food101Classifier.isModelInstalled(context)) {
+                assertTrue(visionResult.isSuccess)
+            } else {
+                assertTrue(visionResult.exceptionOrNull() is Food101Classifier.ModelNotDownloadedException)
+            }
         }
         store.put(
             "food",

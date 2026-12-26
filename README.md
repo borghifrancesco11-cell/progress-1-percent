@@ -49,8 +49,8 @@ All intelligence runs locally on your phone with zero API keys or cloud uploads:
 
 | # | Component | Runtime | Purpose |
 |---|-----------|---------|---------|
-| 1 | **Swin Transformer Food-101** | ONNX Runtime (on-device) | Classifies dishes across 101 Food-101 categories |
-| 2 | **Macro Estimator MLP** | ONNX Runtime (on-device) | Estimates calories, protein, carbs, fat, and portion size |
+| 1 | **Swin Transformer Food-101** | ONNX Runtime (optional on-demand download, 336 MB, SHA-256 verified) | Classifies dishes across 101 Food-101 categories without bloating the ~35 MB APK |
+| 2 | **Macro Estimator MLP** | ONNX Runtime (bundled, ~7 MB) | Estimates calories, protein, carbs, fat, and portion size |
 | 3 | **Local Coach Engine** | Deterministic Kotlin (`ProgressIntelligence`) | Generates contextual on-device guidance in Food, Gym, and Calendar |
 
 ---

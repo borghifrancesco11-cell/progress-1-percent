@@ -147,16 +147,24 @@ fun FoodScreen(
         )
     }
 
-    // Preload the ONNX model in the background when entering the Food screen.
-    // The first launch copies the 336 MB model into private storage, so this can
-    // take a while; recognition waits for it instead of failing.
+    var aiDownloadProgress by remember { mutableStateOf<Float?>(null) }
+    var aiDownloadError by remember { mutableStateOf("") }
+
+    // Preload the ONNX models when entering the Food screen.
+    // MacroModel (~7 MB) is always bundled; Food101Classifier (~336 MB) is optional on-demand.
     LaunchedEffect(Unit) {
         MacroModel.prepare(context)
-        val result = Food101Classifier.prepare(context)
-        aiAvailable = result.isSuccess
-        aiModelState = if (result.isSuccess) "ready" else "failed"
-        if (result.isFailure) {
-            aiStatusMessage = "AI food recognition unavailable: ${result.exceptionOrNull()?.message ?: "model error"}"
+        val installed = withContext(Dispatchers.IO) { Food101Classifier.isModelInstalled(context) }
+        if (!installed) {
+            aiAvailable = false
+            aiModelState = "not_downloaded"
+        } else {
+            val result = Food101Classifier.prepare(context)
+            aiAvailable = result.isSuccess
+            aiModelState = if (result.isSuccess) "ready" else "failed"
+            if (result.isFailure) {
+                aiStatusMessage = "AI food recognition unavailable: ${result.exceptionOrNull()?.message ?: "model error"}"
+            }
         }
     }
 
@@ -695,6 +703,66 @@ fun FoodScreen(
 
         item {
             CoachCard(insight = coachInsight, onAction = onOpen)
+        }
+
+        if (aiModelState == "not_downloaded" || aiDownloadProgress != null) {
+            item {
+                FrostCard(Modifier.fillMaxWidth()) {
+                    Eyebrow("OPTIONAL ON-DEVICE VISION AI · 336 MB", Ice)
+                    Text(
+                        "Photo dish recognition is downloaded on demand to keep the app lightweight. Barcode scanning, Macro AI and manual entry already work offline.",
+                        color = Mist,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    val progress = aiDownloadProgress
+                    if (progress != null) {
+                        Spacer(Modifier.height(6.dp))
+                        LinearProgressIndicator(
+                            progress = { progress.coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(7.dp),
+                            color = Mint
+                        )
+                        Text(
+                            "Downloading & verifying SHA-256… ${(progress * 100).roundToInt()}%",
+                            color = Ice,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    } else {
+                        if (aiDownloadError.isNotBlank()) {
+                            Text(
+                                aiDownloadError,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                aiDownloadError = ""
+                                aiDownloadProgress = 0f
+                                scope.launch {
+                                    val downloaded = Food101Classifier.downloadModel(context) { pct ->
+                                        aiDownloadProgress = pct
+                                    }
+                                    if (downloaded.isSuccess) {
+                                        val ready = Food101Classifier.prepare(context)
+                                        aiAvailable = ready.isSuccess
+                                        aiModelState = if (ready.isSuccess) "ready" else "failed"
+                                        if (ready.isFailure) {
+                                            aiDownloadError = ready.exceptionOrNull()?.message ?: "Failed to initialize model"
+                                        }
+                                    } else {
+                                        aiDownloadError = downloaded.exceptionOrNull()?.message ?: "Download failed"
+                                    }
+                                    aiDownloadProgress = null
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Download Food Vision AI (336 MB)")
+                        }
+                    }
+                }
+            }
         }
 
         item {
