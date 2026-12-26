@@ -49,23 +49,59 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                     Text("Your goals, one quiet space. All from Home.", color = Mist)
                 }
                 1 -> {
-                    Text("Choose your modules", style = MaterialTheme.typography.headlineMedium,
+                    Text("Choose your focus", style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold)
-                    Text("Turn off anything you don't need. Your records are never deleted.", color = Mist)
+                    Text("Start with a focused preset or customize individual modules. Your records are never deleted.", color = Mist)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ModulePreferences.presets.chunked(2).forEach { rowPresets ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                rowPresets.forEach { preset ->
+                                    OutlinedButton(
+                                        onClick = {
+                                            ModulePreferences.main
+                                                .filter { ModulePreferences.canDisable(it.id) }
+                                                .forEach { mod ->
+                                                    store.setModuleEnabled(mod.id, mod.id in preset.enabledModules)
+                                                }
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(preset.title, fontWeight = FontWeight.SemiBold)
+                                            Text(
+                                                preset.subtitle,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Mist,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = GlassLight)
                     ModulePreferences.main.filter { it.id !in listOf("track", "today") }.forEach { option ->
                         val revision = store.revision
                         val checked = remember(revision) { store.moduleSelected(option.id) }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(option.title, Modifier.weight(1f))
+                            Column(Modifier.weight(1f)) {
+                                Text(option.title, fontWeight = FontWeight.Medium)
+                                Text(option.description, style = MaterialTheme.typography.bodySmall, color = Mist)
+                            }
                             Switch(checked = checked,
                                 onCheckedChange = { store.setModuleEnabled(option.id, it) })
                         }
                     }
                 }
-                2 -> {
+                else -> {
                     Text("Tell us about yourself", style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold)
-                    Text("Your height and weight help the food scanner estimate portions automatically.", color = Mist)
+                    Text("Your height and weight help estimate BMI, workout templates and food portions.", color = Mist)
                     FormField("Height (cm)", heightCm, { heightCm = it.take(4) },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                     FormField("Weight (kg)", weightKg, { weightKg = it.take(5) },
@@ -78,12 +114,6 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                }
-                else -> {
-                    Text("Ready to begin", style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold)
-                    Text("Create a goal, record progress, and see your score out of 100.", color = Mist)
-                    Text("English · Light / OLED Dark · Local data", color = Ice)
                 }
             }
         }

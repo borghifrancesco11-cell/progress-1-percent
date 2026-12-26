@@ -106,6 +106,23 @@ object SocialUtils {
         }
     }
 
+    fun isPackageInstalled(context: Context, packageName: String): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    packageName,
+                    android.content.pm.PackageManager.PackageInfoFlags.of(0)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(packageName, 0)
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun usageMinutesToday(context: Context, packageName: String): Int {
         if (!hasUsagePermission(context)) return 0
         return try {
@@ -117,35 +134,48 @@ object SocialUtils {
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
             }
+            val startOfDay = calendar.timeInMillis
             val stats = manager.queryUsageStats(
                 UsageStatsManager.INTERVAL_DAILY,
-                calendar.timeInMillis,
+                startOfDay,
                 System.currentTimeMillis()
             ) ?: return 0
-            val millis = stats.firstOrNull { it.packageName == packageName }?.totalTimeInForeground ?: 0L
+            val millis = stats
+                .filter { it.packageName == packageName && it.lastTimeUsed >= startOfDay }
+                .sumOf { it.totalTimeInForeground }
             (millis / 60000L).toInt()
         } catch (_: Exception) {
             0
         }
     }
 
-    /** null when the module must not contribute to the weekly score (off / no permission). */
-    fun score(context: Context, store: LocalStore): Int? {
-        if (store.setting("social_master", "true") != "true") return null
-        if (!hasUsagePermission(context)) return null
-        val apps = loadApps(store).filter { it.enabled && it.limitMinutes > 0 }
-        if (apps.isEmpty()) return null
-        val perApp = apps.map { app ->
-            val used = usageMinutesToday(context, app.packageName)
-            if (used <= app.limitMinutes) 100.0
-            else (100.0 - (used - app.limitMinutes).toDouble() / app.limitMinutes * 100.0).coerceAtLeast(0.0)
+    /** Pure scoring helper: each pair is (usedMinutes, limitMinutes). Returns null if empty. */
+    internal fun calculateScore(usagesWithLimits: List<Pair<Int, Int>>): Int? {
+        val valid = usagesWithLimits.filter { (_, limit) -> limit > 0 }
+        if (valid.isEmpty()) return null
+        val perApp = valid.map { (used, limit) ->
+            val clampedUsed = used.coerceAtLeast(0)
+            if (clampedUsed <= limit) 100.0
+            else (100.0 - (clampedUsed - limit).toDouble() / limit * 100.0).coerceAtLeast(0.0)
         }
         return perApp.average().roundToInt().coerceIn(0, 100)
     }
 
+    /** null when the module must not contribute to the daily score (off / no permission / no installed apps). */
+    fun score(context: Context, store: LocalStore): Int? {
+        if (store.setting("social_master", "true") != "true") return null
+        if (!hasUsagePermission(context)) return null
+        val apps = loadApps(store).filter {
+            it.enabled && it.limitMinutes > 0 && isPackageInstalled(context, it.packageName)
+        }
+        if (apps.isEmpty()) return null
+        val pairs = apps.map { app -> usageMinutesToday(context, app.packageName) to app.limitMinutes }
+        return calculateScore(pairs)
+    }
+
     fun summary(store: LocalStore): String {
-        if (store.setting("social_master", "true") != "true") return "Detox off"
+        if (store.setting("social_master", "true") != "true") return "Monitor off"
         val apps = loadApps(store).count { it.enabled && it.limitMinutes > 0 }
-        return if (apps == 0) "No limits set" else "$apps apps limited"
+        return if (apps == 0) "No limits set" else "$apps apps tracked"
     }
 }

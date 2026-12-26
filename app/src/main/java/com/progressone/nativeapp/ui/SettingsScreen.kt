@@ -134,7 +134,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                         store.setSetting("user_height_cm", height?.toString().orEmpty())
                         store.setSetting("user_age", age?.toString().orEmpty())
                         profileError = ""
-                        message = "Profilo salvato."
+                        message = "Profile saved."
                     }
                 }, Modifier.fillMaxWidth()) { Text("Save profile") }
             }

@@ -86,28 +86,38 @@ class Food101Classifier private constructor(context: Context) : Closeable {
     }
 
     private fun imageToNchwFloat32(bitmap: Bitmap): FloatArray {
-        // Preprocessor config: RGB, 224x224, [0,1] scaling and ImageNet mean/std normalization
+        // Preprocessor config: center-crop square, RGB 224x224, [0,1] scaling and ImageNet mean/std normalization
         val software = if (bitmap.config == Bitmap.Config.HARDWARE) {
             bitmap.copy(Bitmap.Config.ARGB_8888, false)
         } else {
             bitmap
         }
-        val resized = Bitmap.createScaledBitmap(software, 224, 224, true)
+        val cropSize = minOf(software.width, software.height)
+        val cropLeft = (software.width - cropSize) / 2
+        val cropTop = (software.height - cropSize) / 2
+        val square = if (software.width == software.height && cropLeft == 0 && cropTop == 0) {
+            software
+        } else {
+            Bitmap.createBitmap(software, cropLeft, cropTop, cropSize, cropSize)
+        }
+        val resized = Bitmap.createScaledBitmap(square, 224, 224, true)
         val pixels = IntArray(224 * 224)
         resized.getPixels(pixels, 0, 224, 0, 0, 224, 224)
-        if (resized !== software) resized.recycle()
+        if (resized !== square) resized.recycle()
+        if (square !== software) square.recycle()
         if (software !== bitmap) software.recycle()
 
-        val means = floatArrayOf(0.485f, 0.456f, 0.406f)
-        val stds = floatArrayOf(0.229f, 0.224f, 0.225f)
         val plane = 224 * 224
         val out = FloatArray(3 * plane)
+        val inv255 = 1.0f / 255.0f
         for (i in pixels.indices) {
             val px = pixels[i]
-            val channels = intArrayOf((px shr 16) and 255, (px shr 8) and 255, px and 255)
-            for (c in 0..2) {
-                out[c * plane + i] = ((channels[c] / 255.0f) - means[c]) / stds[c]
-            }
+            val r = ((px shr 16) and 0xFF) * inv255
+            val g = ((px shr 8) and 0xFF) * inv255
+            val b = (px and 0xFF) * inv255
+            out[i] = (r - 0.485f) / 0.229f
+            out[plane + i] = (g - 0.456f) / 0.224f
+            out[2 * plane + i] = (b - 0.406f) / 0.225f
         }
         return out
     }

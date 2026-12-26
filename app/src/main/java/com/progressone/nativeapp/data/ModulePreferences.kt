@@ -2,6 +2,7 @@ package com.progressone.nativeapp.data
 
 /** One main menu for feature visibility. Tracker never turns off; data is unaffected. */
 data class AppModule(val id: String, val title: String, val description: String)
+data class FocusPreset(val id: String, val title: String, val subtitle: String, val enabledModules: Set<String>)
 object ModulePreferences {
     const val TRACK = "track"
     val navigation = listOf("today", TRACK, "wardrobe", "food", "gym", "sleep", "social", "school", "money")
@@ -13,9 +14,35 @@ object ModulePreferences {
         AppModule("food", "Food", "Meal photos, AI nutrition and food scores"),
         AppModule("gym", "Gym", "Workout templates, sessions and personal records"),
         AppModule("sleep", "Sleep", "Nights, quality and recovery score"),
-        AppModule("social", "Social detox", "Daily limits for social apps"),
+        AppModule("social", "Social monitor", "Daily screen-time limits via Digital Wellbeing"),
         AppModule("school", "School", "Homework, exams and grades"),
         AppModule("money", "Money", "Budget and transactions"))
+    val presets = listOf(
+        FocusPreset(
+            id = "essential",
+            title = "Essential",
+            subtitle = "Habits, tasks and calendar only",
+            enabledModules = setOf(TRACK, "today"),
+        ),
+        FocusPreset(
+            id = "fitness",
+            title = "Fitness & Health",
+            subtitle = "Food, gym, sleep and habits",
+            enabledModules = setOf(TRACK, "today", "food", "gym", "sleep"),
+        ),
+        FocusPreset(
+            id = "student",
+            title = "Student",
+            subtitle = "School, challenges, social monitor and habits",
+            enabledModules = setOf(TRACK, "today", "school", "challenges", "social"),
+        ),
+        FocusPreset(
+            id = "full",
+            title = "Full Suite",
+            subtitle = "All modules enabled",
+            enabledModules = main.map { it.id }.toSet(),
+        ),
+    )
     val wardrobe = listOf(
         AppModule("outfits", "Saved outfits", "Your outfit gallery"),
         AppModule("mixmatch", "Mix & Match", "Compose outfits by combining pieces"),

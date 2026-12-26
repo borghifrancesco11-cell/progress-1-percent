@@ -32,12 +32,13 @@ No account is required, no cloud AI service is used, and all personal data stays
 
 ## Key Features
 
-- **Minimal Home**: Daily score counter (`TODAY'S SCORE`, `GOALS`, `TASKS`, `STREAK`) paired with a 4-menu horizontal slide bar (`Body`, `Recovery`, `Mind`, `Life`), each containing 2 logically grouped modules.
-- **Food & Nutrition**: On-device dish recognition (**Swin Transformer Food-101**) + local neural macro estimation (`macro_estimator.onnx`), barcode lookup, portions, and daily targets.
+- **Minimal Home & Transparent Score**: Daily score counter (`TODAY'S SCORE`, `GOALS`, `TASKS`, `STREAK`) with tap-to-expand per-module weight breakdown, paired with a dynamic horizontal slide bar (`Body`, `Recovery`, `Mind`, `Life`) that adapts to your active modules.
+- **Focus Presets**: Pick a focused setup during onboarding (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) or toggle individual modules anytime without losing data.
+- **Food & Nutrition**: On-device dish recognition (**Swin Transformer Food-101** with center-crop preprocessing) + local neural macro estimation (`macro_estimator.onnx`), barcode lookup, portions, and daily targets.
 - **Gym & Training**: Personalized workout templates recommended from your weight, height, and BMI, with sets, reps, rest timers, and personal records.
 - **Sleep & Recovery**: Sleep duration, quality, recovery score, and weekly trends.
 - **Tasks & School**: Daily to-dos with local Android reminders, subjects, weighted grade average, and grade simulator.
-- **Finance, Challenges, Wardrobe & Detox**: Offline expense/budget tracking, personal challenges, weather-aware outfit planner, and local app-usage detox.
+- **Finance, Challenges, Wardrobe & Social Monitor**: Offline expense/budget tracking, personal challenges, weather-aware outfit planner, and local Digital Wellbeing screen-time monitoring (tracks installed apps without blocking).
 - **Backup & Restore**: Streamable ZIP backup with manifest checksums and atomic import.
 
 ---

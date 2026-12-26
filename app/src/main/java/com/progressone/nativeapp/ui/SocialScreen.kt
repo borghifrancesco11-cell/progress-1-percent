@@ -13,21 +13,37 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.SocialLimit
 import com.progressone.nativeapp.data.SocialUtils
-import kotlin.math.roundToInt
 
-/** Social detox — local daily limits read from Android Digital Wellbeing usage stats. */
+/** Social monitor — local daily screen-time limits read from Android Digital Wellbeing usage stats. */
 @Composable
 fun SocialScreen(store: LocalStore) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val revision = store.revision
     val masterOn = remember(revision) { store.setting("social_master", "true") == "true" }
     var apps by remember(revision) { mutableStateOf(SocialUtils.loadApps(store)) }
     var permission by remember { mutableStateOf(SocialUtils.hasUsagePermission(context)) }
 
-    val activeApps = apps.filter { it.enabled && it.limitMinutes > 0 }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                permission = SocialUtils.hasUsagePermission(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val installedMap = remember(apps) {
+        apps.associate { it.packageName to SocialUtils.isPackageInstalled(context, it.packageName) }
+    }
+    val activeApps = apps.filter { it.enabled && it.limitMinutes > 0 && installedMap[it.packageName] == true }
     val usage = remember(apps, permission, revision) {
         if (!permission) emptyMap()
         else activeApps.associate { it.packageName to SocialUtils.usageMinutesToday(context, it.packageName) }
@@ -35,11 +51,9 @@ fun SocialScreen(store: LocalStore) {
     val withinLimits = activeApps.count { (usage[it.packageName] ?: 0) <= it.limitMinutes }
     val score = remember(apps, usage, permission, masterOn) {
         if (!masterOn || !permission || activeApps.isEmpty()) null
-        else activeApps.map { app ->
-            val used = usage[app.packageName] ?: 0
-            if (used <= app.limitMinutes) 100.0
-            else (100.0 - (used - app.limitMinutes).toDouble() / app.limitMinutes * 100.0).coerceAtLeast(0.0)
-        }.average().roundToInt()
+        else SocialUtils.calculateScore(
+            activeApps.map { app -> (usage[app.packageName] ?: 0) to app.limitMinutes }
+        )
     }
 
     fun persist(updated: List<SocialLimit>) {
@@ -53,19 +67,23 @@ fun SocialScreen(store: LocalStore) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            PageHeading("DIGITAL WELLBEING", "Social detox", "Set daily limits and protect your attention")
+            PageHeading(
+                "DIGITAL WELLBEING",
+                "Social monitor",
+                "Track daily screen-time limits on this device (monitoring only, does not block apps)"
+            )
         }
 
         item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Eyebrow(if (masterOn) "LIMITS ACTIVE" else "DETOX PAUSED", Mint)
+                        Eyebrow(if (masterOn) "LIMITS ACTIVE" else "MONITOR PAUSED", Mint)
                         Text(
                             text = when {
                                 !masterOn -> "Paused"
                                 !permission -> "Permission needed"
-                                activeApps.isEmpty() -> "No limits set"
+                                activeApps.isEmpty() -> "No installed apps tracked"
                                 else -> "$withinLimits / ${activeApps.size} within limits"
                             },
                             style = MaterialTheme.typography.headlineSmall,
@@ -73,17 +91,17 @@ fun SocialScreen(store: LocalStore) {
                             color = Ice
                         )
                         Text(
-                            text = "Usage is read on this device only. Nothing is uploaded.",
+                            text = "Usage is read on this device only. Uninstalled apps are excluded from your score.",
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
                     }
-                    if (score != null) ProgressRing(score / 100f, Modifier.size(92.dp), caption = "detox", sizeDp = 92.dp)
+                    if (score != null) ProgressRing(score / 100f, Modifier.size(92.dp), caption = "monitor", sizeDp = 92.dp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Enable social detox", style = MaterialTheme.typography.titleSmall)
-                        Text("Turn all limits on or off with one switch.", style = MaterialTheme.typography.bodySmall, color = Mist)
+                        Text("Enable social monitor", style = MaterialTheme.typography.titleSmall)
+                        Text("Turn all screen-time limits on or off with one switch.", style = MaterialTheme.typography.bodySmall, color = Mist)
                     }
                     Switch(checked = masterOn, onCheckedChange = {
                         store.setSetting("social_master", it.toString())
@@ -123,15 +141,19 @@ fun SocialScreen(store: LocalStore) {
         }
 
         items(apps, key = { it.packageName }) { app ->
+            val installed = installedMap[app.packageName] == true
             val used = usage[app.packageName] ?: 0
-            val over = permission && app.enabled && used > app.limitMinutes
+            val over = installed && permission && app.enabled && used > app.limitMinutes
             FrostCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(app.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            text = if (!permission) "Limit ${app.limitMinutes} min"
-                            else "${used} min today · limit ${app.limitMinutes} min",
+                            text = when {
+                                !installed -> "Not installed · excluded from score"
+                                !permission -> "Limit ${app.limitMinutes} min"
+                                else -> "${used} min today · limit ${app.limitMinutes} min"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = if (over) Color(0xFFFF6B6B) else Mist
                         )

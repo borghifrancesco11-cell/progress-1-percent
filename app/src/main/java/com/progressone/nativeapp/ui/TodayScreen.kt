@@ -214,12 +214,20 @@ fun TodayScreen(
 
         // ---- HERO: score card ----
         item {
+            var showBreakdown by remember { mutableStateOf(false) }
             val animatedScore by animateIntAsState(
                 targetValue = dailyBreakdown.score,
                 animationSpec = tween(if (reduceMotion) 0 else 700, easing = FastOutSlowInEasing),
                 label = "daily-score"
             )
-            FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
+            FrostCard(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = dailyBreakdown.moduleScores.isNotEmpty()) {
+                        showBreakdown = !showBreakdown
+                    },
+                highlighted = true
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -227,7 +235,12 @@ fun TodayScreen(
                 ) {
                     ProgressRing(animatedScore / 100f, Modifier.size(96.dp), sizeDp = 96.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Eyebrow("TODAY'S SCORE", Mint)
+                        Eyebrow(
+                            if (dailyBreakdown.moduleScores.isEmpty()) "TODAY'S SCORE"
+                            else if (showBreakdown) "TODAY'S SCORE · HIDE WEIGHTS"
+                            else "TODAY'S SCORE · TAP FOR WEIGHTS",
+                            Mint
+                        )
                         Text(
                             "$animatedScore / 100",
                             style = MaterialTheme.typography.headlineLarge,
@@ -241,6 +254,34 @@ fun TodayScreen(
                             style = MaterialTheme.typography.bodySmall,
                             maxLines = 2
                         )
+                    }
+                }
+                if (showBreakdown && dailyBreakdown.moduleScores.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    HorizontalDivider(color = GlassLight)
+                    Spacer(Modifier.height(8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        dailyBreakdown.moduleScores.entries
+                            .sortedByDescending { dailyBreakdown.normalizedWeights[it.key] ?: 0f }
+                            .forEach { (id, score) ->
+                                val weightPct = ((dailyBreakdown.normalizedWeights[id] ?: 0f) * 100f).roundToInt()
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        moduleNames[id] ?: id.replaceFirstChar { it.uppercase() },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Ice
+                                    )
+                                    Text(
+                                        "$score/100 · $weightPct% weight",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Mist
+                                    )
+                                }
+                            }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -342,12 +383,21 @@ fun TodayScreen(
                 "Detox", Icons.Rounded.SelfImprovement, socialSummary, "social"
             ) else null
 
+            val detoxInMind = schoolModule == null && detoxModule != null
             val menus = listOf(
-                SlideMenu("Body", listOfNotNull(foodModule, gymModule).take(2)),
-                SlideMenu("Recovery", listOfNotNull(sleepModule, trackerModule).take(2)),
-                SlideMenu("Mind", listOfNotNull(tasksModule, schoolModule ?: detoxModule).take(2)),
-                SlideMenu("Life", listOfNotNull(moneyModule, challengesModule, wardrobeModule, detoxModule).take(2))
-            )
+                SlideMenu("Body", listOfNotNull(foodModule, gymModule)),
+                SlideMenu("Recovery", listOfNotNull(sleepModule, trackerModule)),
+                SlideMenu("Mind", listOfNotNull(tasksModule, schoolModule ?: detoxModule)),
+                SlideMenu(
+                    "Life",
+                    listOfNotNull(
+                        moneyModule,
+                        challengesModule,
+                        wardrobeModule,
+                        if (detoxInMind) null else detoxModule
+                    )
+                )
+            ).filter { it.modules.isNotEmpty() }
 
             val pagerState = rememberPagerState(pageCount = { menus.size })
             val coroutineScope = rememberCoroutineScope()
@@ -390,24 +440,26 @@ fun TodayScreen(
                     }
                 }
 
-                // Horizontal swipeable pager for the 4 menus
+                // Horizontal swipeable pager for active menus
                 HorizontalPager(
                     state = pagerState,
                     pageSpacing = 12.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) { page ->
-                    val pair = menus[page].modules
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    val pageModules = menus[page].modules
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        pair.forEach { module ->
-                            HomeTile(module, Modifier.weight(1f)) { onOpen(module.route) }
-                        }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
-                        if (pair.isEmpty()) {
-                            FrostCard(Modifier.fillMaxWidth()) {
-                                Text("No modules enabled in this category", color = Mist, style = MaterialTheme.typography.bodySmall)
+                        pageModules.chunked(2).forEach { rowModules ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                rowModules.forEach { module ->
+                                    HomeTile(module, Modifier.weight(1f)) { onOpen(module.route) }
+                                }
+                                if (rowModules.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
