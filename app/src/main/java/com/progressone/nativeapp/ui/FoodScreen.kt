@@ -364,10 +364,19 @@ fun FoodScreen(
                             autoSavePending = true
                         }
                     } else {
-                        if (name.isBlank() || name == "Meal") name = top.label.replaceFirstChar { it.uppercase() }
+                        val dishTitle = top.label.replaceFirstChar { it.uppercase() }
+                        if (name.isBlank() || name == "Meal") name = dishTitle
                         portion = estimatedPortionGrams.roundToInt().toString()
-                        aiMacros = null
-                        aiMacroStatus = ""
+                        aiMacroStatus = "Estimating macros with the on-device model…"
+                        val estimate = runCatching { MacroModel.estimate(dishTitle, null) }.getOrNull()
+                        if (requestId != recognitionRequestId || photo != photoPath) return@launch
+                        aiMacros = estimate
+                        if (estimate != null) {
+                            portion = estimate.portionGrams.roundToInt().toString()
+                            aiMacroStatus = "Macros from ${estimate.source} · ${estimate.portionLabel}"
+                        } else {
+                            aiMacroStatus = ""
+                        }
                     }
                 } else {
                     aiStatusMessage = "No recognized food item detected in picture."
@@ -555,6 +564,22 @@ fun FoodScreen(
         }
     }
 
+    val cameraPreviewFallback = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { previewBitmap ->
+        if (previewBitmap != null) {
+            showEditor = true
+            scope.launch {
+                try {
+                    val savedName = saveBitmap(previewBitmap)
+                    markUnsavedPhoto(savedName)
+                    photo = savedName
+                    runAiRecognition(savedName)
+                } catch (e: Exception) {
+                    aiStatusMessage = "Unable to save camera photo: ${e.localizedMessage}"
+                }
+            }
+        }
+    }
+
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val capturedName = pendingCameraName
         pendingCameraName = ""
@@ -580,9 +605,52 @@ fun FoodScreen(
             val fileName = "food_${UUID.randomUUID()}.jpg"
             val file = store.photoFile(fileName) ?: error("Cannot create camera file")
             file.parentFile?.mkdirs()
+            if (!file.exists()) file.createNewFile()
             pendingCameraName = fileName
             camera.launch(FileProvider.getUriForFile(context, "${context.packageName}.files", file))
-        }.onFailure { aiStatusMessage = "Camera unavailable: ${it.localizedMessage}" }
+        }.onFailure {
+            pendingCameraName = ""
+            runCatching { cameraPreviewFallback.launch(null) }
+                .onFailure { err -> aiStatusMessage = "Camera unavailable: ${err.localizedMessage}" }
+        }
+    }
+
+    fun resetDraftForQuickCapture() {
+        if (!showEditor) {
+            recognitionRequestId++
+            recognitionJob?.cancel()
+            macroRequestId++
+            macroJob?.cancel()
+            barcodeRequestId++
+            aiRunning = false
+            aiMacroBusy = false
+            editorError = ""
+            editing = null
+            name = ""
+            photo = ""
+            notes = ""
+            portion = ""
+            aiPredictions = emptyList()
+            aiStatusMessage = ""
+            aiMacroStatus = ""
+            aiMacros = null
+            recognizedDishId = ""
+            barcode = ""
+            fromBarcode = false
+            barcodeNutrition = null
+            barcodeStatus = ""
+            deleteConfirm = ""
+        }
+    }
+
+    fun startQuickPhotoCamera() {
+        resetDraftForQuickCapture()
+        startCamera()
+    }
+
+    fun startQuickGallery() {
+        resetDraftForQuickCapture()
+        gallery.launch("image/*")
     }
 
     suspend fun loadBarcodeProduct(code: String) {
@@ -711,15 +779,32 @@ fun FoodScreen(
         }
 
         item {
-            CoachCard(insight = coachInsight, onAction = onOpen)
+            CoachCard(
+                insight = coachInsight,
+                onAction = { route ->
+                    if (route == "food") startQuickPhotoCamera() else onOpen(route)
+                }
+            )
+        }
+
+        if (!showEditor && aiStatusMessage.isNotBlank()) {
+            item {
+                FrostCard(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.AutoAwesome, null, tint = Ice, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(aiStatusMessage, style = MaterialTheme.typography.bodySmall, color = Ice)
+                    }
+                }
+            }
         }
 
         if (aiModelState == "not_downloaded" || aiDownloadProgress != null) {
             item {
                 FrostCard(Modifier.fillMaxWidth()) {
-                    Eyebrow("OPTIONAL ON-DEVICE VISION AI · 336 MB", Ice)
+                    Eyebrow("ON-DEVICE VISION AI · 58 MB", Ice)
                     Text(
-                        "Photo dish recognition is downloaded on demand to keep the app lightweight. Barcode scanning, Macro AI and manual entry already work offline.",
+                        "Install the compact Food-101 vision model for offline photo dish recognition.",
                         color = Mist,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -767,7 +852,7 @@ fun FoodScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Download Food Vision AI (336 MB)")
+                            Text("Download Food Vision AI (58 MB)")
                         }
                     }
                 }
@@ -859,19 +944,28 @@ fun FoodScreen(
                 )
                 TextButton(onClick = { targetsEditor = true }) { Text("Edit targets") }
 
-                Button(onClick = { loadEditor() }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(
-                        if (aiModelState == "ready") Icons.Rounded.CameraAlt else Icons.Rounded.Add,
-                        contentDescription = null
-                    )
+                Button(onClick = { startQuickPhotoCamera() }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Rounded.CameraAlt, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        when (aiModelState) {
-                            "ready" -> "Add meal"
-                            "preparing" -> "Add meal (AI loading…)"
-                            else -> "Add meal"
-                        }
+                        if (aiModelState == "preparing") "Snap meal photo (AI loading…)"
+                        else "Snap meal photo (AI)"
                     )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(onClick = { startQuickGallery() }, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Gallery AI")
+                    }
+                    OutlinedButton(onClick = { loadEditor() }, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Rounded.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Manual / Barcode")
+                    }
                 }
             }
         }
@@ -1423,27 +1517,42 @@ private fun decodeFoodPhoto(file: File?, maxSide: Int = 900): Bitmap? {
     return runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
         while (bounds.outWidth / sample > maxSide || bounds.outHeight / sample > maxSide) sample *= 2
-        val decoded = BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
-            ?: return null
-        val rotation = runCatching {
-            when (androidx.exifinterface.media.ExifInterface(file.absolutePath).getAttributeInt(
-                androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION,
-                androidx.exifinterface.media.ExifInterface.ORIENTATION_NORMAL
-            )) {
-                androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                else -> 0f
+        val decoded = BitmapFactory.decodeFile(
+            file.absolutePath,
+            BitmapFactory.Options().apply {
+                inSampleSize = sample
+                inPreferredConfig = Bitmap.Config.ARGB_8888
             }
-        }.getOrDefault(0f)
-        if (rotation != 0f) {
-            val matrix = android.graphics.Matrix().apply { postRotate(rotation) }
-            val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-            if (rotated !== decoded) decoded.recycle()
-            rotated
-        } else decoded
+        ) ?: return null
+        val orientation = runCatching {
+            ExifInterface(file.absolutePath).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.postRotate(90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                matrix.postRotate(270f)
+                matrix.postScale(-1f, 1f)
+            }
+        }
+        if (matrix.isIdentity) return decoded
+        val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+        if (rotated !== decoded) decoded.recycle()
+        rotated
     }.getOrNull()
 }
 

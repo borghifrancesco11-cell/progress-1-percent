@@ -19,13 +19,13 @@ concurrency:
 env:
   APPLICATION_ID_RELEASE: com.progressone.nativeapp
   APPLICATION_ID_DEBUG: com.progressone.nativeapp.debug
-  EXPECTED_VERSION_NAME: 1.5.1
-  EXPECTED_VERSION_CODE: '1501'
-  MODEL_PATH: app/src/main/assets/swin_food101_fp32.onnx
-  MODEL_SIZE_BYTES: '352389545'
-  MODEL_SHA256: f79aefaa7af43b7a11ae47267a8f733cb1152dec223d4d3db8fc95ab5dc44a83
+  EXPECTED_VERSION_NAME: 1.6.0
+  EXPECTED_VERSION_CODE: '1600'
+  MODEL_PATH: app/src/main/assets/swin_food101_q4.onnx
+  MODEL_SIZE_BYTES: '60448784'
+  MODEL_SHA256: acfbf2d19eed6c5ede07c8d50c08f53efbaf2808ca74c144c154b6ba50db2881
   MODEL_REVISION: e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8
-  MODEL_URL: https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8/onnx/model.onnx
+  MODEL_URL: https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8/onnx/model_q4.onnx
   MACRO_MODEL_PATH: app/src/main/assets/macro_estimator.onnx
   MACRO_MODEL_SIZE_BYTES: '7398723'
   MACRO_MODEL_SHA256: a4c7ed6e196051d40b137b1277148ebd2c2d9b87f04d25ce5aeb42a2a351de26
@@ -112,7 +112,7 @@ jobs:
           printf 'sdk.dir=%s\n' "$sdk_root" > local.properties
           printf 'ANDROID_SDK_PATH=%s\n' "$sdk_root" >> "$GITHUB_ENV"
 
-      - name: Verifica modelli ONNX (APK slim + macro estimator)
+      - name: Download e verifica dei modelli ONNX (Swin Q4 58 MB + macro estimator)
         shell: bash
         run: |
           set -euo pipefail
@@ -122,8 +122,16 @@ jobs:
             exit 1
           fi
 
-          # Food-101 (~336 MB) is downloaded on demand in-app to keep the APK lightweight (~35 MB).
-          rm -f "$MODEL_PATH"
+          chmod +x scripts/download_food_model.sh
+          ./scripts/download_food_model.sh
+
+          test -f "$MODEL_PATH"
+          actual_size="$(stat -c '%s' "$MODEL_PATH")"
+          if [[ "$actual_size" != "$MODEL_SIZE_BYTES" ]]; then
+            echo "::error::Dimensione inattesa del modello Food-101: $actual_size byte (attesi $MODEL_SIZE_BYTES)"
+            exit 1
+          fi
+          printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_PATH" | sha256sum --check --strict
 
           test -f "$MACRO_MODEL_PATH"
           actual_macro_size="$(stat -c '%s' "$MACRO_MODEL_PATH")"

@@ -132,7 +132,7 @@ class LocalStore(private val appContext: Context) : SQLiteOpenHelper(appContext,
     fun remove(type: String, id: String) {
         synchronized(MEDIA_LOCK) {
             // Defer media deletion until the record is gone, and keep shared imported files.
-            val oldRecord = if (type == "garment" || type == "food") find(type, id) else null
+            val oldRecord = if (type in MEDIA_TYPES) find(type, id) else null
             val pendingPhoto = oldRecord?.optString("photo")
             val pendingOriginal = oldRecord?.optString("sourcePhoto")
             if (type == "garment") {
@@ -223,11 +223,11 @@ class LocalStore(private val appContext: Context) : SQLiteOpenHelper(appContext,
         return File(photoDirectory, filename)
     }
 
-    /** Remove a media file only if no garment or food record still uses it. */
+    /** Remove a media file only if no persisted media-capable record still uses it. */
     fun cleanupUnreferencedPhoto(filename: String?) {
         if (filename.isNullOrBlank()) return
         synchronized(MEDIA_LOCK) {
-            if ((all("garment") + all("food")).none {
+            if (MEDIA_TYPES.flatMap { all(it) }.none {
                     it.optString("photo") == filename || it.optString("sourcePhoto") == filename
                 }) {
                 photoFile(filename)?.delete()
@@ -818,7 +818,7 @@ class LocalStore(private val appContext: Context) : SQLiteOpenHelper(appContext,
                 var first = true
                 queryEntities(type) { source ->
                     val clean = sanitizeEntity(type, source) ?: return@queryEntities
-                    if (type == "garment" || type == "food") removeMissingPhotoReferencesInRecord(clean)
+                    if (type in MEDIA_TYPES) removeMissingPhotoReferencesInRecord(clean)
                     try {
                         if (!first) out.write(",\n")
                         out.write("      " + prettyJson(clean, "      "))
@@ -1165,7 +1165,7 @@ class LocalStore(private val appContext: Context) : SQLiteOpenHelper(appContext,
         }
 
         private val PHOTO_FIELDS = setOf("photo", "sourcePhoto")
-        private val MEDIA_TYPES = setOf("garment", "food")
+        private val MEDIA_TYPES = setOf("garment", "food", "gym_workout")
         private val DATE_FIELDS = setOf("date", "due", "created", "deadline", "startDate",
             "endDate", "plannedDate", "added", "completedAt")
         private val NUMERIC_FIELDS = setOf("value", "target", "step", "amount", "price",

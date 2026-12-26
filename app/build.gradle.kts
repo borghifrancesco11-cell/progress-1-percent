@@ -11,8 +11,8 @@ android {
         applicationId = "com.progressone.nativeapp"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1501
-        versionName = "1.5.1"
+        versionCode = 1600
+        versionName = "1.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

@@ -7,7 +7,7 @@
 [![minSdk](https://img.shields.io/badge/minSdk-26-green)](https://developer.android.com/)
 [![Offline first](https://img.shields.io/badge/data-offline%20first-2ea44f)](#privacy--data)
 
-**Progress 1 Percent (v1.5.1)** is a lightweight (~35 MB), *offline-first* Android personal growth app.
+**Progress 1 Percent (v1.6.0)** is a compact (~92 MB, down from ~388 MB), *100% offline-first* Android personal growth app.
 Start with a focused preset (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) and track habits, nutrition, training, sleep, study, finance, wardrobe, and social screen time in one transparent daily score.
 
 No account is required, no cloud AI service is used, and all personal data stays in private on-device storage.
@@ -34,8 +34,8 @@ No account is required, no cloud AI service is used, and all personal data stays
 
 - **Minimal Home & Transparent Score**: Daily score counter (`TODAY'S SCORE`, `GOALS`, `TASKS`, `STREAK`) with tap-to-expand per-module weight breakdown, paired with a dynamic horizontal slide bar (`Body`, `Recovery`, `Mind`, `Life`) that adapts to your active modules.
 - **Focus Presets**: Pick a focused setup during onboarding (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) or toggle individual modules anytime without losing data.
-- **Food & Nutrition**: On-device dish recognition (**Swin Transformer Food-101** with center-crop preprocessing) + local neural macro estimation (`macro_estimator.onnx`), barcode lookup, portions, and daily targets.
-- **Gym & Training**: Personalized workout templates recommended from your weight, height, and BMI, with sets, reps, rest timers, and personal records.
+- **Food & Nutrition (100% Offline Photo AI)**: Direct one-tap **Snap Meal Photo** & **Gallery AI** using the bundled compact **Swin Transformer Food-101 Q4** (~58 MB, no extra download required) + local neural macro estimation (`macro_estimator.onnx`), barcode lookup, portions, and daily targets.
+- **Gym & Photo Workout**: Clean 3-tab layout (**Train**, **History**, **Stats & PRs**) with **1-tap Photo Workout** (snap a machine display, workout sheet, whiteboard, or progress photo to log a session in seconds), free **Open Gym** live sessions with rest timer, and guided templates.
 - **Sleep & Recovery**: Sleep duration, quality, recovery score, and weekly trends.
 - **Tasks & School**: Daily to-dos with local Android reminders, subjects, weighted grade average, and grade simulator.
 - **Finance, Challenges, Wardrobe & Social Monitor**: Offline expense/budget tracking, personal challenges, weather-aware outfit planner, and local Digital Wellbeing screen-time monitoring (tracks installed apps without blocking).
@@ -49,7 +49,7 @@ All intelligence runs locally on your phone with zero API keys or cloud uploads:
 
 | # | Component | Runtime | Purpose |
 |---|-----------|---------|---------|
-| 1 | **Swin Transformer Food-101** | ONNX Runtime (optional on-demand download, 336 MB, SHA-256 verified) | Classifies dishes across 101 Food-101 categories without bloating the ~35 MB APK |
+| 1 | **Swin Transformer Food-101 Q4** | ONNX Runtime (bundled, ~58 MB, 100% offline) | Classifies meal photos across 101 Food-101 categories out of the box |
 | 2 | **Macro Estimator MLP** | ONNX Runtime (bundled, ~7 MB) | Estimates calories, protein, carbs, fat, and portion size |
 | 3 | **Local Coach Engine** | Deterministic Kotlin (`ProgressIntelligence`) | Generates contextual on-device guidance in Food, Gym, and Calendar |
 

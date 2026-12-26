@@ -36,9 +36,30 @@ class AppFunctionalInstrumentedTest {
         store.setSetting("user_height_cm", "178")
         store.setSetting("sleep_target_hours", "8")
 
-        // 2. Gym & Open Gym workout
+        // 2. Gym & Open Gym + Photo Workout persistence
         GymDefaults.seedIfEmpty(store)
         assertTrue(store.all("gym_template").isNotEmpty())
+        val gymPhotoFile = store.photoFile("gym_e2e_test.jpg")!!
+        gymPhotoFile.parentFile?.mkdirs()
+        gymPhotoFile.writeBytes(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte()))
+        val photoWorkoutId = "gym_photo_e2e"
+        store.put(
+            "gym_workout",
+            LocalStore.obj(
+                "id" to photoWorkoutId,
+                "name" to "Photo Workout",
+                "date" to today,
+                "duration" to 30,
+                "photo" to "gym_e2e_test.jpg",
+                "notes" to "Photo workout check",
+                "exercises" to JSONArray()
+            )
+        )
+        store.cleanupUnreferencedPhoto("gym_e2e_test.jpg")
+        assertTrue("Gym workout photo must survive unreferenced cleanup", gymPhotoFile.isFile)
+        store.remove("gym_workout", photoWorkoutId)
+        assertTrue("Removing gym workout must clean up its unreferenced photo", !gymPhotoFile.exists())
+
         store.put(
             "gym_workout",
             LocalStore.obj(
@@ -53,17 +74,24 @@ class AppFunctionalInstrumentedTest {
             )
         )
 
-        // 3. Food + AI assets verification
+        // 3. Food + AI assets & real ONNX Q4 classification verification
         assertTrue(FoodDatabase.allDishes().isNotEmpty())
         runBlocking {
             assertTrue(MacroModel.prepare(context))
             assertTrue(MacroModel.isReady())
             val visionResult = Food101Classifier.prepare(context)
-            if (Food101Classifier.isModelInstalled(context)) {
-                assertTrue(visionResult.isSuccess)
-            } else {
-                assertTrue(visionResult.exceptionOrNull() is Food101Classifier.ModelNotDownloadedException)
-            }
+            assertTrue(
+                "Expected bundled Q4 Food-101 classifier to initialize: ${visionResult.exceptionOrNull()}",
+                visionResult.isSuccess
+            )
+            val classifier = visionResult.getOrThrow()
+            val sampleBitmap = android.graphics.Bitmap.createBitmap(240, 180, android.graphics.Bitmap.Config.ARGB_8888)
+            sampleBitmap.eraseColor(android.graphics.Color.rgb(210, 140, 80))
+            val predictions = classifier.classify(sampleBitmap, topK = 4)
+            sampleBitmap.recycle()
+            assertEquals(4, predictions.size)
+            assertTrue(predictions.first().label.isNotBlank())
+            assertTrue(predictions.first().confidence > 0f)
         }
         store.put(
             "food",

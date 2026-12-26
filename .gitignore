@@ -10,7 +10,7 @@ build/
 # Large binary asset: download the Food-101 ONNX model with
 #   ./scripts/download_food_model.sh
 # The macro estimator (7 MB) IS committed on purpose.
-app/src/main/assets/swin_food101_fp32.onnx
+app/src/main/assets/swin_food101_*.onnx
 
 # Generated build artefacts / dumps
 app/mapping.txt

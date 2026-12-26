@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# Download and verify the on-device Food-101 vision model (Swin Transformer, ONNX).
+# Download and verify the compact on-device Food-101 vision model (Swin Transformer Q4, ONNX).
 #
-# The ~336 MB model is intentionally NOT stored in git. The download is written to
+# The ~58 MB Q4 model is intentionally NOT stored in git. The download is written to
 # a temporary file, checked against the pinned size and SHA-256, then atomically
-# moved into place. A partial or corrupt download can therefore never be used by
-# a later build.
+# moved into place.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEST="$ROOT/app/src/main/assets/swin_food101_fp32.onnx"
-URL="https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8/onnx/model.onnx"
-EXPECTED_SIZE="352389545"
-EXPECTED_SHA256="f79aefaa7af43b7a11ae47267a8f733cb1152dec223d4d3db8fc95ab5dc44a83"
+DEST="$ROOT/app/src/main/assets/swin_food101_q4.onnx"
+URL="https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8/onnx/model_q4.onnx"
+EXPECTED_SIZE="60448784"
+EXPECTED_SHA256="acfbf2d19eed6c5ede07c8d50c08f53efbaf2808ca74c144c154b6ba50db2881"
 
 sha256_of() {
   if command -v sha256sum >/dev/null 2>&1; then
@@ -35,6 +34,7 @@ verify_model() {
 }
 
 mkdir -p "$(dirname "$DEST")"
+rm -f "$ROOT/app/src/main/assets/swin_food101_fp32.onnx"
 
 if verify_model "$DEST"; then
   echo "Model already present and verified: $DEST"
@@ -48,7 +48,7 @@ fi
 
 TEMP="$DEST.part.$$"
 trap 'rm -f "$TEMP"' EXIT
-echo "Downloading Food-101 ONNX model (~336 MB)..."
+echo "Downloading compact Food-101 Q4 ONNX model (~58 MB)..."
 if command -v curl >/dev/null 2>&1; then
   curl -L --fail --retry 5 --retry-all-errors --retry-delay 2 \
     --continue-at - "$URL" -o "$TEMP"

@@ -6,13 +6,10 @@ cloud. I dati personali non vengono mai inviati per l'inferenza.
 
 | Modello | File | Scopo | Distribuzione |
 |---------|------|-------|---------------|
-| Swin Transformer Food-101 FP32 | `swin_food101_fp32.onnx` | foto → piatto e confidenza | Download opzionale on-demand in-app (336 MB, verifica SHA-256) |
+| Swin Transformer Food-101 Q4 | `swin_food101_q4.onnx` | foto → piatto e confidenza | Incluso nell'APK (~58 MB, 100% offline) |
 | Macro estimator | `macro_estimator.onnx` | piatto/nome → calorie, macronutrienti e porzione | Incluso nell'APK (~7 MB) |
 
-Dalla versione **1.5.0** il modello Food-101 (~336 MB) non viene più impacchettato
-nell'APK di release, riducendo l'APK da ~388 MB a ~35 MB: chi desidera il
-riconoscimento fotografico dei piatti può scaricarlo una tantum direttamente dalla
-schermata **Food** con verifica esatta di dimensione e SHA-256.
+Dalla versione **1.6.0** il modello Food-101 usa la variante ufficiale quantizzata **Q4 (`MatMulNBits`)** da ~58 MB (invece dei 336 MB FP32): funziona **subito 100% offline** al primo scatto senza alcun download aggiuntivo, mantenendo l'APK di release sotto i ~92 MB (oltre 4 volte più leggero della v1.4.1).
 
 ---
 

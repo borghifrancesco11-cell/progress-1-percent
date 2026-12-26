@@ -20,20 +20,19 @@ import java.security.MessageDigest
 import kotlin.math.exp
 
 /**
- * On-device Food-101 image classifier using the official Swin Transformer FP32 ONNX model.
- * Model size: ~336 MB. Resolves ConvInteger(10) operator issues from quantized INT8 models.
+ * On-device Food-101 image classifier using the official Swin Transformer Q4 ONNX model.
+ * Model size: ~58 MB (4-bit block MatMulNBits quantization, FP32 patch conv — zero ConvInteger issues).
  *
  * Input: "pixel_values" [1, 3, 224, 224] RGB, normalized with ImageNet mean/std.
  * Output: "logits" [1, 101] float logits.
  *
- * To keep the APK slim (~35 MB instead of ~388 MB), the model is downloaded on demand
- * into app-private storage (noBackupFilesDir) with exact byte-size and SHA-256 verification.
- * If an APK still bundles the asset, it is materialized automatically as a fallback.
+ * Bundled inside the APK so food photo recognition works 100% offline out of the box,
+ * while keeping the APK ~4x smaller than the old 352 MB FP32 model.
  */
 class Food101Classifier private constructor(context: Context) : Closeable {
     data class Prediction(val label: String, val confidence: Float)
     class ModelNotDownloadedException(
-        message: String = "Food Vision AI model (~336 MB) is not downloaded yet. Tap Download in Food to install it once."
+        message: String = "Food Vision AI model (~58 MB) is not installed yet. Tap Download in Food to install it."
     ) : IllegalStateException(message)
 
     private val environment = OrtEnvironment.getEnvironment()
@@ -132,12 +131,13 @@ class Food101Classifier private constructor(context: Context) : Closeable {
     }
 
     companion object {
-        const val MODEL_FILE = "swin_food101_fp32.onnx"
+        const val MODEL_FILE = "swin_food101_q4.onnx"
+        private const val LEGACY_FP32_MODEL_FILE = "swin_food101_fp32.onnx"
         const val LABELS_FILE = "food101_labels.txt"
         const val MODEL_URL =
-            "https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8/onnx/model.onnx"
-        const val MODEL_SIZE_BYTES: Long = 352_389_545L
-        const val MODEL_SHA256: String = "f79aefaa7af43b7a11ae47267a8f733cb1152dec223d4d3db8fc95ab5dc44a83"
+            "https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8/onnx/model_q4.onnx"
+        const val MODEL_SIZE_BYTES: Long = 60_448_784L
+        const val MODEL_SHA256: String = "acfbf2d19eed6c5ede07c8d50c08f53efbaf2808ca74c144c154b6ba50db2881"
         private const val TAG = "FoodVision"
 
         @Volatile
@@ -152,9 +152,11 @@ class Food101Classifier private constructor(context: Context) : Closeable {
             return assetLength(context.applicationContext) == MODEL_SIZE_BYTES
         }
 
-        /** True when a local downloaded copy exists in app-private storage (can be deleted to reclaim space). */
+        /** True when a non-bundled downloaded copy exists in app-private storage. */
         fun isDownloadedFile(context: Context): Boolean {
-            val target = File(context.applicationContext.noBackupFilesDir, MODEL_FILE)
+            val appContext = context.applicationContext
+            if (assetLength(appContext) == MODEL_SIZE_BYTES) return false
+            val target = File(appContext.noBackupFilesDir, MODEL_FILE)
             return target.isFile && target.length() == MODEL_SIZE_BYTES
         }
 
@@ -212,7 +214,7 @@ class Food101Classifier private constructor(context: Context) : Closeable {
                                         val pct = ((totalRead * 100L) / MODEL_SIZE_BYTES).toInt().coerceIn(0, 99)
                                         if (pct != lastReported) {
                                             lastReported = pct
-                                            onProgress(pct / 100f)
+                                            withContext(Dispatchers.Main) { onProgress(pct / 100f) }
                                         }
                                     }
                                 }
@@ -234,7 +236,7 @@ class Food101Classifier private constructor(context: Context) : Closeable {
                                 throw IllegalStateException("Could not install the AI model file")
                             }
                         }
-                        onProgress(1f)
+                        withContext(Dispatchers.Main) { onProgress(1f) }
                         Log.i(TAG, "Food vision model downloaded and verified (${target.length() / 1024 / 1024} MB)")
                         target
                     } catch (e: Throwable) {
@@ -290,6 +292,9 @@ class Food101Classifier private constructor(context: Context) : Closeable {
         private fun materializeModel(context: Context): File {
             val directory = context.noBackupFilesDir
             if (!directory.exists()) directory.mkdirs()
+            // Reclaim ~336 MB if an older FP32 model file is still sitting in noBackupFilesDir.
+            File(directory, LEGACY_FP32_MODEL_FILE).delete()
+            File(directory, "$LEGACY_FP32_MODEL_FILE.part").delete()
             val target = File(directory, MODEL_FILE)
 
             if (target.isFile && target.length() == MODEL_SIZE_BYTES && sha256(target) == MODEL_SHA256) {

@@ -39,6 +39,20 @@ class GymSessionStateTest {
     }
 
     @Test
+    fun `active workout preserves attached workout photo across save and restore`() {
+        val original = GymSessionState(
+            templateJson = """{"id":"open_gym","name":"Open Gym"}""",
+            exercises = emptyList(),
+            elapsedSeconds = 180,
+            restRemaining = 0,
+            photo = "gym_test_photo.jpg",
+        )
+        val restored = GymSessionStateCodec.decode(GymSessionStateCodec.encode(original))
+        assertNotNull(restored)
+        assertEquals("gym_test_photo.jpg", restored!!.photo)
+    }
+
+    @Test
     fun `invalid persisted workout payload is rejected instead of partially restored`() {
         assertEquals(null, GymSessionStateCodec.decode("not-json"))
         assertEquals(null, GymSessionStateCodec.decode("""{"template":"not-json"}"""))
