@@ -19,8 +19,8 @@ concurrency:
 env:
   APPLICATION_ID_RELEASE: com.progressone.nativeapp
   APPLICATION_ID_DEBUG: com.progressone.nativeapp.debug
-  EXPECTED_VERSION_NAME: 1.4.1
-  EXPECTED_VERSION_CODE: '1401'
+  EXPECTED_VERSION_NAME: 1.5.0
+  EXPECTED_VERSION_CODE: '1500'
   MODEL_PATH: app/src/main/assets/swin_food101_fp32.onnx
   MODEL_SIZE_BYTES: '352389545'
   MODEL_SHA256: f79aefaa7af43b7a11ae47267a8f733cb1152dec223d4d3db8fc95ab5dc44a83

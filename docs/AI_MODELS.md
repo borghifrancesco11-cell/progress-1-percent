@@ -2,16 +2,17 @@
 
 Progress 1 Percent usa due reti ONNX indipendenti. Entrambe sono eseguite sul
 dispositivo: non sono presenti account, chiavi API, endpoint di inferenza o servizi AI
-cloud. I modelli sono asset dell'APK e i dati personali non vengono inviati per
-l'inferenza.
+cloud. I dati personali non vengono mai inviati per l'inferenza.
 
-| Modello | File | Scopo | Runtime |
-|---------|------|-------|---------|
-| Swin Transformer Food-101 FP32 | `swin_food101_fp32.onnx` | foto → piatto e confidenza | ONNX Runtime Android 1.23.2 |
-| Macro estimator | `macro_estimator.onnx` | piatto/nome → calorie, macronutrienti e porzione | ONNX Runtime Android 1.23.2 |
+| Modello | File | Scopo | Distribuzione |
+|---------|------|-------|---------------|
+| Swin Transformer Food-101 FP32 | `swin_food101_fp32.onnx` | foto → piatto e confidenza | Download opzionale on-demand in-app (336 MB, verifica SHA-256) |
+| Macro estimator | `macro_estimator.onnx` | piatto/nome → calorie, macronutrienti e porzione | Incluso nell'APK (~7 MB) |
 
-Entrambi i file sono locali. Il modello Food-101 è escluso da Git e viene scaricato al
-build time; il macro estimator, più piccolo, è versionato intenzionalmente.
+Dalla versione **1.5.0** il modello Food-101 (~336 MB) non viene più impacchettato
+nell'APK di release, riducendo l'APK da ~388 MB a ~35 MB: chi desidera il
+riconoscimento fotografico dei piatti può scaricarlo una tantum direttamente dalla
+schermata **Food** con verifica esatta di dimensione e SHA-256.
 
 ---
 

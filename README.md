@@ -7,8 +7,8 @@
 [![minSdk](https://img.shields.io/badge/minSdk-26-green)](https://developer.android.com/)
 [![Offline first](https://img.shields.io/badge/data-offline%20first-2ea44f)](#privacy--data)
 
-**Progress 1 Percent** is an *offline-first* Android personal growth app.
-It brings together nutrition, training, sleep, finance, study, habits, wardrobe, and social detox into a single daily progress score.
+**Progress 1 Percent (v1.5.0)** is a lightweight (~35 MB), *offline-first* Android personal growth app.
+Start with a focused preset (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) and track habits, nutrition, training, sleep, study, finance, wardrobe, and social screen time in one transparent daily score.
 
 No account is required, no cloud AI service is used, and all personal data stays in private on-device storage.
 
@@ -16,17 +16,17 @@ No account is required, no cloud AI service is used, and all personal data stays
 
 ## Screenshots
 
-| Home | Calendar & Streak | Food AI |
+| Focus Onboarding | Home & Score | Food & On-Demand AI |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/screen_home.png" alt="Home" width="240" /> | <img src="docs/screenshots/screen_calendar.png" alt="Calendar & streak" width="240" /> | <img src="docs/screenshots/screen_food.png" alt="Food AI & macros" width="240" /> |
+| <img src="docs/screenshots/screen_onboarding.png" alt="Focus presets onboarding" width="240" /> | <img src="docs/screenshots/screen_home.png" alt="Home" width="240" /> | <img src="docs/screenshots/screen_food.png" alt="Food AI & on-demand vision" width="240" /> |
 
-| Gym & Recovery | Sleep | Tracker |
+| Calendar & Streak | Gym & Recovery | Sleep |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/screen_gym.png" alt="Gym & recovery" width="240" /> | <img src="docs/screenshots/screen_sleep.png" alt="Sleep" width="240" /> | <img src="docs/screenshots/screen_tracker.png" alt="Daily tracker" width="240" /> |
+| <img src="docs/screenshots/screen_calendar.png" alt="Calendar & streak" width="240" /> | <img src="docs/screenshots/screen_gym.png" alt="Gym & recovery" width="240" /> | <img src="docs/screenshots/screen_sleep.png" alt="Sleep" width="240" /> |
 
-| Tasks | Challenges | Backup ZIP |
+| Tracker | Tasks | Backup ZIP |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/screen_tasks.png" alt="Tasks & reminders" width="240" /> | <img src="docs/screenshots/screen_challenges.png" alt="Personal challenges" width="240" /> | <img src="docs/screenshots/screen_backup.png" alt="Backup & restore" width="240" /> |
+| <img src="docs/screenshots/screen_tracker.png" alt="Daily tracker" width="240" /> | <img src="docs/screenshots/screen_tasks.png" alt="Tasks & reminders" width="240" /> | <img src="docs/screenshots/screen_backup.png" alt="Backup & restore" width="240" /> |
 
 ---
 
