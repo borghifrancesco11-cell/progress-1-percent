@@ -314,6 +314,11 @@ fun FoodScreen(
                 if (!aiAvailable) aiStatusMessage = "Preparing on-device AI model…"
                 val classifier = Food101Classifier.prepare(context).getOrElse { error ->
                     aiAvailable = false
+                    if (error is Food101Classifier.ModelNotDownloadedException) {
+                        aiModelState = "not_downloaded"
+                        aiStatusMessage = "Photo saved. Download the optional Food Vision AI (336 MB) to auto-detect dishes, or type the meal name below for instant Macro AI."
+                        return@launch
+                    }
                     aiModelState = "failed"
                     throw error
                 }
@@ -692,6 +697,10 @@ fun FoodScreen(
         }
     }
 
+    val hasDownloadedVisionModel = remember(aiModelState, aiDownloadProgress) {
+        Food101Classifier.isDownloadedFile(context)
+    }
+
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             contentPadding = PaddingValues(20.dp),
@@ -765,6 +774,36 @@ fun FoodScreen(
             }
         }
 
+        if (aiModelState == "ready" && hasDownloadedVisionModel && aiDownloadProgress == null) {
+            item {
+                FrostCard(Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Eyebrow("ON-DEVICE VISION AI READY", Mint)
+                            Text(
+                                "Food-101 model installed (336 MB). Remove anytime to free storage.",
+                                color = Mist,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        TextButton(onClick = {
+                            scope.launch {
+                                Food101Classifier.deleteDownloadedModel(context)
+                                aiAvailable = false
+                                aiModelState = "not_downloaded"
+                            }
+                        }) {
+                            Text("Remove")
+                        }
+                    }
+                }
+            }
+        }
+
         item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 FormField("Date (YYYY-MM-DD)", date, { date = it.take(10) })
@@ -787,7 +826,7 @@ fun FoodScreen(
                         )
                         Text(
                             dayAverageGrade?.let { "Grade $it · Based on meals recorded today" }
-                                ?: "Log your first meal with AI photo to view score",
+                                ?: "Log your first meal to view today's diet score",
                             color = Mist,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -821,13 +860,16 @@ fun FoodScreen(
                 TextButton(onClick = { targetsEditor = true }) { Text("Edit targets") }
 
                 Button(onClick = { loadEditor() }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.CameraAlt, contentDescription = null)
+                    Icon(
+                        if (aiModelState == "ready") Icons.Rounded.CameraAlt else Icons.Rounded.Add,
+                        contentDescription = null
+                    )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         when (aiModelState) {
                             "ready" -> "Add meal"
                             "preparing" -> "Add meal (AI loading…)"
-                            else -> "Add meal (manual)"
+                            else -> "Add meal"
                         }
                     )
                 }

@@ -176,7 +176,7 @@ fun TodayScreen(
     }
     val moduleNames = mapOf(
         "track" to "Tracker", "tasks" to "Tasks", "food" to "Food", "gym" to "Gym",
-        "sleep" to "Sleep", "challenges" to "Challenges", "social" to "Detox",
+        "sleep" to "Sleep", "challenges" to "Challenges", "social" to "Social",
         "school" to "School", "money" to "Money",
     )
     val dailyContributions = dailyBreakdown.moduleScores.entries.map { (id, score) ->
@@ -380,7 +380,7 @@ fun TodayScreen(
                 }, "wardrobe"
             ) else null
             val detoxModule = if (isEnabled("social")) HomeModule(
-                "Detox", Icons.Rounded.SelfImprovement, socialSummary, "social"
+                "Social", Icons.Rounded.SelfImprovement, socialSummary, "social"
             ) else null
 
             val detoxInMind = schoolModule == null && detoxModule != null

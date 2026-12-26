@@ -21,19 +21,19 @@ object ModulePreferences {
         FocusPreset(
             id = "essential",
             title = "Essential",
-            subtitle = "Habits, tasks and calendar only",
+            subtitle = "Habits & tasks only",
             enabledModules = setOf(TRACK, "today"),
         ),
         FocusPreset(
             id = "fitness",
             title = "Fitness & Health",
-            subtitle = "Food, gym, sleep and habits",
+            subtitle = "Food, gym & sleep",
             enabledModules = setOf(TRACK, "today", "food", "gym", "sleep"),
         ),
         FocusPreset(
             id = "student",
             title = "Student",
-            subtitle = "School, challenges, social monitor and habits",
+            subtitle = "School, tasks & social",
             enabledModules = setOf(TRACK, "today", "school", "challenges", "social"),
         ),
         FocusPreset(

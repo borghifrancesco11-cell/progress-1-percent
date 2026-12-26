@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
 private val sectionTitles = mapOf(
     "track" to "Tracker", "wardrobe" to "Wardrobe", "food" to "Food",
     "school" to "School", "money" to "Money", "gym" to "Gym", "sleep" to "Sleep",
-    "social" to "Social detox",
+    "social" to "Social monitor",
     "challenges" to "Challenges", "summary" to "Progress", "settings" to "Settings",
     "tasks" to "Tasks", "calendar" to "Calendar"
 )

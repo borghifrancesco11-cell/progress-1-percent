@@ -502,8 +502,8 @@ object LocalCoachEngine {
             meals == 0 && "food" in enabledModules -> CoachInsight(
                 eyebrow = "NUTRITION",
                 title = "Log your first meal",
-                message = "A photo and an approximate portion are enough. Both local models estimate calories and macros on-device.",
-                actionLabel = "Scan food",
+                message = "Use barcode scan, search, or optional photo AI: local macro estimation runs on-device.",
+                actionLabel = "Log meal",
                 actionRoute = coachRoute(enabledModules, "food"),
                 tone = CoachTone.ACTION,
             )
@@ -564,8 +564,8 @@ object LocalCoachEngine {
             known.isEmpty() -> CoachInsight(
                 eyebrow = "NUTRITION COACH",
                 title = "Log your first meal",
-                message = "Take a photo: dish recognition and macro estimation happen entirely on your phone.",
-                actionLabel = "Scan food",
+                message = "Log via barcode, search, or optional photo AI: macro estimation happens entirely on your phone.",
+                actionLabel = "Log meal",
                 actionRoute = "food",
                 tone = CoachTone.ACTION,
             )

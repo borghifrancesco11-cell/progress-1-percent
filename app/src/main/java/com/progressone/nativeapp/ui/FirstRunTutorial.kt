@@ -52,6 +52,13 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                     Text("Choose your focus", style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold)
                     Text("Start with a focused preset or customize individual modules. Your records are never deleted.", color = Mist)
+                    val presetRevision = store.revision
+                    val currentSelected = remember(presetRevision) {
+                        ModulePreferences.main
+                            .filter { store.moduleSelected(it.id) }
+                            .map { it.id }
+                            .toSet()
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ModulePreferences.presets.chunked(2).forEach { rowPresets ->
                             Row(
@@ -59,6 +66,7 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 rowPresets.forEach { preset ->
+                                    val isActive = currentSelected == preset.enabledModules
                                     OutlinedButton(
                                         onClick = {
                                             ModulePreferences.main
@@ -68,15 +76,23 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                                                 }
                                         },
                                         modifier = Modifier.weight(1f),
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            width = if (isActive) 1.5.dp else 1.dp,
+                                            color = if (isActive) Mint else GlassLight
+                                        ),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = if (isActive) Mint.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent,
+                                            contentColor = if (isActive) Mint else Ice
+                                        ),
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                                     ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(preset.title, fontWeight = FontWeight.SemiBold)
+                                            Text(preset.title, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                             Text(
                                                 preset.subtitle,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = Mist,
-                                                maxLines = 1
+                                                color = if (isActive) Ice else Mist,
+                                                maxLines = 2
                                             )
                                         }
                                     }

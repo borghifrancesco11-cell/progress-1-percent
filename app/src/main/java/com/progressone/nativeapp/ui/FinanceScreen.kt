@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -61,7 +63,7 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
                 items(snapshot.transactions.sortedByDescending { it.str("date") }, key = { it.str("id") }) { t ->
                     FrostCard(Modifier.fillMaxWidth(), onClick = { selected = t }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(if (t.str("type") == "income") Icons.Rounded.TrendingUp else Icons.Rounded.TrendingDown,
+                            Icon(if (t.str("type") == "income") Icons.AutoMirrored.Rounded.TrendingUp else Icons.AutoMirrored.Rounded.TrendingDown,
                                 null, tint = if (t.str("type") == "income") Mint else Lavender)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
