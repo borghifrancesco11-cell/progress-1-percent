@@ -875,7 +875,22 @@ private fun GymSession(
             publish(workingState.copy(restRemaining = (remaining - 1).coerceAtLeast(0)))
         }
     }
-    BackHandler { discardAndExit() }
+    var confirmExit by remember { mutableStateOf(false) }
+    fun requestExit() {
+        val hasProgress = workingState.exercises.any { ex -> ex.sets.any { it.done } } ||
+            workingState.photo.isNotBlank()
+        if (hasProgress) confirmExit = true else discardAndExit()
+    }
+    BackHandler { requestExit() }
+    if (confirmExit) AlertDialog(
+        onDismissRequest = { confirmExit = false },
+        title = { Text("Discard this workout?") },
+        text = { Text("Completed sets and the attached photo of this session will be lost. Use Finish workout to save it.") },
+        confirmButton = {
+            TextButton(onClick = { confirmExit = false; discardAndExit() }) { Text("Discard") }
+        },
+        dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Keep training") } }
+    )
 
     val exercises = workingState.exercises
     val elapsedSeconds = workingState.elapsedSeconds
@@ -930,7 +945,7 @@ private fun GymSession(
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = ::discardAndExit) {
+                IconButton(onClick = ::requestExit) {
                     Icon(Icons.Rounded.Close, contentDescription = "Close session")
                 }
                 Column(Modifier.weight(1f)) {

@@ -88,8 +88,8 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
                     else -> "Autumn"
                 }
                 FrostCard(Modifier.fillMaxWidth()) {
-                    Eyebrow("OUTFIT METEO", Mint)
-                    Text("${forecast.temp.roundToInt()}°C · suggerimento stagione $suggestedSeason",
+                    Eyebrow("WEATHER OUTFIT", Mint)
+                    Text("${forecast.temp.roundToInt()}°C · suggested season: $suggestedSeason",
                         color = Mist, style = MaterialTheme.typography.bodySmall)
                     Button(onClick = {
                         val suitable = snapshot.garments.filter {
@@ -104,7 +104,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
                         )
                         if (chosen.isNotEmpty()) {
                             store.put("outfit", LocalStore.obj(
-                                "name" to "Outfit meteo ${forecast.temp.roundToInt()}°C",
+                                "name" to "Weather outfit ${forecast.temp.roundToInt()}°C",
                                 "date" to Metrics.day(),
                                 "items" to JSONArray(chosen.map { it.str("id") }),
                                 "season" to suggestedSeason,
@@ -117,7 +117,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
                     }, Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.AutoAwesome, null)
                         Spacer(Modifier.width(7.dp))
-                        Text("Genera outfit per questo meteo")
+                        Text("Generate outfit for this weather")
                     }
                 }
             }
@@ -542,8 +542,10 @@ private fun ListEntry(store: LocalStore, type: String, entry: JSONObject) {
                 Text(entry.str("name"), fontWeight = FontWeight.SemiBold)
                 if (entry.str("note").isNotBlank()) Text(entry.str("note"), color = Mist)
             }
-            IconButton(onClick = { if (confirm) store.remove(type, entry.str("id")) else confirm = true }) {
-                Icon(if (confirm) Icons.Rounded.DeleteForever else Icons.Rounded.Delete, "Delete")
+            if (confirm) TextButton(onClick = { store.remove(type, entry.str("id")) }) {
+                Text("Confirm delete", color = MaterialTheme.colorScheme.error)
+            } else IconButton(onClick = { confirm = true }) {
+                Icon(Icons.Rounded.Delete, "Delete")
             }
         }
     }

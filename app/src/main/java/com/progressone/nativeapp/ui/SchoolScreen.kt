@@ -90,7 +90,9 @@ fun SchoolScreen(store: LocalStore, snapshot: AppSnapshot) {
                                 Text(snapshot.subjects.firstOrNull { it.str("id") == exam.str("subject") }
                                     ?.str("name") ?: "", color = Mist)
                             }
-                            IconButton(onClick = { if (confirm) store.remove("exam", exam.str("id")) else confirm = true }) {
+                            if (confirm) TextButton(onClick = { store.remove("exam", exam.str("id")) }) {
+                                Text("Confirm delete", color = MaterialTheme.colorScheme.error)
+                            } else IconButton(onClick = { confirm = true }) {
                                 Icon(Icons.Rounded.Delete, "Delete exam")
                             }
                         }
