@@ -22,6 +22,7 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import com.progressone.nativeapp.data.FoodBarcodeCache
 import com.progressone.nativeapp.data.FoodProductLookup
 import com.progressone.nativeapp.data.LocalCoachEngine
 import com.progressone.nativeapp.data.LocalStore
@@ -31,6 +32,8 @@ import com.progressone.nativeapp.data.enabledModuleIds
 import com.progressone.nativeapp.foodvision.Food101Classifier
 import com.progressone.nativeapp.foodvision.FoodDatabase
 import com.progressone.nativeapp.foodvision.FoodDishInfo
+import com.progressone.nativeapp.foodvision.ItalianFoodCatalog
+import com.progressone.nativeapp.foodvision.ItalianFoodItem
 import com.progressone.nativeapp.foodvision.MacroEstimate
 import com.progressone.nativeapp.foodvision.MacroModel
 import kotlinx.coroutines.CancellationException
@@ -53,10 +56,14 @@ fun FoodScreen(
     onOpen: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val language = LocalAppLanguage.current
     val scope = rememberCoroutineScope()
     val revision = store.revision
     val records by produceState<List<JSONObject>>(emptyList(), store, revision) {
         value = withContext(Dispatchers.IO) { store.all("food") }
+    }
+    val italianCatalog by produceState<List<ItalianFoodItem>>(emptyList(), context) {
+        value = withContext(Dispatchers.IO) { ItalianFoodCatalog.load(context) }
     }
 
     var date by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
@@ -77,6 +84,7 @@ fun FoodScreen(
     var aiStatusMessage by rememberSaveable { mutableStateOf("") }
     var aiRunning by remember { mutableStateOf(false) }
     var recognizedDishId by rememberSaveable { mutableStateOf("") }
+    var selectedItalianFood by remember { mutableStateOf<ItalianFoodItem?>(null) }
     var aiAvailable by remember { mutableStateOf(true) }
     // "preparing" | "ready" | "failed" — the photo flow works in every state, it simply waits.
     var aiModelState by remember { mutableStateOf("preparing") }
@@ -256,12 +264,33 @@ fun FoodScreen(
         macroRequestId++
         macroJob?.cancel()
         aiMacroBusy = false
+        fromBarcode = false
+        barcodeNutrition = null
+        barcodeStatus = ""
+        selectedItalianFood = null
         recognizedDishId = dish.id
         name = dish.displayName
         aiMacros = null
         aiMacroStatus = ""
         editorError = ""
         if (portion.isBlank()) portion = estimatedPortionGrams.roundToInt().toString()
+    }
+
+    fun applyItalianFood(item: ItalianFoodItem) {
+        val dishInfo = ItalianFoodCatalog.toFoodDishInfo(item, language)
+        macroRequestId++
+        macroJob?.cancel()
+        aiMacroBusy = false
+        fromBarcode = false
+        barcodeNutrition = null
+        barcodeStatus = ""
+        selectedItalianFood = item
+        recognizedDishId = item.id
+        name = dishInfo.displayName
+        portion = item.defaultServingGrams.roundToInt().toString()
+        aiMacros = null
+        aiMacroStatus = ""
+        editorError = ""
     }
 
     fun runAiRecognition(photoPath: String) {
@@ -275,6 +304,7 @@ fun FoodScreen(
         aiMacros = null
         aiMacroStatus = ""
         recognizedDishId = ""
+        selectedItalianFood = null
         recognitionJob = scope.launch {
             aiRunning = true
             try {
@@ -448,6 +478,14 @@ fun FoodScreen(
             ) else null
         }
         recognizedDishId = record?.optString("dishId").orEmpty()
+        selectedItalianFood = if (
+            record?.optString("nutritionSource") == "italian_catalog" ||
+            (recognizedDishId.isNotBlank() && FoodDatabase.getDish(recognizedDishId) == null)
+        ) {
+            ItalianFoodCatalog.findById(italianCatalog, recognizedDishId)
+        } else {
+            null
+        }
         barcode = record?.optString("barcode").orEmpty()
         fromBarcode = record?.optString("nutritionSource") == "openfoodfacts"
         barcodeNutrition = if (fromBarcode && record != null) {
@@ -604,6 +642,7 @@ fun FoodScreen(
             aiMacroStatus = ""
             aiMacros = null
             recognizedDishId = ""
+            selectedItalianFood = null
             barcode = ""
             fromBarcode = false
             barcodeNutrition = null
@@ -627,7 +666,17 @@ fun FoodScreen(
         barcodeBusy = true
         barcodeStatus = ""
         try {
-            val product = FoodProductLookup.byBarcode(code)
+            val cleaned = code.filterNot { it == ' ' || it == '-' }.trim()
+            val canonicalCode = FoodProductLookup.canonicalBarcode(cleaned)
+            val cached = withContext(Dispatchers.IO) {
+                FoodBarcodeCache.get(context, canonicalCode)
+            }
+            val fromCache = cached != null
+            val product = cached ?: FoodProductLookup.byBarcode(cleaned).also { fetched ->
+                withContext(Dispatchers.IO) {
+                    FoodBarcodeCache.put(context, fetched)
+                }
+            }
             if (requestId != barcodeRequestId) return
             name = product.name
             barcode = product.barcode
@@ -638,12 +687,17 @@ fun FoodScreen(
             aiMacroBusy = false
             aiMacros = null
             recognizedDishId = ""
+            selectedItalianFood = null
             aiPredictions = emptyList()
-            barcodeStatus = "Product loaded: ${product.name}"
+            barcodeStatus = if (fromCache) {
+                "${tr("Barcode found in offline cache")} · ${product.name}"
+            } else {
+                "${tr("Product loaded")}: ${product.name}"
+            }
             if (portion.isBlank()) portion = estimatedPortionGrams.roundToInt().toString()
         } catch (e: Exception) {
             if (requestId == barcodeRequestId) {
-                barcodeStatus = e.message ?: "Product unavailable."
+                barcodeStatus = e.message ?: tr("Product unavailable.")
                 fromBarcode = false
                 barcodeNutrition = null
             }
@@ -932,6 +986,8 @@ fun FoodScreen(
             aiStatusMessage = aiStatusMessage,
             aiPredictions = aiPredictions,
             recognizedDishId = recognizedDishId,
+            italianCatalog = italianCatalog,
+            selectedItalianFood = selectedItalianFood,
             aiMacros = aiMacros,
             aiMacroBusy = aiMacroBusy,
             aiMacroStatus = aiMacroStatus,
@@ -944,9 +1000,11 @@ fun FoodScreen(
             onBarcodeChange = { value -> barcode = value.filter(Char::isDigit).take(14) },
             onLookupBarcode = { lookupBarcode() },
             onSelectPresetDish = ::applyPresetDish,
+            onSelectItalianFood = ::applyItalianFood,
             onSelectCustomPrediction = { pred ->
                 name = pred.label.replaceFirstChar { it.uppercase() }
                 recognizedDishId = pred.label.replace(' ', '_')
+                selectedItalianFood = null
                 aiMacros = null
                 aiMacroStatus = ""
             },
@@ -959,11 +1017,13 @@ fun FoodScreen(
                     aiMacroBusy = false
                     aiMacros = null
                     aiMacroStatus = ""
-                    val selectedDish = FoodDatabase.getDish(recognizedDishId)
+                    val selectedDish = selectedItalianFood?.let { ItalianFoodCatalog.toFoodDishInfo(it, language) }
+                        ?: FoodDatabase.getDish(recognizedDishId)
                     if (selectedDish != null &&
                         !next.trim().equals(selectedDish.displayName, ignoreCase = true)
                     ) {
                         recognizedDishId = ""
+                        selectedItalianFood = null
                     }
                     editorError = ""
                 }
