@@ -973,5 +973,7 @@ internal object TranslationsIt {
         "Confirm delete meal" to "Conferma elimina pasto",
         "Delete meal" to "Elimina pasto",
         "Daily targets" to "Obiettivi giornalieri",
+        "Product loaded" to "Prodotto caricato",
+        "Product unavailable." to "Prodotto non disponibile.",
     )
 }
