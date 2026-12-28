@@ -36,7 +36,7 @@ import org.json.JSONObject
 import java.time.LocalDate
 import java.util.UUID
 
-private val PHYSIQUE_ANGLES = listOf("front" to "Front", "side" to "Side", "back" to "Back")
+private val PHYSIQUE_ANGLES = listOf("front" to "Front", "side" to "Side", "back" to "Rear")
 
 private const val VISION_SYSTEM_PROMPT =
     "You are a training program architect. Generate a structured weekly workout split JSON ONLY. " +

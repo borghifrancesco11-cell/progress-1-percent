@@ -417,8 +417,13 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                                 }
                                 Text(tr(item.title), style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurface)
-                                if (selected) Text(tr("✓ Selected"), color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelSmall)
+                                if (selected) Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                                    Text(tr("Selected"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                                }
                             }
                         }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))

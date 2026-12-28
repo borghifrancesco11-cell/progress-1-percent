@@ -84,7 +84,7 @@ object WorkoutPlanValidator {
         }
 
         val cleanSource = if (source in ALLOWED_SOURCES) source else "manual"
-        val goal = json.optString("goal").trim().ifBlank { "general" }.take(60)
+        val goal = json.optString("planGoal").ifBlank { json.optString("goal") }.trim().ifBlank { "general" }.take(60)
         val notes = json.optString("notes").trim().take(300)
         WorkoutPlan(
             name = name,
@@ -100,7 +100,7 @@ object WorkoutPlanValidator {
     fun toJson(plan: WorkoutPlan): JSONObject = JSONObject().apply {
         put("id", plan.id.ifBlank { LocalStore.freshId() })
         put("name", plan.name.trim().take(120))
-        put("goal", plan.goal.trim().take(60))
+        put("planGoal", plan.goal.trim().take(60))
         put("daysPerWeek", plan.days.size.coerceIn(1, 7))
         put("source", if (plan.source in ALLOWED_SOURCES) plan.source else "manual")
         put("date", if (InputValidation.isValidDate(plan.createdDate)) plan.createdDate else LocalDate.now().toString())
@@ -155,7 +155,7 @@ object WorkoutPlanValidator {
         return WorkoutPlan(
             id = obj.optString("id").ifBlank { LocalStore.freshId() },
             name = name,
-            goal = obj.optString("goal").ifBlank { "general" },
+            goal = obj.optString("planGoal").ifBlank { obj.optString("goal") }.trim().ifBlank { "general" },
             daysPerWeek = days.size,
             source = if (source in ALLOWED_SOURCES) source else "manual",
             createdDate = date,

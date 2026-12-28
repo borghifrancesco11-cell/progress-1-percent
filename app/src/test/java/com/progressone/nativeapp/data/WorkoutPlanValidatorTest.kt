@@ -107,4 +107,22 @@ class WorkoutPlanValidatorTest {
         assertTrue(plan.days.isNotEmpty())
         assertTrue(plan.notes.contains("Offline template"))
     }
+
+    @Test
+    fun newEntityTypesPassLocalStoreValidation() {
+        val plan = WorkoutPlanValidator.buildOfflineTemplatePlan("gym", weightKg = 75.0, heightCm = 180.0)
+        val planObj = WorkoutPlanValidator.toJson(plan)
+        assertNotNull(LocalStoreValidation.sanitizeEntity("workout_plan", planObj))
+
+        val physiqueObj = LocalStore.obj(
+            "id" to "phys-val-1",
+            "angle" to "front",
+            "date" to "2026-12-28",
+            "photo" to "physique_abc.jpg",
+        )
+        assertNotNull(LocalStoreValidation.sanitizeEntity("physique_photo", physiqueObj))
+
+        val bioObj = HealthConnectMapper.mapBiometric("bio-val-1", "2026-12-28", "rhr", 58.0, "bpm")!!
+        assertNotNull(LocalStoreValidation.sanitizeEntity("biometric", bioObj))
+    }
 }

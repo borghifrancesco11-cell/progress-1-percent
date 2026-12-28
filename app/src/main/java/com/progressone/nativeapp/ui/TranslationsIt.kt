@@ -1115,7 +1115,7 @@ internal object TranslationsIt {
         "Physique" to "Fisico",
         "Front" to "Fronte",
         "Side" to "Lato",
-        "Back" to "Retro",
+        "Rear" to "Retro",
         "PROGRESS PHOTOS" to "FOTO DEI PROGRESSI",
         "Privacy consent required" to "Consenso privacy necessario",
         "Physique photos stay in private app storage, are excluded from backups by default, and are never sent to any AI endpoint without per-action confirmation." to "Le foto del fisico restano nell'archivio privato dell'app, sono escluse dai backup di default e non vengono mai inviate a nessun endpoint AI senza conferma per ogni singola azione.",
@@ -1170,5 +1170,7 @@ internal object TranslationsIt {
         "Rest (s)" to "Recupero (s)",
         "OCR · OFFLINE" to "OCR · OFFLINE",
         "Stats" to "Statistiche",
+        "No goals due today" to "Nessun obiettivo previsto oggi",
+        "Selected" to "Selezionato",
     )
 }

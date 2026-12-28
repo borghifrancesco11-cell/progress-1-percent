@@ -1,49 +1,37 @@
 # Architettura
 
-Progress 1 Percent è un'applicazione Android Kotlin a modulo singolo basata su Jetpack
-Compose. Tutti i dati strutturati sono salvati localmente in SQLite; foto, modello
-Food-101 e altri file binari risiedono nello spazio privato dell'app.
+Progress 1 Percent è un'applicazione Android Kotlin a modulo singolo basata su Jetpack Compose e Material 3. Tutti i dati strutturati sono salvati localmente in SQLite; foto, modelli ONNX e file binari risiedono nello spazio privato dell'app.
+
+## Navigazione tipizzata e shell (v2.1.0)
 
 ```text
-MainActivity
-├── NativeRoot                 navigazione, tema e snapshot
-├── TodayScreen                score giornaliero, moduli attivi e Coach Home
-├── CalendarScreen             heatmap annuale, giornata e streak
-├── FoodScreen                 foto AI, macro AI, diario e Coach Food
-├── GymScreen / SleepScreen    allenamento, recupero e Coach Gym
-├── SchoolScreen / FinanceScreen
-├── TrackScreen / WardrobeScreen / SocialScreen / TasksScreen
-├── ChallengesScreen / SummaryScreen
-└── SettingsScreen             moduli, profilo, backup e permessi
+MainActivity (NavigationBar 3 tab + FAB "+" quick-add)
+├── TodayScreen (4 blocchi: Hero score+streak, Quote, Coach, max 3 Next Actions)
+├── ProgressHubScreen (tab: Calendar/Heatmap · Summary · Challenges)
+├── ModulesScreen (lista moduli attivi + accesso Settings)
+├── QuickAddSheet (bottom sheet unificato per i form dei moduli attivi)
+└── AppRoute (sealed class tipizzata + mapper da vecchie stringhe route)
+    ├── FoodScreen            foto AI Q4, macro AI, catalogo italiano 269, barcode LRU
+    ├── GymScreen             Train (OCR scheda + schede salvate), History, Stats, Physique
+    ├── SleepScreen           recupero, biometria orologio (RHR/HRV), badge "From watch"
+    ├── CultureScreen         lettore PDF offline con Android TTS
+    ├── SocialScreen          monitor Digital Wellbeing + blocker opt-in senza AccessibilityService
+    ├── SchoolScreen / FinanceScreen / TrackScreen / TasksScreen / WardrobeScreen
+    └── SettingsScreen        lingua, tema, moduli, AI opzionale, Health Connect, backup opt-in
 ```
 
 ## Livelli
 
 | Livello | Package | Responsabilità |
 |---------|---------|----------------|
-| Dati | `data/` | `LocalStore` e persistenza SQLite; backup ZIP streamabile; validazione input/import; modelli; helper puri per metriche, punteggio, sonno, nutrizione e intelligenza locale |
-| AI | `foodvision/` | `Food101Classifier` (Swin), `MacroModel` e `FoodDatabase`; inferenza ONNX sul dispositivo |
-| Piattaforma | `media/`, `reminders/`, `weather/` | elaborazione foto, promemoria Android locali e lookup meteo opzionale |
-| UI | `ui/` | schermate Compose, design system, navigazione e adapter |
-| Dominio locale | `data/ProgressIntelligence.kt` | score giornaliero pesato, heatmap, streak e Coach deterministico |
+| Design System | `ui/Design.kt` | palette editoriale neutra (dark/light), singolo accento cobalto, `Space*`, `Radius*`, zero `Color(0x...)` fuori da `Design.kt` |
+| Navigazione | `ui/AppRoute.kt` | `AppRoute` tipizzata, `fromLegacyRoute()` (compatibilità widget, notifiche, Coach), `QuickAddCatalog`, `isAccessible()` |
+| AI locale | `foodvision/` | `Food101Classifier` (Swin Q4 ~58 MB), `MacroModel` (~7 MB), `FoodDatabase`, `ItalianFoodCatalog` (269 alimenti) |
+| AI esterna (opzionale) | `ai/` | `AiSettings` (default OFF, `ai_api_key` esclusa dai backup), `AiContextBuilder` (JSON minimizzato), `AiClient` (OpenAI-compatible HTTPS / LAN HTTP) |
+| Dati | `data/` | `LocalStore` (SQLite), `LocalStoreValidation`, `LocalStoreBackup` (ZIP streamabile, foto fisico opt-in), `HealthConnectSync` + `HealthConnectSyncJobService`, `WorkoutPlanModels` + `WorkoutPlanOcrParser`, `DailyQuotesCatalog` (120 frasi EN+IT) + `DailyQuoteSelector`, `ProgressIntelligence` |
+| Piattaforma | `media/`, `reminders/`, `weather/`, `culture/`, `widget/` | `ImageProcessor` (JPEG/PNG atomico, Base64 JPEG vision), promemoria locali, Open-Meteo HTTPS, PDF+TTS, widget nativo |
 
-## Snapshot e flusso dati
-
-`AppSnapshot.load()` legge il database su `Dispatchers.IO` e produce un snapshot
-immutabile delle entità correnti. `LocalStore.revision` invalida lo snapshot a ogni
-mutazione locale; la UI ricompone quindi senza interrogazioni bloccanti sul thread
-principale.
-
-Il motore `DailyProgressEngine` calcola un punteggio 0–100 a partire dai soli moduli
-abilitati che hanno un segnale reale nella giornata. I pesi vengono normalizzati sul
-totale disponibile: un modulo senza dati non penalizza l'utente. `SmartScoreEngine`
-consente di testare il contratto di pesatura senza Android o dipendenze cloud.
-
-`LocalCoachEngine` produce soltanto advice deterministico da dati locali. Ogni route
-proposto viene validato contro i moduli abilitati o contro le rotte core, così un
-Coach per Food o Gym non può portare a una funzione disattivata.
-
-## Persistenza
+## Persistenza SQLite
 
 ```text
 entities(type, id, payload JSON, created_at, updated_at)
@@ -51,41 +39,21 @@ entries(owner_id, date, value, status, notes)
 settings(key, value)
 ```
 
-Gli snapshot JSON consentono di estendere un record senza migrazioni SQLite. La
-completion history dei task usa `completedHistory` e `completedAt` dentro il payload
-`task`; la data reale di completamento alimenta score, heatmap e streak senza
-perdere le date precedenti.
+Tipi principali in `LocalStore.TYPES`: `tracker`, `task`, `challenge`, `garment`, `outfit`, `wear`, `subject`, `grade`, `exam`, `transaction`, `packing`, `wishlist`, `journal`, `plan`, `focus_session`, `food`, `sleep`, `gym_template`, `gym_workout`, `pdf_book`, **`biometric`**, **`physique_photo`**, **`workout_plan`**.
 
-Le foto sono cancellate insieme al record che le referenzia. `allowBackup="false"`
-impedisce il backup Android automatico; l'export manuale usa il Storage Access
-Framework e resta sotto controllo dell'utente.
+## Health Connect e recovery score
 
-Il backup manuale è un ZIP con `manifest.json`, `data.json` e foto binarie.
-`BackupArchive` applica limiti e checksum durante la copia stream; `NativeBackupReader`
-trasforma il JSON standard in record indipendenti senza costruire un `JSONObject`
-monolitico. La validazione condivisa (`InputValidation` e `LocalStore.sanitizeEntity`)
-rifiuta importi non finiti, date impossibili e record incompleti. Foto e dati vengono
-preparati prima della transazione SQLite; un errore conserva integralmente lo stato
-precedente.
+`HealthConnectSync` importa in sola lettura 8 tipi di dato (`HealthDataType`: Sleep, Steps, Workouts, Resting HR, HRV, Active kcal, Total kcal, Distance).
 
-## AI on-device
+- **Deduplica cross-source**: `HealthConnectMapper.hasOverlappingEntry()` confronta `hcId` e finestre temporali (±45 minuti), gestendo sia il sonno a cavallo della mezzanotte sia gli allenamenti manuali (`startTime`) rispetto a quelli importati dall'orologio (`startMs`/`endMs`).
+- **Recovery score adattato**: `HealthConnectMapper.adjustRecoveryScore()` applica un aggiustamento limitato (`±12` punti) a partire da `RHR` e `HRV` del giorno, condiviso tra `SleepScreen`, `DailyProgressEngine` e `LocalCoachEngine`.
+- **Sync periodica**: `HealthConnectSyncJobService` (`JOB_ID = 4108`, ogni 6 ore, opt-in `hc_auto_sync_enabled`) tramite `JobScheduler` nativo (nessuna dipendenza WorkManager).
 
-```text
-foto → ImageProcessor → Swin Food-101 → piatto
-                                      ↓
-                              Macro estimator
-                                      ↓
-                    calorie · macro · porzione · score
-```
+## Foto fisico e schede allenamento
 
-Il runtime ONNX e i modelli sono inclusi nell'APK. Nessuna inferenza richiede rete,
-account o chiave API. Il lookup del codice a barre e il meteo sono funzioni opzionali
-e controllate dall'utente.
+- Le foto `physique_photo` (`front`/`side`/`back`) sono salvate in locale tramite `ImageProcessor.saveJpeg()`, protette da consenso esplicito (`physique_consent_accepted`), escluse di default dal backup (`backup_include_physique_photos = false`) e cancellate insieme al record.
+- Le schede `workout_plan` possono nascere da tre fonti distinte e trasparenti: **AI vision** (con conferma per singola azione e validazione JSON stretta in `WorkoutPlanValidator`), **OCR cartaceo offline** (`WorkoutPlanOcrParser` + ML Kit) oppure **modello offline deterministico** (`GymDefaults` + profilo). Ogni giorno della scheda può essere avviato direttamente in `GymSession`.
 
-## Notifiche locali
+## Backlog futuro
 
-`ReminderScheduler` usa un alarm Android inexact e due canali locali: Tracker e Task.
-Il piano mantiene la scadenza reale del task, un orario configurabile e un marker
-idempotente per data. Le notifiche non contengono dati sensibili; il `PendingIntent`
-trasporta tipo e ID del record, così l'apertura riporta l'utente al task o tracker
-esatto.
+- **Wear OS companion app**: non inclusa in v2.1.0; l'integrazione smartwatch attuale usa esclusivamente il ponte standard **Health Connect** (compatibile con Pixel Watch, Galaxy Watch, Garmin, Amazfit e Fitbit senza SDK proprietari).

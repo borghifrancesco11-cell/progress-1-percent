@@ -1,17 +1,18 @@
 # Progress1Percent — instructions for coding agents
 
 Android personal-growth app: everything revolves around a **single progress percentage on
-the home screen** that aggregates the state of every module. All data is stored **offline**
-in the app's private storage (SQLite) plus files for photos.
+the home screen** that aggregates the state of every enabled module. All data is stored
+**offline-first** in the app's private storage (SQLite) plus files for photos.
 
 ## Stack
 
 * Kotlin 2.x, Jetpack Compose (BOM 2025.09.00) + Material 3
 * `compileSdk` / `targetSdk` 36, `minSdk` 26, namespace and applicationId
   `com.progressone.nativeapp` (debug builds use the `.debug` suffix)
-* `com.microsoft.onnxruntime:onnxruntime-android` for the two on-device AI models
-* ML Kit (barcode scanning, subject segmentation) — offline, no Google AI APIs
-* No XML layouts: Compose only
+* `com.microsoft.onnxruntime:onnxruntime-android:1.23.2` for the two on-device AI models
+* ML Kit (barcode scanning, subject segmentation, Latin text recognition OCR) — on-device
+* Health Connect (`androidx.health.connect:connect-client:1.1.0`) — optional read-only watch bridge
+* Compose UI (plus minimal remote-view XML only for the home widget / network security config)
 
 ## Commands
 
@@ -24,33 +25,46 @@ in the app's private storage (SQLite) plus files for photos.
 
 * JDK 21 is required (`JAVA_HOME`).
 * `local.properties` holds `sdk.dir` and must never be committed.
+* CI enforces `--dependency-verification strict` and 16 KiB ZIP/ELF alignment.
 
-## The two AI models (both on-device)
+## AI Architecture (Offline-First + Optional External AI)
 
-1. `foodvision/Food101Classifier.kt` — Swin Transformer Food-101 (ONNX, 336 MB asset).
+### On-device models (always bundled / offline)
+1. `foodvision/Food101Classifier.kt` — Swin Transformer Food-101 **Q4** (`swin_food101_q4.onnx`,
+   `60,448,784` bytes, ~58 MB, SHA-256
+   `acfbf2d19eed6c5ede07c8d50c08f53efbaf2808ca74c144c154b6ba50db2881`).
    Input `pixel_values [1,3,224,224]`, output `logits [1,101]`.
-2. `foodvision/MacroModel.kt` — macro estimator (ONNX, 7 MB asset).
+2. `foodvision/MacroModel.kt` — macro estimator (`macro_estimator.onnx`, `7,398,723` bytes, ~7 MB).
    Input `features [1,2149]`, outputs `nutrition_per100g [1,4]` and `portion_grams [1,1]`.
 
-Never introduce a cloud AI dependency (no Gemini, no Firebase AI, no API keys): the app
-must stay fully functional offline. If a model cannot be loaded, fall back to the local
-reference table (`foodvision/FoodDatabase.kt`).
-
 The feature hashing in `MacroModel.kt` must stay byte-identical to the Python training
-pipeline; `MacroModelFeatureTest` enforces that.
+pipeline; `MacroModelFeatureTest` enforces that. If a model cannot be loaded, fall back to
+`foodvision/FoodDatabase.kt` and `foodvision/ItalianFoodCatalog.kt`.
+
+### Optional external AI (`ai/`)
+* **Offline-first invariant**: external AI is strictly optional and **OFF by default**
+  (`ai_enabled = false`). No Gemini/Firebase AI SDK, no mandatory account.
+* **No secrets in repo or backups**: never commit API keys, never log keys, and keep
+  `ai_api_key` in `AiSettings.BACKUP_EXCLUDED_KEYS` so ZIP/JSON backups never include it.
+* **Transport security**: `AiClient.validateEndpoint()` requires HTTPS for public hosts and
+  permits HTTP strictly for private LAN/localhost endpoints (Ollama, LM Studio).
+* **Explicit user action & deterministic fallback**: no external call fires without a tap;
+  physique photo vision calls require per-action confirmation naming the target host.
+  `LocalCoachEngine` remains the mandatory deterministic fallback.
 
 ## Structure
 
-* `MainActivity.kt` — app shell, navigation, module visibility
-* `data/` — `LocalStore` (SQLite), domain models, pure helpers
-* `foodvision/` — the AI models and the nutrition reference table
-* `media/`, `reminders/`, `weather/` — platform integrations
-* `ui/` — screens and the design system (`Design.kt`)
+* `MainActivity.kt` — app shell, 3-tab bottom bar (`Today`, `Progress`, `Modules`) + central `+` quick-add FAB
+* `ai/` — optional OpenAI-compatible client (`AiClient`), minimized context builder (`AiContextBuilder`), `AiSettings`
+* `data/` — `LocalStore` (SQLite), validation, streaming ZIP backup (opt-in physique photos), `HealthConnectSync`, `WorkoutPlanModels`, `WorkoutPlanOcrParser`, `DailyQuotesCatalog`, `ProgressIntelligence`
+* `foodvision/` — ONNX models, `FoodDatabase`, `ItalianFoodCatalog` (269 foods)
+* `media/`, `reminders/`, `weather/`, `culture/`, `widget/` — platform integrations
+* `ui/` — Compose screens, editorial design system (`Design.kt`), typed routes (`AppRoute.kt`), `TranslationsIt.kt`
 
 ## Conventions
 
-* UI strings are English; the app exposes an Italian localisation for the system language.
-* Keep the home screen minimal: one hero card, the essentials, a compact module grid.
-* New screens must respect the existing design tokens in `ui/Design.kt`.
-* Never commit large binaries: the Food-101 model is downloaded with
-  `scripts/download_food_model.sh`.
+* **Design system**: never write hardcoded `Color(0x...)` outside `ui/Design.kt`; use tokens (`Background`/`Surface`/`Raised`/`Ice`/`Mint`/`Mist`/`Danger`, `Space*`, `Radius*`), flat cards without decorative glass/gradients/spring press animations, AA contrast, `>= 48.dp` touch targets, Material Rounded icons (no emoji icons).
+* **Typed navigation**: use `AppRoute` (`ui/AppRoute.kt`) with `fromLegacyRoute()` so widget, notifications, and Coach routes remain compatible.
+* **Home screen**: keep strictly 4 blocks (Hero score + streak, Daily quote, Coach card, max 3 contextual Next actions).
+* **Localization**: UI source strings are English; every new user-facing `tr()`/`trf()` literal must have a matching Italian entry in `ui/TranslationsIt.kt` (`LocalizationTest` enforces placeholder parity).
+* **Large binaries**: never commit `app/src/main/assets/swin_food101_q4.onnx`; download it via `scripts/download_food_model.sh`.
