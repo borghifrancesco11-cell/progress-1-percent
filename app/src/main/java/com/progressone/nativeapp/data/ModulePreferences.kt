@@ -5,7 +5,7 @@ data class AppModule(val id: String, val title: String, val description: String)
 data class FocusPreset(val id: String, val title: String, val subtitle: String, val enabledModules: Set<String>)
 object ModulePreferences {
     const val TRACK = "track"
-    val navigation = listOf("today", TRACK, "wardrobe", "food", "gym", "sleep", "social", "school", "culture", "money")
+    val navigation = listOf("today", TRACK, "wardrobe", "food", "gym", "sleep", "lookmax", "social", "school", "culture", "money")
     val main = listOf(
         AppModule(TRACK, "Tracker", "Always on · habits, goals, tasks and reports"),
         AppModule("today", "Today", "Daily overview and quick actions"),
@@ -14,6 +14,7 @@ object ModulePreferences {
         AppModule("food", "Food", "Meal photos, AI nutrition and food scores"),
         AppModule("gym", "Gym", "Workout templates, sessions and personal records"),
         AppModule("sleep", "Sleep", "Nights, quality and recovery score"),
+        AppModule("lookmax", "Care & Look", "Daily grooming, skincare, posture & style routine"),
         AppModule("social", "Social monitor", "Daily screen-time limits via Digital Wellbeing"),
         AppModule("school", "School", "Homework, exams and grades"),
         AppModule("culture", "Culture", "Read PDFs aloud offline with Android voice"),

@@ -18,6 +18,17 @@ internal class LocalStoreBackup(private val store: LocalStore) {
     private fun includePhysiquePhotos(): Boolean =
         store.setting("backup_include_physique_photos", "false") == "true"
 
+    /** Sensitive Care & Look check-in photos are excluded from exports unless explicitly opted in. */
+    private fun includeLookmaxPhotos(): Boolean =
+        store.setting("backup_include_lookmax_photos", "false") == "true"
+
+    private fun shouldExportEntityType(type: String, includePhysique: Boolean, includeLookmax: Boolean): Boolean =
+        when (type) {
+            "physique_photo" -> includePhysique
+            "lookmax_photo" -> includeLookmax
+            else -> true
+        }
+
     /**
      * Exports the current data as a streaming ZIP archive.  Only photos which
      * are actually referenced by persisted garment/food records are included;
@@ -180,10 +191,11 @@ internal class LocalStoreBackup(private val store: LocalStore) {
         root.put("version", 1)
         root.put("exportedAt", System.currentTimeMillis())
         val includePhysique = includePhysiquePhotos()
+        val includeLookmax = includeLookmaxPhotos()
         val groups = JSONObject()
         for (type in LocalStore.TYPES) {
             val array = JSONArray()
-            if (type != "physique_photo" || includePhysique) {
+            if (shouldExportEntityType(type, includePhysique, includeLookmax)) {
                 store.all(type).forEach { array.put(it) }
             }
             groups.put(type, array)
@@ -514,8 +526,9 @@ internal class LocalStoreBackup(private val store: LocalStore) {
     private fun collectReferencedPhotos(): List<BackupArchive.PhotoSource> {
         val result = linkedMapOf<String, BackupArchive.PhotoSource>()
         val includePhysique = includePhysiquePhotos()
+        val includeLookmax = includeLookmaxPhotos()
         for (type in LocalStoreValidation.MEDIA_TYPES) {
-            if (type == "physique_photo" && !includePhysique) continue
+            if (!shouldExportEntityType(type, includePhysique, includeLookmax)) continue
             store.queryEntities(type) { source ->
                 val clean = LocalStoreValidation.sanitizeEntity(type, source) ?: return@queryEntities
                 removeMissingPhotoReferencesInRecord(clean)
@@ -578,10 +591,11 @@ internal class LocalStoreBackup(private val store: LocalStore) {
             out.write("  \"exportedAt\": ${System.currentTimeMillis()},\n")
             out.write("  \"entities\": {\n")
             val includePhysique = includePhysiquePhotos()
+            val includeLookmax = includeLookmaxPhotos()
             for ((typeIndex, type) in LocalStore.TYPES.withIndex()) {
                 out.write("    ${JSONObject.quote(type)}: [\n")
                 var first = true
-                if (type != "physique_photo" || includePhysique) {
+                if (shouldExportEntityType(type, includePhysique, includeLookmax)) {
                     store.queryEntities(type) { source ->
                         val clean = LocalStoreValidation.sanitizeEntity(type, source) ?: return@queryEntities
                         if (type in LocalStoreValidation.MEDIA_TYPES) removeMissingPhotoReferencesInRecord(clean)

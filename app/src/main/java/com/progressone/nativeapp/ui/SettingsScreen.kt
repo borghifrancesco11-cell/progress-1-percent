@@ -257,6 +257,25 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                         }
                     )
                 }
+                val includeLookmaxInBackup = remember(uiRevision) {
+                    store.setting("backup_include_lookmax_photos", "false") == "true"
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Include care photos in backups"), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            tr("Off by default to keep private Care & Look photos off exported ZIP archives."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Mist,
+                        )
+                    }
+                    Switch(
+                        checked = includeLookmaxInBackup,
+                        onCheckedChange = { checked ->
+                            store.setSetting("backup_include_lookmax_photos", checked.toString())
+                        }
+                    )
+                }
                 SectionDivider()
                 Eyebrow("AUTOMATIC BACKUP", Mint)
                 Row(verticalAlignment = Alignment.CenterVertically) {

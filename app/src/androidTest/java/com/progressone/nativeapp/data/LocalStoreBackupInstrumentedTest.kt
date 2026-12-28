@@ -252,4 +252,71 @@ class LocalStoreBackupInstrumentedTest {
             store.close()
         }
     }
+
+    @Test
+    fun lookmaxItemsRoundTripAndPhotosAreOptIn() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = LocalStore(context)
+        val itemId = "lm-item-${UUID.randomUUID()}"
+        val photoId = "lm-photo-${UUID.randomUUID()}"
+        val photoName = "lookmax_${UUID.randomUUID()}.jpg"
+
+        try {
+            assertTrue(
+                store.put(
+                    "lookmax_item",
+                    LocalStore.obj(
+                        "id" to itemId,
+                        "title" to "SPF 50 Test",
+                        "period" to "am",
+                        "category" to "skincare",
+                        "sortOrder" to 1,
+                        "active" to true,
+                        "created" to "2026-12-29",
+                    )
+                )
+            )
+            val file = store.photoFile(photoName)!!
+            file.parentFile?.mkdirs()
+            file.writeBytes(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte()))
+            assertTrue(
+                store.put(
+                    "lookmax_photo",
+                    LocalStore.obj("id" to photoId, "angle" to "front", "date" to "2026-12-29", "photo" to photoName)
+                )
+            )
+
+            store.cleanupOrphanedPhotos()
+            assertTrue("Local lookmax photo must survive orphan cleanup", file.isFile)
+
+            store.setSetting("backup_include_lookmax_photos", "false")
+            val offArchive = ByteArrayOutputStream().also { store.exportArchive(it) }.toByteArray()
+            BackupArchive.extract(ByteArrayInputStream(offArchive), File(context.cacheDir, "lm-off-${UUID.randomUUID()}")).use { extracted ->
+                val entities = JSONObject(extracted.dataFile.readText()).getJSONObject("entities")
+                assertEquals(0, entities.getJSONArray("lookmax_photo").length())
+                assertTrue(!extracted.photos.containsKey(photoName))
+                val items = entities.getJSONArray("lookmax_item")
+                assertTrue((0 until items.length()).any { items.getJSONObject(it).optString("id") == itemId })
+            }
+
+            store.setSetting("backup_include_lookmax_photos", "true")
+            val onArchive = ByteArrayOutputStream().also { store.exportArchive(it) }.toByteArray()
+            BackupArchive.extract(ByteArrayInputStream(onArchive), File(context.cacheDir, "lm-on-${UUID.randomUUID()}")).use { extracted ->
+                val entities = JSONObject(extracted.dataFile.readText()).getJSONObject("entities")
+                val photos = entities.getJSONArray("lookmax_photo")
+                assertTrue((0 until photos.length()).any { photos.getJSONObject(it).optString("id") == photoId })
+                assertTrue(extracted.photos.containsKey(photoName))
+            }
+
+            store.importArchive(ByteArrayInputStream(onArchive))
+            assertNotNull(store.find("lookmax_item", itemId))
+            assertNotNull(store.find("lookmax_photo", photoId))
+        } finally {
+            store.remove("lookmax_item", itemId)
+            store.remove("lookmax_photo", photoId)
+            store.photoFile(photoName)?.delete()
+            store.setSetting("backup_include_lookmax_photos", "false")
+            store.close()
+        }
+    }
 }

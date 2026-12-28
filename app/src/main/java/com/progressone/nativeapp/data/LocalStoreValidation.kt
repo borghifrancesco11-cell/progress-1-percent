@@ -8,7 +8,7 @@ import java.util.Locale
 
 internal object LocalStoreValidation {
     val PHOTO_FIELDS = setOf("photo", "sourcePhoto")
-    val MEDIA_TYPES = setOf("garment", "food", "gym_workout", "physique_photo")
+    val MEDIA_TYPES = setOf("garment", "food", "gym_workout", "physique_photo", "lookmax_photo")
     val DATE_FIELDS = setOf(
         "date", "due", "created", "deadline", "startDate",
         "endDate", "plannedDate", "added", "completedAt"
@@ -37,6 +37,8 @@ internal object LocalStoreValidation {
         "biometric" to listOf("kind"),
         "physique_photo" to listOf("angle"),
         "workout_plan" to listOf("name"),
+        "lookmax_item" to listOf("title"),
+        "lookmax_photo" to listOf("angle"),
     )
     val REQUIRED_DATE_TYPES = mapOf(
         "transaction" to listOf("date"),
@@ -48,6 +50,7 @@ internal object LocalStoreValidation {
         "gym_workout" to listOf("date"),
         "biometric" to listOf("date"),
         "physique_photo" to listOf("date"),
+        "lookmax_photo" to listOf("date"),
     )
 
     /** Removes malformed historical rows and non-finite values in-place. */
@@ -144,6 +147,10 @@ internal object LocalStoreValidation {
             key == "backup_include_physique_photos" -> value.trim().lowercase(Locale.ROOT)
                 .takeIf { it in setOf("true", "false") }
             key == "physique_consent_accepted" -> value.trim().lowercase(Locale.ROOT)
+                .takeIf { it in setOf("true", "false") }
+            key == "backup_include_lookmax_photos" -> value.trim().lowercase(Locale.ROOT)
+                .takeIf { it in setOf("true", "false") }
+            key == "lookmax_consent_accepted" -> value.trim().lowercase(Locale.ROOT)
                 .takeIf { it in setOf("true", "false") }
             key.startsWith("budget_") -> if (value.isBlank()) null else
                 InputValidation.parseAmount(value)?.toString()
@@ -271,6 +278,26 @@ internal object LocalStoreValidation {
             }
             "workout_plan" -> {
                 if (WorkoutPlanValidator.fromJson(obj) == null) return null
+            }
+            "lookmax_item" -> {
+                val period = obj.optString("period").trim().lowercase(Locale.ROOT)
+                if (period !in LookmaxDefaults.ALLOWED_PERIODS) return null
+                obj.put("period", period)
+                val category = obj.optString("category").trim().lowercase(Locale.ROOT)
+                if (category !in LookmaxDefaults.ALLOWED_CATEGORIES) return null
+                obj.put("category", category)
+                if (obj.has("sortOrder") && !obj.isNull("sortOrder")) {
+                    val sort = readFiniteNumber(obj, "sortOrder") ?: return null
+                    if (sort !in 0.0..10_000.0) return null
+                    obj.put("sortOrder", sort.toInt())
+                } else {
+                    obj.put("sortOrder", 0)
+                }
+            }
+            "lookmax_photo" -> {
+                val angle = obj.optString("angle").trim().lowercase(Locale.ROOT)
+                if (angle !in LookmaxDefaults.ALLOWED_PHOTO_ANGLES) return null
+                obj.put("angle", angle)
             }
         }
 

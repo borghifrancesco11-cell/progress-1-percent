@@ -335,7 +335,7 @@ class LocalStore(private val appContext: Context) : SQLiteOpenHelper(appContext,
             "subject", "grade", "exam", "transaction", "packing", "wishlist",
             "journal", "plan", "focus_session", "food",
             "sleep", "gym_template", "gym_workout", "pdf_book", "biometric",
-            "physique_photo", "workout_plan")
+            "physique_photo", "workout_plan", "lookmax_item", "lookmax_photo")
         fun freshId(): String = UUID.randomUUID().toString()
         fun obj(vararg parts: Pair<String, Any?>): JSONObject = JSONObject().apply {
             for ((k, v) in parts) put(k, v)
