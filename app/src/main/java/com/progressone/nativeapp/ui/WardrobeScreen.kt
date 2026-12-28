@@ -89,7 +89,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
                 }
                 FrostCard(Modifier.fillMaxWidth()) {
                     Eyebrow("WEATHER OUTFIT", Mint)
-                    Text("${forecast.temp.roundToInt()}°C · suggested season: $suggestedSeason",
+                    Text("${forecast.temp.roundToInt()}°C · ${tr("suggested season")}: ${tr(suggestedSeason)}",
                         color = Mist, style = MaterialTheme.typography.bodySmall)
                     Button(onClick = {
                         val suitable = snapshot.garments.filter {
@@ -117,7 +117,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
                     }, Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.AutoAwesome, null)
                         Spacer(Modifier.width(7.dp))
-                        Text("Generate outfit for this weather")
+                        Text(tr("Generate outfit for this weather"))
                     }
                 }
             }
@@ -149,7 +149,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
             }
             "Outfits" -> if (showOutfits) {
                 item {
-                    SectionHeading("Outfits", "Your saved combinations · ${snapshot.outfits.size} total") {
+                    SectionHeading("Outfits", trf("Your saved combinations · %d total", snapshot.outfits.size)) {
                         Button(onClick = { editingOutfit = null; outfitEditor = true }) {
                             Icon(Icons.Rounded.Add, null); Text(tr("Create"))
                         }
@@ -174,7 +174,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
                         leadingIcon = { Icon(Icons.Rounded.Search, null) },
                         trailingIcon = {
                             if (outfitQuery.isNotBlank()) IconButton(onClick = { outfitQuery = "" }) {
-                                Icon(Icons.Rounded.Close, "Clear search")
+                                Icon(Icons.Rounded.Close, tr("Clear search"))
                             }
                         },
                         singleLine = true,
@@ -239,7 +239,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
                     }
                 }
                 item {
-                    Text("Your outfit photos, favorites and plans stay on this device.",
+                    Text(tr("Your outfit photos, favorites and plans stay on this device."),
                         color = Mist, style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -263,7 +263,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
         val g = selectedGarment!!
         BottomSheetFrame(g.str("name"), { selectedGarment = null }) {
             PhotoDisplay(store, g.str("photo"), modifier = Modifier.fillMaxWidth().height(235.dp))
-            Text("${g.str("category")} · ${g.str("season", "All")}", color = Mist)
+            Text("${tr(g.str("category"))} · ${tr(g.str("season", "All"))}", color = Mist)
             Text("${g.str("brand")} · ${g.str("color")}", color = Mist)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
@@ -322,8 +322,8 @@ private fun PhotoDisplay(store: LocalStore, name: String, modifier: Modifier = M
     }
     Box(modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center) {
-        if (image == null) Icon(Icons.Rounded.Checkroom, "No photo", tint = Mist, modifier = Modifier.size(45.dp))
-        else Image(bitmap = image!!.asImageBitmap(), contentDescription = "Garment photo",
+        if (image == null) Icon(Icons.Rounded.Checkroom, tr("No photo"), tint = Mist, modifier = Modifier.size(45.dp))
+        else Image(bitmap = image!!.asImageBitmap(), contentDescription = tr("Garment photo"),
             contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
     }
 }
@@ -333,9 +333,9 @@ private fun GarmentTile(store: LocalStore, item: JSONObject, wears: Int, modifie
     FrostCard(modifier, onClick = onClick) {
         PhotoDisplay(store, item.str("photo"), Modifier.fillMaxWidth().aspectRatio(1.0f))
         Text(item.str("name"), fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text("${item.str("category")} · ${item.str("season", "All")}",
+        Text("${tr(item.str("category"))} · ${tr(item.str("season", "All"))}",
             style = MaterialTheme.typography.labelSmall, color = Mist)
-        Text("$wears wears", color = Ice, style = MaterialTheme.typography.labelSmall)
+        Text(trf("%d wears", wears), color = Ice, style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -370,7 +370,7 @@ private fun GarmentEditor(store: LocalStore, previous: JSONObject?, onDismiss: (
                 finalBitmap = null; finalSource = null
                 error = "Automatic cutout unavailable: ${e.message ?: "try again when the ML Kit model is ready"}"
             }
-            catch (_: OutOfMemoryError) { error = "Image is too large" }
+            catch (_: OutOfMemoryError) { error = tr("Image is too large") }
             finally { busy = false }
         }
     }
@@ -395,11 +395,11 @@ private fun GarmentEditor(store: LocalStore, previous: JSONObject?, onDismiss: (
             }
             OutlinedButton(onClick = { picker.launch("image/*") }, Modifier.fillMaxWidth(), enabled = !busy) {
                 Icon(Icons.Rounded.AddPhotoAlternate, null)
-                Spacer(Modifier.width(8.dp)); Text(if (busy) "Removing background…" else "Choose photo")
+                Spacer(Modifier.width(8.dp)); Text(if (busy) tr("Removing background…") else tr("Choose photo"))
             }
             if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
-            Text(if (busy) "Processing cutout on-device…" else
-                "Photo backgrounds are removed automatically using ML Kit. First use may need a model download.",
+            Text(if (busy) tr("Processing cutout on-device…") else
+                tr("Photo backgrounds are removed automatically using ML Kit. First use may need a model download."),
                 color = Mist, style = MaterialTheme.typography.bodySmall)
             Button(onClick = {
                 scope.launch {
@@ -437,7 +437,7 @@ private fun GarmentEditor(store: LocalStore, previous: JSONObject?, onDismiss: (
                     finally { busy = false }
                 }
             }, modifier = Modifier.fillMaxWidth(), enabled = !busy && name.isNotBlank() && (previous != null || finalBitmap != null)) {
-                Text(if (busy) "Saving…" else "Save garment")
+                Text(if (busy) tr("Saving…") else tr("Save garment"))
             }
         }
     }
@@ -473,7 +473,7 @@ private fun OutfitEditor(store: LocalStore, clothes: List<JSONObject>, previous:
             Chips(listOf("Everyday", "School", "Sport", "Evening", "Formal", "Other"), occasion) { occasion = it }
             FormField("Style tags (comma separated)", tags, { tags = it.take(120) })
             FormField("Notes (optional)", note, { note = it.take(350) }, singleLine = false)
-            SectionHeading("Choose garments", "${selected.size} selected")
+            SectionHeading("Choose garments", trf("%d selected", selected.size))
             FormField("Search clothes", search, { search = it })
             Chips(listOf("All") + garmentCategories, category) { category = it }
             val matches = clothes.filter {
@@ -490,7 +490,7 @@ private fun OutfitEditor(store: LocalStore, clothes: List<JSONObject>, previous:
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(garment.str("name"), style = MaterialTheme.typography.bodyMedium)
-                        Text(garment.str("category"), color = Mist, style = MaterialTheme.typography.labelSmall)
+                        Text(tr(garment.str("category")), color = Mist, style = MaterialTheme.typography.labelSmall)
                     }
                     Checkbox(checked = id in selected, onCheckedChange = { checked ->
                         if (checked && id !in selected) selected.add(id)
@@ -543,9 +543,9 @@ private fun ListEntry(store: LocalStore, type: String, entry: JSONObject) {
                 if (entry.str("note").isNotBlank()) Text(entry.str("note"), color = Mist)
             }
             if (confirm) TextButton(onClick = { store.remove(type, entry.str("id")) }) {
-                Text("Confirm delete", color = MaterialTheme.colorScheme.error)
+                Text(tr("Confirm delete"), color = MaterialTheme.colorScheme.error)
             } else IconButton(onClick = { confirm = true }) {
-                Icon(Icons.Rounded.Delete, "Delete")
+                Icon(Icons.Rounded.Delete, tr("Delete"))
             }
         }
     }

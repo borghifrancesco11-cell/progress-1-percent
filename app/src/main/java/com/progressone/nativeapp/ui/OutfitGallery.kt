@@ -76,10 +76,10 @@ private fun OutfitPhoto(store: LocalStore, photo: String, modifier: Modifier = M
     Box(modifier, contentAlignment = Alignment.Center) {
         if (image != null) Image(
             bitmap = image!!.asImageBitmap(),
-            contentDescription = "Outfit garment",
+            contentDescription = tr("Outfit garment"),
             modifier = Modifier.fillMaxSize().padding(3.dp),
             contentScale = ContentScale.Fit
-        ) else Icon(Icons.Rounded.Checkroom, "No garment photo",
+        ) else Icon(Icons.Rounded.Checkroom, tr("No garment photo"),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .45f),
             modifier = Modifier.size(28.dp))
     }
@@ -93,7 +93,7 @@ fun OutfitCollage(store: LocalStore, pieces: List<JSONObject>, modifier: Modifie
         if (ordered.isEmpty()) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.Style, null, tint = Mist, modifier = Modifier.size(36.dp))
-                Text("No garments", color = Mist, style = MaterialTheme.typography.labelSmall)
+                Text(tr("No garments"), color = Mist, style = MaterialTheme.typography.labelSmall)
             }
         } else {
             Column(Modifier.fillMaxSize().padding(6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -149,7 +149,7 @@ fun OutfitGridTile(
             ) {
                 Icon(
                     if (look.optBoolean("favorite")) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    contentDescription = if (look.optBoolean("favorite")) "Remove favorite" else "Add favorite",
+                    contentDescription = if (look.optBoolean("favorite")) tr("Remove favorite") else tr("Add favorite"),
                     tint = if (look.optBoolean("favorite")) scheme.error else scheme.onSurfaceVariant,
                     modifier = Modifier.size(21.dp)
                 )
@@ -157,14 +157,14 @@ fun OutfitGridTile(
         }
         Text(look.str("name"), style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("${look.str("occasion", "Everyday")} · ${pieces.size} items",
+        Text("${tr(look.str("occasion", "Everyday"))} · ${pieces.size} ${tr("items")}",
             color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
         val worn = outfitWearCount(look)
         val scheduled = look.str("plannedDate")
-        if (scheduled.isNotBlank()) Text("Planned $scheduled", color = scheme.primary,
+        if (scheduled.isNotBlank()) Text("${tr("Planned")} $scheduled", color = scheme.primary,
             style = MaterialTheme.typography.labelSmall)
-        else Text(if (worn == 0) "Not worn yet" else "Worn $worn ${if (worn == 1) "time" else "times"}",
+        else Text(if (worn == 0) tr("Not worn yet") else trf(if (worn == 1) "Worn %d time" else "Worn %d times", worn),
             color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
     }
 }
@@ -195,8 +195,8 @@ fun OutfitDetailsSheet(
             OutfitCollage(store, pieces, Modifier.fillMaxWidth().height(245.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(look.str("occasion", "Everyday"), style = MaterialTheme.typography.titleMedium)
-                    Text("${pieces.size} garments · ${look.str("season", "All")}", color = Mist)
+                    Text(tr(look.str("occasion", "Everyday")), style = MaterialTheme.typography.titleMedium)
+                    Text("${pieces.size} ${tr("garments")} · ${tr(look.str("season", "All"))}", color = Mist)
                 }
                 IconButton(onClick = {
                     update { it.put("favorite", !it.optBoolean("favorite")) }
@@ -207,7 +207,7 @@ fun OutfitDetailsSheet(
             }
             val tags = look.optJSONArray("tags")
             if (tags != null && tags.length() > 0) {
-                Text("Style: " + (0 until tags.length()).joinToString(", ") { tags.optString(it) }, color = Mist)
+                Text(tr("Style: ") + (0 until tags.length()).joinToString(", ") { tags.optString(it) }, color = Mist)
             }
             if (look.str("note").isNotBlank()) Text(look.str("note"), color = MaterialTheme.colorScheme.onSurface)
             SectionDivider()
@@ -222,7 +222,7 @@ fun OutfitDetailsSheet(
                 }
             }
             if (look.str("plannedDate").isNotBlank()) Text(
-                "Scheduled for ${look.str("plannedDate")}",
+                "${tr("Scheduled for")} ${look.str("plannedDate")}",
                 color = MaterialTheme.colorScheme.primary
             )
             Button(onClick = {
@@ -238,7 +238,7 @@ fun OutfitDetailsSheet(
             }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Rounded.CheckCircle, null)
                 Spacer(Modifier.width(8.dp))
-                Text("Wore this outfit")
+                Text(tr("Wore this outfit"))
             }
             OutlinedButton(onClick = {
                 val initial = runCatching { LocalDate.parse(look.str("plannedDate")) }
@@ -250,41 +250,41 @@ fun OutfitDetailsSheet(
             }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Rounded.CalendarMonth, null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (look.str("plannedDate").isNotBlank()) "Change planned date" else "Plan an outfit")
+                Text(if (look.str("plannedDate").isNotBlank()) tr("Change planned date") else tr("Plan an outfit"))
             }
             if (look.str("plannedDate").isNotBlank()) TextButton(onClick = {
                 update { it.remove("plannedDate") }
-            }) { Text("Clear planned date") }
+            }) { Text(tr("Clear planned date")) }
             OutlinedButton(onClick = { onEdit(look) }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Rounded.Edit, null)
                 Spacer(Modifier.width(8.dp))
-                Text("Edit outfit")
+                Text(tr("Edit outfit"))
             }
             TextButton(onClick = { update { it.put("hidden", !it.optBoolean("hidden")) } }) {
                 Icon(if (look.optBoolean("hidden")) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (look.optBoolean("hidden")) "Show in outfit gallery" else "Hide from gallery")
+                Text(if (look.optBoolean("hidden")) tr("Show in outfit gallery") else tr("Hide from gallery"))
             }
             TextButton(onClick = { confirmDelete = true }) {
                 Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.width(8.dp))
-                Text("Delete outfit", color = MaterialTheme.colorScheme.error)
+                Text(tr("Delete outfit"), color = MaterialTheme.colorScheme.error)
             }
-            Text("Planning a date does not schedule a phone notification.",
+            Text(tr("Planning a date does not schedule a phone notification."),
                 style = MaterialTheme.typography.labelSmall, color = Mist)
         }
     }
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
-        title = { Text("Delete outfit?") },
-        text = { Text("The outfit will be removed. Its garments and their photos stay in your wardrobe.") },
+        title = { Text(tr("Delete outfit?")) },
+        text = { Text(tr("The outfit will be removed. Its garments and their photos stay in your wardrobe.")) },
         confirmButton = {
             TextButton(onClick = {
                 store.remove("outfit", look.str("id"))
                 confirmDelete = false
                 onDismiss()
-            }) { Text("Delete") }
+            }) { Text(tr("Delete")) }
         },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Cancel")) } }
     )
 }

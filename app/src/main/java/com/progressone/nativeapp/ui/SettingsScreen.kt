@@ -15,6 +15,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -59,8 +60,8 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         if (granted) {
             ReminderScheduler.deliverDue(ctx, store)
             ReminderScheduler.reschedule(ctx, store)
-            message = "Tracker reminders enabled. Timing may vary with Android battery management."
-        } else message = "Notification permission denied. Enable it from Android app settings."
+            message = tr("Tracker reminders enabled. Timing may vary with Android battery management.")
+        } else message = tr("Notification permission denied. Enable it from Android app settings.")
     }
 
 
@@ -74,8 +75,8 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                         store.exportArchive(stream)
                     } ?: error("Could not write selected file")
                 }
-                message = "ZIP backup exported to the selected location."
-            } catch (e: Exception) { message = e.message ?: "Backup export failed" }
+                message = tr("ZIP backup exported to the selected location.")
+            } catch (e: Exception) { message = e.message ?: tr("Backup export failed") }
             finally { busy = false }
         }
     }
@@ -136,7 +137,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("PROFILE & PHYSICAL DATA", Ice)
-                Text("Name, weight and height are used to estimate portions, calculate BMI and personalise suggestions.",
+                Text(tr("Name, weight and height are used to estimate portions, calculate BMI and personalise suggestions."),
                     color = Mist, style = MaterialTheme.typography.bodySmall)
                 FormField("Name", profileName, {
                     profileName = it.take(40); profileError = ""
@@ -157,7 +158,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                 val parsedAge = if (profileAge.isBlank()) null else InputValidation.parseAgeYears(profileAge)
                 if (parsedHeight != null && parsedWeight != null && parsedHeight > 0 && parsedWeight > 0) {
                     val bmi = parsedWeight / ((parsedHeight / 100.0) * (parsedHeight / 100.0))
-                    Text("BMI ${"%.1f".format(java.util.Locale.US, bmi)}", color = Mint,
+                    Text("${tr("BMI")} ${"%.1f".format(AppLocalization.locale, bmi)}", color = Mint,
                         style = MaterialTheme.typography.titleSmall)
                 }
                 if (profileError.isNotBlank()) {
@@ -170,11 +171,11 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                     val age = if (profileAge.isBlank()) null else InputValidation.parseAgeYears(profileAge)
                     val error = when {
                         profileWeight.isNotBlank() && weight == null ->
-                            "Weight must be between ${InputValidation.MIN_WEIGHT_KG.toInt()} and ${InputValidation.MAX_WEIGHT_KG.toInt()} kg."
+                            trf("Weight must be between %d and %d kg.", InputValidation.MIN_WEIGHT_KG.toInt(), InputValidation.MAX_WEIGHT_KG.toInt())
                         profileHeight.isNotBlank() && height == null ->
-                            "Height must be between ${InputValidation.MIN_HEIGHT_CM.toInt()} and ${InputValidation.MAX_HEIGHT_CM.toInt()} cm."
+                            trf("Height must be between %d and %d cm.", InputValidation.MIN_HEIGHT_CM.toInt(), InputValidation.MAX_HEIGHT_CM.toInt())
                         profileAge.isNotBlank() && age == null ->
-                            "Age must be between ${InputValidation.MIN_AGE_YEARS.toInt()} and ${InputValidation.MAX_AGE_YEARS.toInt()} years."
+                            trf("Age must be between %d and %d years.", InputValidation.MIN_AGE_YEARS.toInt(), InputValidation.MAX_AGE_YEARS.toInt())
                         else -> ""
                     }
                     if (error.isNotBlank()) {
@@ -185,9 +186,9 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                         store.setSetting("user_height_cm", height?.toString().orEmpty())
                         store.setSetting("user_age", age?.toString().orEmpty())
                         profileError = ""
-                        message = "Profile saved."
+                        message = tr("Profile saved.")
                     }
-                }, Modifier.fillMaxWidth()) { Text("Save profile") }
+                }, Modifier.fillMaxWidth()) { Text(tr("Save profile")) }
             }
         }
         item {
@@ -363,7 +364,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                                         Box(Modifier.size(64.dp, 17.dp).background(item.surface, RoundedCornerShape(8.dp)))
                                     }
                                 }
-                                Text(item.title, style = MaterialTheme.typography.labelMedium,
+                                Text(tr(item.title), style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurface)
                                 if (selected) Text(tr("✓ Selected"), color = MaterialTheme.colorScheme.primary,
                                     style = MaterialTheme.typography.labelSmall)
@@ -387,20 +388,38 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
             }
         }
         item {
+            val currentLangSetting = remember(uiRevision) { store.setting("app_language", "system") }
+            FrostCard(Modifier.fillMaxWidth()) {
+                Eyebrow("LANGUAGE", Ice)
+                SectionHeading("App language", "Choose the interface language. System default follows your Android device language.")
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppLanguages.values.forEach { (key, label) ->
+                        item(key = key) {
+                            FilterChip(
+                                selected = currentLangSetting == key,
+                                onClick = { store.setSetting("app_language", key) },
+                                label = { Text(tr(label)) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("YOUR MODULES · FREE", Mint)
                 SectionHeading("Modules", "Show only what you need")
-                Text("Turning a module off hides it from the app and Home. It never deletes saved data or photos.",
+                Text(tr("Turning a module off hides it from the app and Home. It never deletes saved data or photos."),
                     color = Mist, style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         ModulePreferences.all.filter { it.id != ModulePreferences.TRACK && it.id != "today" }
                             .forEach { store.setModuleEnabled(it.id, false) }
-                    }, modifier = Modifier.weight(1f)) { Text("Tracker only") }
+                    }, modifier = Modifier.weight(1f)) { Text(tr("Tracker only")) }
                     OutlinedButton(onClick = {
                         ModulePreferences.all.filter { it.id != ModulePreferences.TRACK && it.id != "today" }
                             .forEach { store.setModuleEnabled(it.id, true) }
-                    }, modifier = Modifier.weight(1f)) { Text("Enable all") }
+                    }, modifier = Modifier.weight(1f)) { Text(tr("Enable all")) }
                 }
                 ModuleToggleGroup(store, ModulePreferences.main.filterNot { it.id == "today" })
             }
@@ -408,7 +427,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("WARDROBE OPTIONS")
-                Text("These options are available whenever Wardrobe is on. You can keep only clothes, only lists, or both.",
+                Text(tr("These options are available whenever Wardrobe is on. You can keep only clothes, only lists, or both."),
                     color = Mist, style = MaterialTheme.typography.bodySmall)
                 ModuleToggleGroup(store, ModulePreferences.wardrobe)
             }
@@ -442,15 +461,15 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("GETTING STARTED")
-                Text("Review the welcome tutorial and learn how to customize your modules.", color = Mist)
-                OutlinedButton(onClick = onReplayTutorial, Modifier.fillMaxWidth()) { Text("Replay first-run tutorial") }
+                Text(tr("Review the welcome tutorial and learn how to customize your modules."), color = Mist)
+                OutlinedButton(onClick = onReplayTutorial, Modifier.fillMaxWidth()) { Text(tr("Replay first-run tutorial")) }
             }
         }
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("ABOUT PROGRESS 1%")
                 Text("Progress 1%", style = MaterialTheme.typography.titleMedium)
-                Text("Created by Francesco Borghi", color = Mint)
+                Text(tr("Created by Francesco Borghi"), color = Mint)
                 Text(tr("Built with Kotlin, Jetpack Compose and SQLite. No HTML UI, JavaScript or embedded WebView."), color = Mist)
                 Text(tr("Garment backgrounds are automatically removed on-device using Google Play services ML Kit. An initial model download may be needed."), color = Mist)
                 Text(tr("Challenges work offline. Evidence-backed insights are stored locally; links open in your browser only if you tap them."), color = Mist)
@@ -479,7 +498,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                                 } ?: error("Cannot read file")
                             }
                             message = result
-                        } catch (e: Exception) { message = "Import failed: ${e.message}" }
+                        } catch (e: Exception) { message = "${tr("Import failed")}: ${e.message}" }
                         finally { busy = false; pendingImport = null }
                     }
                 }) { Text(tr("Import & replace")) }
@@ -509,8 +528,8 @@ private fun ModuleToggleGroup(store: LocalStore, modules: List<com.progressone.n
         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(module.title, style = MaterialTheme.typography.titleSmall)
-                Text(module.description + if (selected && !effective) " · Parent module off" else "",
+                Text(tr(module.title), style = MaterialTheme.typography.titleSmall)
+                Text(tr(module.description) + if (selected && !effective) " · ${tr("Parent module off")}" else "",
                     color = Mist, style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = selected, enabled = !permanent,

@@ -45,11 +45,24 @@ class MainActivity : ComponentActivity() {
         captureDestination(intent)
         enableEdgeToEdge()
         setContent {
-            val store = remember { LocalStore(applicationContext) }
+            val store = remember {
+                LocalStore(applicationContext).also { s ->
+                    AppLocalization.currentLanguage = AppLocalization.resolveLanguage(
+                        s.setting("app_language", "system")
+                    )
+                }
+            }
             DisposableEffect(store) { onDispose { store.close() } }
             val revision = store.revision
             val theme = remember(revision) { store.setting("ui_theme", "oled") }
-            ProgressTheme(theme = theme, language = "en") {
+            val langSetting = remember(revision) { store.setting("app_language", "system") }
+            val activeLang = AppLocalization.resolveLanguage(langSetting)
+            SideEffect {
+                if (AppLocalization.currentLanguage != activeLang) {
+                    AppLocalization.currentLanguage = activeLang
+                }
+            }
+            ProgressTheme(theme = theme, language = activeLang) {
                 NativeRoot(
                     store = store,
                     requestedDestination = requestedDestination,
@@ -128,10 +141,10 @@ fun NativeRoot(
                 verticalAlignment = Alignment.CenterVertically) {
                 if (page.isNotEmpty() && page != "onboarding") {
                     IconButton(onClick = { page = "" }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to Home")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Back to Home"))
                     }
                 }
-                Text(if (page.isNotEmpty() && page != "onboarding") sectionTitles[page] ?: "Progress 1%"
+                Text(if (page.isNotEmpty() && page != "onboarding") tr(sectionTitles[page] ?: "Progress 1%")
                      else "Progress", style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold)
                 if (page.isEmpty() || page == "onboarding") {
@@ -140,7 +153,7 @@ fun NativeRoot(
                 }
                 Spacer(Modifier.weight(1f))
                 if (page.isEmpty()) IconButton(onClick = { page = "settings" }) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                    Icon(Icons.Rounded.Settings, contentDescription = tr("Settings"))
                 }
             }
         }

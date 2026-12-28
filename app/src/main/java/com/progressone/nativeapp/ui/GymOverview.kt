@@ -187,7 +187,7 @@ internal fun GymOverview(
         weightKg / ((heightCm / 100.0) * (heightCm / 100.0))
     } else null
 
-    val tabs = listOf("Train", "History (${workouts.size})", "Stats & PRs")
+    val tabs = listOf(tr("Train"), "${tr("History")} (${workouts.size})", tr("Stats & PRs"))
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -205,13 +205,13 @@ internal fun GymOverview(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Eyebrow("TODAY", Mint)
                         Text(
-                            text = if (todayWorkouts > 0) "$todayWorkouts workout${if (todayWorkouts == 1) "" else "s"} done" else "Ready to train",
+                            text = if (todayWorkouts > 0) trf(if (todayWorkouts == 1) "%d workout done" else "%d workouts done", todayWorkouts) else tr("Ready to train"),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = Ice
                         )
                         Text(
-                            text = "$weekWorkouts this week · ${workoutDays}/7 active days",
+                            text = "${trf("%d this week", weekWorkouts)} · $workoutDays/7 ${tr("active days")}",
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -270,12 +270,12 @@ internal fun GymOverview(
                     FrostCard(Modifier.fillMaxWidth()) {
                         Eyebrow("FASTEST · 1-TAP PHOTO LOG", Mint)
                         Text(
-                            "Log workout with a photo",
+                            tr("Log workout with a photo"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "Snap a machine screen, workout sheet, gym whiteboard or post-workout photo to record today's session in seconds.",
+                            tr("Snap a machine screen, workout sheet, gym whiteboard or post-workout photo to record today's session in seconds."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -286,7 +286,7 @@ internal fun GymOverview(
                             Button(onClick = ::launchGymCamera, modifier = Modifier.weight(1f)) {
                                 Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Snap Photo")
+                                Text(tr("Snap Photo"))
                             }
                             OutlinedButton(
                                 onClick = { photoGallery.launch("image/*") },
@@ -294,7 +294,7 @@ internal fun GymOverview(
                             ) {
                                 Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Gallery")
+                                Text(tr("Gallery"))
                             }
                         }
                     }
@@ -305,8 +305,8 @@ internal fun GymOverview(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Eyebrow("LIVE SETS & REST TIMER", Ice)
-                                Text("Open Gym", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                Text("Add exercises, weights and rest timer as you go.", style = MaterialTheme.typography.bodySmall, color = Mist)
+                                Text(tr("Open Gym"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(tr("Add exercises, weights and rest timer as you go."), style = MaterialTheme.typography.bodySmall, color = Mist)
                             }
                             Spacer(Modifier.width(12.dp))
                             FilledTonalButton(onClick = {
@@ -320,7 +320,7 @@ internal fun GymOverview(
                             }) {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Start")
+                                Text(tr("Start"))
                             }
                         }
                     }
@@ -354,7 +354,7 @@ internal fun GymOverview(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        "$exercises exercises · $sets sets",
+                                        trf("%d exercises · %d sets", exercises, sets),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = Mist
                                     )
@@ -362,7 +362,7 @@ internal fun GymOverview(
                                 Button(onClick = { onStart(template) }) {
                                     Icon(Icons.Rounded.PlayArrow, contentDescription = null, Modifier.size(18.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Start")
+                                    Text(tr("Start"))
                                 }
                             }
                         }
@@ -421,7 +421,7 @@ internal fun GymOverview(
                                             Spacer(Modifier.width(6.dp))
                                             Surface(shape = RoundedCornerShape(4.dp), color = Mint.copy(alpha = 0.2f)) {
                                                 Text(
-                                                    " PHOTO ",
+                                                    tr(" PHOTO "),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = Mint,
                                                     fontWeight = FontWeight.Bold
@@ -486,7 +486,7 @@ internal fun GymOverview(
                         FrostCard(Modifier.fillMaxWidth()) {
                             Eyebrow("PHYSICAL PROFILE", Mist)
                             Text(
-                                "Add weight and height in Settings → Profile to see BMI and recovery calibration.",
+                                tr("Add weight and height in Settings → Profile to see BMI and recovery calibration."),
                                 color = Mist,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -498,7 +498,7 @@ internal fun GymOverview(
                 if (records.isEmpty()) {
                     item {
                         FrostCard(Modifier.fillMaxWidth()) {
-                            Text("Complete weighted sets in a session to record your personal bests.", color = Mist, style = MaterialTheme.typography.bodySmall)
+                            Text(tr("Complete weighted sets in a session to record your personal bests."), color = Mist, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 } else {
@@ -543,26 +543,26 @@ internal fun GymOverview(
                 OutlinedButton(onClick = ::launchGymCamera, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Rounded.CameraAlt, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Retake")
+                    Text(tr("Retake"))
                 }
                 OutlinedButton(onClick = { photoGallery.launch("image/*") }, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Gallery")
+                    Text(tr("Gallery"))
                 }
             }
-            Text("Workout type", style = MaterialTheme.typography.labelMedium, color = Mist)
+            Text(tr("Workout type"), style = MaterialTheme.typography.labelMedium, color = Mist)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(quickWorkoutTypes) { kind ->
                     FilterChip(
                         selected = photoDraftName == kind,
                         onClick = { photoDraftName = kind },
-                        label = { Text(kind) }
+                        label = { Text(tr(kind)) }
                     )
                 }
             }
             FormField("Title", photoDraftName, { photoDraftName = it.take(60) })
-            Text("Duration", style = MaterialTheme.typography.labelMedium, color = Mist)
+            Text(tr("Duration"), style = MaterialTheme.typography.labelMedium, color = Mist)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 quickWorkoutDurations.forEach { mins ->
                     FilterChip(
@@ -594,7 +594,7 @@ internal fun GymOverview(
             ) {
                 Icon(Icons.Rounded.Check, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Save workout")
+                Text(tr("Save workout"))
             }
         }
     }
@@ -607,7 +607,7 @@ internal fun GymOverview(
             if (fullImg != null) {
                 Image(
                     fullImg.asImageBitmap(),
-                    contentDescription = "Workout photo",
+                    contentDescription = tr("Workout photo"),
                     modifier = Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(16.dp)),
                     contentScale = ContentScale.Crop
                 )
@@ -615,7 +615,7 @@ internal fun GymOverview(
             val vol = workoutVolume(workout).roundToInt()
             Text(
                 "${formatWorkoutDate(workout.optString("date"))} · ${workout.optInt("duration", 0)} min" +
-                    if (vol > 0) " · $vol kg volume" else "",
+                    if (vol > 0) " · $vol kg ${tr("volume")}" else "",
                 color = Mint,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold
@@ -630,7 +630,7 @@ internal fun GymOverview(
                 val sets = ex.optJSONArray("sets") ?: JSONArray()
                 val doneCount = (0 until sets.length()).count { sets.optJSONObject(it)?.optBoolean("done") == true }
                 Text(
-                    "• ${ex.optString("name")} ($doneCount/${sets.length()} sets)",
+                    "• ${ex.optString("name")} ($doneCount/${sets.length()} ${tr("sets")})",
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist
                 )
@@ -641,16 +641,16 @@ internal fun GymOverview(
     confirmDiscipline?.let { chosen ->
         AlertDialog(
             onDismissRequest = { confirmDiscipline = null },
-            title = { Text("Load $chosen templates?") },
-            text = { Text("Default templates will be replaced. Workout history, photos and records are kept.") },
+            title = { Text(trf("Load %s templates?", tr(chosen))) },
+            text = { Text(tr("Default templates will be replaced. Workout history, photos and records are kept.")) },
             confirmButton = {
                 TextButton(onClick = {
                     GymDefaults.regenerate(store, chosen)
                     confirmDiscipline = null
-                }) { Text("Load defaults") }
+                }) { Text(tr("Load defaults")) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDiscipline = null }) { Text("Cancel") }
+                TextButton(onClick = { confirmDiscipline = null }) { Text(tr("Cancel")) }
             }
         )
     }

@@ -10,6 +10,7 @@ import com.progressone.nativeapp.data.Metrics
 import com.progressone.nativeapp.data.enabledModuleIds
 import com.progressone.nativeapp.foodvision.Food101Classifier
 import com.progressone.nativeapp.foodvision.FoodDatabase
+import com.progressone.nativeapp.foodvision.ItalianFoodCatalog
 import com.progressone.nativeapp.foodvision.MacroModel
 import com.progressone.nativeapp.ui.AppSnapshot
 import kotlinx.coroutines.runBlocking
@@ -76,6 +77,8 @@ class AppFunctionalInstrumentedTest {
 
         // 3. Food + AI assets & real ONNX Q4 classification verification
         assertTrue(FoodDatabase.allDishes().isNotEmpty())
+        val italianFoods = ItalianFoodCatalog.load(context)
+        assertTrue("Expected >= 200 bundled Italian foods, got ${italianFoods.size}", italianFoods.size >= 200)
         runBlocking {
             assertTrue(MacroModel.prepare(context))
             assertTrue(MacroModel.isReady())

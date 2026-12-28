@@ -49,15 +49,15 @@ fun CoachCard(
                 modifier = Modifier.size(24.dp)
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Eyebrow("${insight.eyebrow} · ON-DEVICE", accent)
+                Eyebrow("${tr(insight.eyebrow)} · ${tr("ON-DEVICE")}", accent)
                 Text(
-                    insight.title,
+                    tr(insight.title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    insight.message,
+                    tr(insight.message),
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist
                 )
@@ -66,7 +66,7 @@ fun CoachCard(
                         onClick = { onAction(insight.actionRoute) },
                         contentPadding = PaddingValues(0.dp)
                     ) {
-                        Text(insight.actionLabel, color = accent)
+                        Text(tr(insight.actionLabel), color = accent)
                         Spacer(Modifier.width(5.dp))
                         Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = accent)
                     }

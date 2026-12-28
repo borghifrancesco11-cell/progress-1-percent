@@ -224,7 +224,7 @@ internal fun FoodMealEditorDialog(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                if (editing == null) "AI Food Scanner" else "Edit Meal",
+                if (editing == null) tr("AI Food Scanner") else tr("Edit Meal"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold
             )
@@ -248,12 +248,12 @@ internal fun FoodMealEditorDialog(
                     Button(onClick = onStartCamera, Modifier.weight(1f)) {
                         Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Camera AI")
+                        Text(tr("Camera AI"))
                     }
                     OutlinedButton(onClick = onStartGallery, Modifier.weight(1f)) {
                         Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Gallery")
+                        Text(tr("Gallery"))
                     }
                 }
 
@@ -268,7 +268,7 @@ internal fun FoodMealEditorDialog(
                     ) {
                         Icon(Icons.Rounded.QrCodeScanner, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (barcodeBusy) "Scanning…" else "Scan barcode")
+                        Text(if (barcodeBusy) tr("Scanning…") else tr("Scan barcode"))
                     }
                     FormField(
                         "Barcode",
@@ -279,7 +279,7 @@ internal fun FoodMealEditorDialog(
                     Button(
                         onClick = onLookupBarcode,
                         enabled = !barcodeBusy && FoodProductLookup.validBarcode(barcode),
-                    ) { Text("Look up") }
+                    ) { Text(tr("Look up")) }
                 }
                 if (barcodeStatus.isNotBlank()) {
                     Text(barcodeStatus, color = Mist, style = MaterialTheme.typography.bodySmall)
@@ -301,7 +301,7 @@ internal fun FoodMealEditorDialog(
 
                 // AI Dish Suggestions Chips
                 if (aiPredictions.isNotEmpty()) {
-                    Text("AI suggestions (tap to change):", style = MaterialTheme.typography.labelMedium, color = Mist)
+                    Text(tr("AI suggestions (tap to change):"), style = MaterialTheme.typography.labelMedium, color = Mist)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(aiPredictions) { pred ->
                             val d = FoodDatabase.getDish(pred.label)
@@ -412,7 +412,7 @@ internal fun FoodMealEditorDialog(
 
                 HorizontalDivider()
 
-                Text("Nutrition", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(tr("Nutrition"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
 
                 if (dish != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -442,7 +442,7 @@ internal fun FoodMealEditorDialog(
                 ) {
                     Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(7.dp))
-                    Text(if (aiMacroBusy) "Estimating macros…" else "Estimate macros with AI")
+                    Text(if (aiMacroBusy) tr("Estimating macros…") else tr("Estimate macros with AI"))
                 }
                 if (aiMacroBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Ice)
                 if (aiMacroStatus.isNotBlank()) {
@@ -450,7 +450,7 @@ internal fun FoodMealEditorDialog(
                 }
                 if (ai != null) {
                     Text(
-                        "Macro source: ${ai.source}",
+                        "${tr("Macro source")}: ${ai.source}",
                         color = Mint,
                         style = MaterialTheme.typography.labelSmall
                     )
@@ -507,7 +507,7 @@ internal fun FoodMealEditorDialog(
                                         color = if (intelligentScore.score >= 75) Mint.copy(alpha = 0.25f) else Ice.copy(alpha = 0.25f)
                                     ) {
                                         Text(
-                                            " Grade ${intelligentScore.grade} ",
+                                            " ${tr("Grade")} ${intelligentScore.grade} ",
                                             color = if (intelligentScore.score >= 75) Mint else Ice,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(4.dp)
@@ -535,7 +535,7 @@ internal fun FoodMealEditorDialog(
                         }
                     } else {
                         Text(
-                            "No verified nutrition source is selected. You can still save this meal without nutrition values.",
+                            tr("No verified nutrition source is selected. You can still save this meal without nutrition values."),
                             color = Mist,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -546,7 +546,7 @@ internal fun FoodMealEditorDialog(
                     val editId = currentEditing.optString("id")
                     TextButton(onClick = { onDeleteClick(editId) }) {
                         Text(
-                            if (deleteConfirm == editId) "Confirm delete meal" else "Delete meal",
+                            if (deleteConfirm == editId) tr("Confirm delete meal") else tr("Delete meal"),
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -563,7 +563,7 @@ internal fun FoodMealEditorDialog(
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text("Cancel")
+                    Text(tr("Cancel"))
                 }
                 Button(
                     enabled = formValid,
@@ -611,7 +611,7 @@ internal fun FoodMealEditorDialog(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Save meal")
+                    Text(tr("Save meal"))
                 }
             }
         }

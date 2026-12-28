@@ -87,11 +87,11 @@ fun ChallengesScreen(store: LocalStore, snapshot: AppSnapshot, onBack: () -> Uni
                             Text(idea.emoji, style = MaterialTheme.typography.headlineSmall)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(idea.name, style = MaterialTheme.typography.titleMedium)
-                                Eyebrow("${idea.days} DAYS · ${idea.category}")
+                                Text(tr(idea.name), style = MaterialTheme.typography.titleMedium)
+                                Eyebrow("${idea.days} ${tr("DAYS")} · ${tr(idea.category)}")
                             }
                         }
-                        Text(idea.description, color = Mist)
+                        Text(tr(idea.description), color = Mist)
                         Button(onClick = {
                             store.put("challenge", LocalStore.obj(
                                 "title" to idea.name, "description" to idea.description,
@@ -102,7 +102,7 @@ fun ChallengesScreen(store: LocalStore, snapshot: AppSnapshot, onBack: () -> Uni
                                 "finished" to false))
                             selectedTab = "Active"
                         }, modifier = Modifier.fillMaxWidth(), enabled = !joined) {
-                            Text(if (joined) "Already joined" else "Start challenge")
+                            Text(if (joined) tr("Already joined") else tr("Start challenge"))
                         }
                     }
                 }
@@ -127,8 +127,8 @@ fun ChallengesScreen(store: LocalStore, snapshot: AppSnapshot, onBack: () -> Uni
         val history = snapshot.logs.filter { it.ownerId == c.str("id") && it.status == "done" }
         var confirm by remember { mutableStateOf(false) }
         BottomSheetFrame(c.str("title"), { selected = null }) {
-            Text(c.str("description"), color = Mist)
-            Text("${history.size} / ${c.optInt("goal", 1)} days completed", color = Mint)
+            Text(tr(c.str("description")), color = Mist)
+            Text(trf("%d / %d days completed", history.size, c.optInt("goal", 1)), color = Mint)
             Text("${c.str("startDate")} – ${c.str("endDate")}", color = Mist)
             if (history.size >= c.optInt("goal",1) && !c.optBoolean("finished")) {
                 Button(onClick = { c.put("finished", true); store.put("challenge", c); selected = null },
@@ -154,12 +154,12 @@ private fun ChallengeCard(c: JSONObject, logs: List<LocalStore.Entry>, store: Lo
             Text(c.str("emoji", "✦"), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(c.str("title"), style = MaterialTheme.typography.titleMedium)
-                Text(c.str("category", "Personal"), color = Mist)
+                Text(tr(c.str("title")), style = MaterialTheme.typography.titleMedium)
+                Text(tr(c.str("category", "Personal")), color = Mist)
             }
             Text("${history.size}/$goal", color = Ice, fontWeight = FontWeight.SemiBold)
         }
-        Text(c.str("description"), color = Mist, style = MaterialTheme.typography.bodyMedium)
+        Text(tr(c.str("description")), color = Mist, style = MaterialTheme.typography.bodyMedium)
         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(9.dp),
             color = Mint)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -170,9 +170,9 @@ private fun ChallengeCard(c: JSONObject, logs: List<LocalStore.Entry>, store: Lo
                 modifier = Modifier.weight(1f)) {
                 Icon(if (doneToday) Icons.Rounded.CheckCircle else Icons.Rounded.AddTask, null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (doneToday) "Undo today" else "Mark today")
+                Text(if (doneToday) tr("Undo today") else tr("Mark today"))
             }
-            IconButton(onClick = onOpen) { Icon(Icons.Rounded.MoreHoriz, "Challenge details") }
+            IconButton(onClick = onOpen) { Icon(Icons.Rounded.MoreHoriz, tr("Challenge details")) }
         }
         if (outOfWindow && !c.optBoolean("finished")) Text(tr("Outside scheduled dates · open details to archive or remove"), color = Mist)
         if (history.size >= goal) Text(tr("Goal reached · open details to finish"), color = Mint)

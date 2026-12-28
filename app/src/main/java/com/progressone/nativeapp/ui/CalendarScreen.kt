@@ -63,8 +63,11 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
-private val CalendarFullDateFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH)
-private val CalendarShortDateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+private fun calendarFullDateFormatter(): DateTimeFormatter =
+    DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", AppLocalization.locale)
+
+private fun calendarShortDateFormatter(): DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMM yyyy", AppLocalization.locale)
 private val CalendarWeekdayLabels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 private val CalendarModuleLabels = mapOf(
     "track" to "Tracker",
@@ -243,8 +246,8 @@ fun CalendarScreen(
         if (commitments.isEmpty()) {
             item {
                 FrostCard(Modifier.fillMaxWidth()) {
-                    Text("No open commitments", color = MaterialTheme.colorScheme.onBackground)
-                    Text("Tasks with a due date will appear here.", color = Mist)
+                    Text(tr("No open commitments"), color = MaterialTheme.colorScheme.onBackground)
+                    Text(tr("Tasks with a due date will appear here."), color = Mist)
                 }
             }
         } else {
@@ -294,7 +297,7 @@ private fun CalendarYearNavigator(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onPrevious, enabled = year > 1) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous year")
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = tr("Previous year"))
             }
             Column(
                 modifier = Modifier.weight(1f),
@@ -306,13 +309,13 @@ private fun CalendarYearNavigator(
                     color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.Bold,
                 )
-                Text("Annual overview", style = MaterialTheme.typography.labelSmall, color = Mist)
+                Text(tr("Annual overview"), style = MaterialTheme.typography.labelSmall, color = Mist)
             }
             IconButton(onClick = onNext, enabled = year < currentYear) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = "Next year")
+                Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Next year"))
             }
             TextButton(onClick = onToday) {
-                Text("Today")
+                Text(tr("Today"))
             }
         }
     }
@@ -348,16 +351,16 @@ private fun CalendarMomentumCard(
             ) {
                 Eyebrow("CURRENT STREAK", Mint)
                 Text(
-                    "$streak ${if (streak == 1) "day" else "days"}",
+                    "$streak ${tr(if (streak == 1) "day" else "days")}",
                     style = MaterialTheme.typography.headlineLarge,
                     color = Ice,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
                     when {
-                        streak == 0 -> "Record an activity to begin a new streak."
-                        streak == 1 -> "One active day so far. Keep the rhythm going."
-                        else -> "$streak consecutive days with recorded activity."
+                        streak == 0 -> tr("Record an activity to begin a new streak.")
+                        streak == 1 -> tr("One active day so far. Keep the rhythm going.")
+                        else -> trf("%d consecutive days with recorded activity.", streak)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist,
@@ -399,7 +402,7 @@ private fun CalendarHeatmapCard(
         )
         HorizontalDivider(color = GlassLight)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Less", style = MaterialTheme.typography.labelSmall, color = Mist)
+            Text(tr("Less"), style = MaterialTheme.typography.labelSmall, color = Mist)
             Spacer(Modifier.width(6.dp))
             listOf(0.28f, 0.52f, 0.76f, 1f).forEach { alpha ->
                 Box(
@@ -411,7 +414,7 @@ private fun CalendarHeatmapCard(
                 )
             }
             Spacer(Modifier.width(4.dp))
-            Text("More", style = MaterialTheme.typography.labelSmall, color = Mist)
+            Text(tr("More"), style = MaterialTheme.typography.labelSmall, color = Mist)
         }
     }
 }
@@ -424,7 +427,8 @@ private fun CalendarHeatmap(
     today: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
 ) {
-    val weeks = remember(year) { calendarHeatmapWeeks(year) }
+    val language = AppLocalization.currentLanguage
+    val weeks = remember(year, language) { calendarHeatmapWeeks(year, AppLocalization.locale) }
     val horizontalScroll = rememberScrollState()
     val cellSize = 11.dp
     val cellGap = 2.dp
@@ -454,7 +458,7 @@ private fun CalendarHeatmap(
                     modifier = Modifier.height(if (index == CalendarWeekdayLabels.lastIndex) cellSize else weekWidth),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    Text(label, fontSize = 8.sp, color = Mist, maxLines = 1)
+                    Text(tr(label), fontSize = 8.sp, color = Mist, maxLines = 1)
                 }
             }
         }
@@ -576,17 +580,17 @@ private fun CalendarSelectedDayCard(
             ) {
                 Eyebrow(if (date == today) "TODAY · SELECTED" else "SELECTED DAY", if (date == today) Mint else Ice)
                 Text(
-                    date.format(CalendarFullDateFormatter),
+                    date.format(calendarFullDateFormatter()),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                     when {
-                        date.isAfter(today) -> "No activity yet"
-                        progress.completedActions == 0 -> "No activity recorded"
-                        progress.completedActions == 1 -> "1 activity recorded"
-                        else -> "${progress.completedActions} activities recorded"
+                        date.isAfter(today) -> tr("No activity yet")
+                        progress.completedActions == 0 -> tr("No activity recorded")
+                        progress.completedActions == 1 -> tr("1 activity recorded")
+                        else -> trf("%d activities recorded", progress.completedActions)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist,
@@ -613,33 +617,33 @@ private fun CalendarSelectedDayCard(
                     color = Ice,
                     fontWeight = FontWeight.Bold,
                 )
-                Text("Daily score", style = MaterialTheme.typography.labelSmall, color = Mist)
+                Text(tr("Daily score"), style = MaterialTheme.typography.labelSmall, color = Mist)
             }
             Column(Modifier.weight(1f)) {
                 Text(
                     when {
-                        taskStats.due == 0 && taskStats.completed == 0 -> "No commitments"
-                        taskStats.due == 0 -> "${taskStats.completed} completed"
-                        taskStats.completed == 0 -> "${taskStats.due} due"
-                        else -> "${taskStats.completed} done · ${taskStats.due} due"
+                        taskStats.due == 0 && taskStats.completed == 0 -> tr("No commitments")
+                        taskStats.due == 0 -> trf("%d completed", taskStats.completed)
+                        taskStats.completed == 0 -> trf("%d due", taskStats.due)
+                        else -> trf("%d done · %d due", taskStats.completed, taskStats.due)
                     },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Text("Task activity", style = MaterialTheme.typography.labelSmall, color = Mist)
+                Text(tr("Task activity"), style = MaterialTheme.typography.labelSmall, color = Mist)
             }
         }
 
         if (progress.moduleScores.isNotEmpty()) {
-            Text("Daily breakdown", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onBackground)
+            Text(tr("Daily breakdown"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onBackground)
             progress.moduleScores.forEach { (moduleId, score) ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        CalendarModuleLabels[moduleId] ?: moduleId.replaceFirstChar { it.uppercase() },
+                        tr(CalendarModuleLabels[moduleId] ?: moduleId.replaceFirstChar { it.uppercase() }),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall,
                         color = Mist,
@@ -697,10 +701,10 @@ private fun CalendarCommitmentCard(
         CalendarCommitmentStatus.UNSCHEDULED -> Lavender
     }
     val dueText = when (status) {
-        CalendarCommitmentStatus.OVERDUE -> "Overdue · ${commitment.dueDate?.format(CalendarShortDateFormatter)}"
-        CalendarCommitmentStatus.DUE_TODAY -> "Due today"
-        CalendarCommitmentStatus.UPCOMING -> "Due ${commitment.dueDate?.format(CalendarShortDateFormatter)}"
-        CalendarCommitmentStatus.UNSCHEDULED -> "No due date"
+        CalendarCommitmentStatus.OVERDUE -> "${tr("Overdue")} · ${commitment.dueDate?.format(calendarShortDateFormatter())}"
+        CalendarCommitmentStatus.DUE_TODAY -> tr("Due today")
+        CalendarCommitmentStatus.UPCOMING -> "${tr("Due")} ${commitment.dueDate?.format(calendarShortDateFormatter())}"
+        CalendarCommitmentStatus.UNSCHEDULED -> tr("No due date")
     }
 
     FrostCard(Modifier.fillMaxWidth()) {
@@ -720,7 +724,7 @@ private fun CalendarCommitmentCard(
                     .padding(horizontal = 10.dp),
             ) {
                 Text(
-                    commitment.task.optString("name").ifBlank { "Untitled commitment" },
+                    commitment.task.optString("name").ifBlank { tr("Untitled commitment") },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 2,
@@ -733,7 +737,7 @@ private fun CalendarCommitmentCard(
                 )
             }
             if (commitment.dueDate == selectedDate) {
-                Text("SELECTED", style = MaterialTheme.typography.labelSmall, color = Ice)
+                Text(tr("SELECTED"), style = MaterialTheme.typography.labelSmall, color = Ice)
             }
         }
     }
@@ -771,7 +775,7 @@ private data class CalendarCommitment(
     }
 }
 
-private fun calendarHeatmapWeeks(year: Int): List<CalendarHeatmapWeek> {
+private fun calendarHeatmapWeeks(year: Int, locale: Locale): List<CalendarHeatmapWeek> {
     val firstDay = LocalDate.of(year, 1, 1)
     val lastDay = LocalDate.of(year, 12, 31)
     val gridStart = firstDay.minusDays((firstDay.dayOfWeek.value - 1).toLong())
@@ -783,7 +787,7 @@ private fun calendarHeatmapWeeks(year: Int): List<CalendarHeatmapWeek> {
             gridStart.plusDays((weekIndex * 7 + weekdayIndex).toLong())
         }
         val firstInMonth = dates.firstOrNull { it.year == year && it.dayOfMonth == 1 }
-        val monthLabel = firstInMonth?.month?.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+        val monthLabel = firstInMonth?.month?.getDisplayName(TextStyle.SHORT, locale)
         CalendarHeatmapWeek(dates, monthLabel)
     }
 }

@@ -81,17 +81,17 @@ fun SocialScreen(store: LocalStore) {
                         Eyebrow(if (masterOn) "LIMITS ACTIVE" else "MONITOR PAUSED", Mint)
                         Text(
                             text = when {
-                                !masterOn -> "Paused"
-                                !permission -> "Permission needed"
-                                activeApps.isEmpty() -> "No installed apps tracked"
-                                else -> "$withinLimits / ${activeApps.size} within limits"
+                                !masterOn -> tr("Paused")
+                                !permission -> tr("Permission needed")
+                                activeApps.isEmpty() -> tr("No installed apps tracked")
+                                else -> trf("%d / %d within limits", withinLimits, activeApps.size)
                             },
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = Ice
                         )
                         Text(
-                            text = "Usage is read on this device only. Uninstalled apps are excluded from your score.",
+                            text = tr("Usage is read on this device only. Uninstalled apps are excluded from your score."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -100,8 +100,8 @@ fun SocialScreen(store: LocalStore) {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Enable social monitor", style = MaterialTheme.typography.titleSmall)
-                        Text("Turn all screen-time limits on or off with one switch.", style = MaterialTheme.typography.bodySmall, color = Mist)
+                        Text(tr("Enable social monitor"), style = MaterialTheme.typography.titleSmall)
+                        Text(tr("Turn all screen-time limits on or off with one switch."), style = MaterialTheme.typography.bodySmall, color = Mist)
                     }
                     Switch(checked = masterOn, onCheckedChange = {
                         store.setSetting("social_master", it.toString())
@@ -114,9 +114,9 @@ fun SocialScreen(store: LocalStore) {
             item {
                 FrostCard(Modifier.fillMaxWidth()) {
                     Eyebrow("ONE-TIME SETUP", Mint)
-                    Text("Allow usage access", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(tr("Allow usage access"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Android needs Digital Wellbeing access to show how long each app has been used today. The app only reads totals.",
+                        tr("Android needs Digital Wellbeing access to show how long each app has been used today. The app only reads totals."),
                         style = MaterialTheme.typography.bodySmall,
                         color = Mist
                     )
@@ -126,12 +126,12 @@ fun SocialScreen(store: LocalStore) {
                     ) {
                         Icon(Icons.Rounded.LockOpen, contentDescription = null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Open usage access settings")
+                        Text(tr("Open usage access settings"))
                     }
                     OutlinedButton(
                         onClick = { permission = SocialUtils.hasUsagePermission(context) },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("I granted access · Check again") }
+                    ) { Text(tr("I granted access · Check again")) }
                 }
             }
         }
@@ -150,16 +150,16 @@ fun SocialScreen(store: LocalStore) {
                         Text(app.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
                             text = when {
-                                !installed -> "Not installed · excluded from score"
-                                !permission -> "Limit ${app.limitMinutes} min"
-                                else -> "${used} min today · limit ${app.limitMinutes} min"
+                                !installed -> tr("Not installed · excluded from score")
+                                !permission -> trf("Limit %d min", app.limitMinutes)
+                                else -> trf("%d min today · limit %d min", used, app.limitMinutes)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = if (over) Color(0xFFFF6B6B) else Mist
                         )
                         if (over) {
                             Text(
-                                "Limit exceeded by ${used - app.limitMinutes} min",
+                                trf("Limit exceeded by %d min", used - app.limitMinutes),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFFF6B6B),
                                 fontWeight = FontWeight.Bold
@@ -182,7 +182,7 @@ fun SocialScreen(store: LocalStore) {
                         },
                         enabled = app.enabled,
                         modifier = Modifier.weight(1f)
-                    ) { Text("− 5 min") }
+                    ) { Text(tr("− 5 min")) }
                     Text(
                         "${app.limitMinutes} min",
                         style = MaterialTheme.typography.titleMedium,
@@ -197,7 +197,7 @@ fun SocialScreen(store: LocalStore) {
                         },
                         enabled = app.enabled,
                         modifier = Modifier.weight(1f)
-                    ) { Text("+ 5 min") }
+                    ) { Text(tr("+ 5 min")) }
                 }
             }
         }
@@ -206,7 +206,7 @@ fun SocialScreen(store: LocalStore) {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("HOW IT WORKS")
                 Text(
-                    "Progress 1% compares today's foreground time with your limit. Stay under it and the module keeps the weekly score high; exceed it and the score drops proportionally.",
+                    tr("Progress 1% compares today's foreground time with your limit. Stay under it and the module keeps the weekly score high; exceed it and the score drops proportionally."),
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist
                 )
