@@ -1,0 +1,37 @@
+{
+  "providers": {
+    "local": {
+      "base_url": "http://127.0.0.1:8080/v1",
+      "model": "qwen4-35b-h4-e8",
+      "api_key_env": "LOCAL_LLM_API_KEY",
+      "require_key": false,
+      "disable_thinking": true
+    },
+    "nvidia": {
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "api_key_env": "NVIDIA_API_KEY",
+      "require_key": true,
+      "disable_thinking": false
+    },
+    "freellmapi": {
+      "base_url": "http://127.0.0.1:3001/v1",
+      "model": "auto",
+      "api_key_env": "FREELLMAPI_API_KEY",
+      "require_key": true,
+      "disable_thinking": false
+    }
+  },
+  "safety": {
+    "min_free_mem_mb": 6144,
+    "max_concurrency_local": 1,
+    "lock_file": "/tmp/progress1_qwen_delegate.lock",
+    "blocked_processes_for_local": [
+      "qemu-system",
+      "GradleDaemon"
+    ]
+  },
+  "default_timeout_sec": 180,
+  "default_temperature": 0.2,
+  "default_max_tokens": 2048
+}
