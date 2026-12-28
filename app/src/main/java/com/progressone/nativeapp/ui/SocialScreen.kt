@@ -204,13 +204,13 @@ fun SocialScreen(store: LocalStore) {
                                 else -> trf("%d min today · limit %d min", used, app.limitMinutes)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (over) Color(0xFFFF6B6B) else Mist
+                            color = if (over) Danger else Mist
                         )
                         if (over) {
                             Text(
                                 trf("Limit exceeded by %d min", used - app.limitMinutes),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFFF6B6B),
+                                color = Danger,
                                 fontWeight = FontWeight.Bold
                             )
                         }

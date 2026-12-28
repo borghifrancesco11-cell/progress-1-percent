@@ -219,7 +219,7 @@ private fun TaskCard(
                     Text(
                         formatDue(due),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isOverdue) Color(0xFFFF6B6B) else Mist
+                        color = if (isOverdue) Danger else Mist
                     )
                     val reminder = task.optString("reminder", "09:00")
                     if (runCatching { LocalTime.parse(reminder) }.isSuccess) {
