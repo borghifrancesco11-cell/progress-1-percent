@@ -230,7 +230,7 @@ private fun GradeEditor(store: LocalStore, subjects: List<JSONObject>, onDismiss
         }
         FormField("Grade (0–10)", grade, { grade = it })
         FormField("Weight", weight, { weight = it })
-        FormField("Date YYYY-MM-DD", date, { date = it })
+        DatePickerField("Date", date, { date = it })
         Chips(listOf("Written", "Oral", "Practical", "Other"), kind) { kind = it }
         Button(onClick = {
             store.put("grade", LocalStore.obj("subject" to chosen, "value" to grade.cleanNumber(),
@@ -250,7 +250,7 @@ private fun ExamEditor(store: LocalStore, subjects: List<JSONObject>, onDismiss:
     var subject by remember { mutableStateOf(subjects.firstOrNull()?.str("id") ?: "") }
     BottomSheetFrame("New exam", onDismiss) {
         FormField("Exam title", title, { title = it })
-        FormField("Date YYYY-MM-DD", date, { date = it })
+        DatePickerField("Date", date, { date = it })
         Chips(subjects.map { it.str("name") }, subjects.firstOrNull { it.str("id") == subject }?.str("name") ?: "") { name ->
             subject = subjects.firstOrNull { it.str("name") == name }?.str("id") ?: ""
         }

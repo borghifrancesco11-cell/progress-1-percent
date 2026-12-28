@@ -323,8 +323,8 @@ private fun SleepEditor(
 
     BottomSheetFrame(if (original == null) "Record a night" else "Edit night", onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FormField("Bedtime HH:mm", bedtime, { bedtime = it.take(5) }, Modifier.weight(1f))
-            FormField("Wake HH:mm", wakeTime, { wakeTime = it.take(5) }, Modifier.weight(1f))
+            TimePickerField("Bedtime", bedtime, { bedtime = it }, Modifier.weight(1f))
+            TimePickerField("Wake time", wakeTime, { wakeTime = it }, Modifier.weight(1f))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
@@ -362,7 +362,7 @@ private fun SleepEditor(
             }
         }
         FormField("Note (optional)", note, { note = it.take(140) })
-        FormField("Date YYYY-MM-DD", date, { date = it.take(10) })
+        DatePickerField("Date", date, { date = it })
         if (!validDate) {
             Text(
                 "Enter a real date between ${InputValidation.MIN_VALID_YEAR} and ${InputValidation.MAX_VALID_YEAR}.",

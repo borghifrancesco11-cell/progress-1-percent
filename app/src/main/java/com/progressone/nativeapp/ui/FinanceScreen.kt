@@ -164,7 +164,7 @@ private fun TransactionEditor(store: LocalStore, onDismiss: () -> Unit) {
         FormField("Description", title, { title = it.take(120) })
         FormField("Amount €", amount, { amount = it.take(32) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-        FormField("Date YYYY-MM-DD", date, { date = it.take(10) })
+        DatePickerField("Date", date, { date = it })
         if (amount.isNotBlank() && parsedAmount == null) {
             Text("Enter a finite amount between 0 and ${InputValidation.MAX_MONEY_AMOUNT.toLong()} €.",
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
