@@ -33,25 +33,25 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("WELCOME", style = MaterialTheme.typography.labelMedium, color = Ice,
+            Text(tr("WELCOME"), style = MaterialTheme.typography.labelMedium, color = Ice,
                 modifier = Modifier.weight(1f))
-            TextButton(onClick = onFinish) { Text("Skip") }
+            TextButton(onClick = onFinish) { Text(tr("Skip")) }
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = "Progress 1%",
+            Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = tr("Progress 1%"),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 180.dp),
                 contentScale = ContentScale.Fit)
             when (step) {
                 0 -> {
-                    Text("One percent at a time", style = MaterialTheme.typography.headlineMedium,
+                    Text(tr("One percent at a time"), style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold)
-                    Text("Your goals, one quiet space. All from Home.", color = Mist)
+                    Text(tr("Your goals, one quiet space. All from Home."), color = Mist)
                 }
                 1 -> {
-                    Text("Choose your focus", style = MaterialTheme.typography.headlineMedium,
+                    Text(tr("Choose your focus"), style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold)
-                    Text("Start with a focused preset or customize individual modules. Your records are never deleted.", color = Mist)
+                    Text(tr("Start with a focused preset or customize individual modules. Your records are never deleted."), color = Mist)
                     val presetRevision = store.revision
                     val currentSelected = remember(presetRevision) {
                         ModulePreferences.main
@@ -87,9 +87,9 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                                     ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(preset.title, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                            Text(tr(preset.title), fontWeight = FontWeight.SemiBold, maxLines = 1)
                                             Text(
-                                                preset.subtitle,
+                                                tr(preset.subtitle),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = if (isActive) Ice else Mist,
                                                 maxLines = 2
@@ -106,8 +106,8 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                         val checked = remember(revision) { store.moduleSelected(option.id) }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(option.title, fontWeight = FontWeight.Medium)
-                                Text(option.description, style = MaterialTheme.typography.bodySmall, color = Mist)
+                                Text(tr(option.title), fontWeight = FontWeight.Medium)
+                                Text(tr(option.description), style = MaterialTheme.typography.bodySmall, color = Mist)
                             }
                             Switch(checked = checked,
                                 onCheckedChange = { store.setModuleEnabled(option.id, it) })
@@ -115,17 +115,22 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                     }
                 }
                 else -> {
-                    Text("Tell us about yourself", style = MaterialTheme.typography.headlineMedium,
+                    Text(tr("Tell us about yourself"), style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold)
-                    Text("Your height and weight help estimate BMI, workout templates and food portions.", color = Mist)
+                    Text(tr("Your height and weight help estimate BMI, workout templates and food portions."), color = Mist)
                     FormField("Height (cm)", heightCm, { heightCm = it.take(4) },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                     FormField("Weight (kg)", weightKg, { weightKg = it.take(5) },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                     if (!profileValid) {
                         Text(
-                            "Enter plausible values: height ${InputValidation.MIN_HEIGHT_CM.toInt()}–${InputValidation.MAX_HEIGHT_CM.toInt()} cm " +
-                                "and weight ${InputValidation.MIN_WEIGHT_KG.toInt()}–${InputValidation.MAX_WEIGHT_KG.toInt()} kg.",
+                            trf(
+                                "Enter plausible values: height %d–%d cm and weight %d–%d kg.",
+                                InputValidation.MIN_HEIGHT_CM.toInt(),
+                                InputValidation.MAX_HEIGHT_CM.toInt(),
+                                InputValidation.MIN_WEIGHT_KG.toInt(),
+                                InputValidation.MAX_WEIGHT_KG.toInt(),
+                            ),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )
@@ -135,7 +140,7 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (step > 0) OutlinedButton(onClick = { step-- }) { Text("Back") }
+            if (step > 0) OutlinedButton(onClick = { step-- }) { Text(tr("Back")) }
             Button(onClick = {
                 if (step == 2) {
                     if (!profileValid) return@Button
@@ -145,7 +150,7 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                     onFinish()
                 } else step++
             }, Modifier.weight(1f), enabled = step != 2 || profileValid) {
-                Text(if (step == 2) "Open Progress 1%" else "Continue")
+                Text(if (step == 2) tr("Open Progress 1%") else tr("Continue"))
             }
         }
     }

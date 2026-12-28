@@ -123,12 +123,12 @@ internal fun GymSession(
     BackHandler { requestExit() }
     if (confirmExit) AlertDialog(
         onDismissRequest = { confirmExit = false },
-        title = { Text("Discard this workout?") },
-        text = { Text("Completed sets and the attached photo of this session will be lost. Use Finish workout to save it.") },
+        title = { Text(tr("Discard this workout?")) },
+        text = { Text(tr("Completed sets and the attached photo of this session will be lost. Use Finish workout to save it.")) },
         confirmButton = {
-            TextButton(onClick = { confirmExit = false; discardAndExit() }) { Text("Discard") }
+            TextButton(onClick = { confirmExit = false; discardAndExit() }) { Text(tr("Discard")) }
         },
-        dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Keep training") } }
+        dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(tr("Keep training")) } }
     )
 
     val exercises = workingState.exercises
@@ -185,12 +185,12 @@ internal fun GymSession(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = ::requestExit) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close session")
+                    Icon(Icons.Rounded.Close, contentDescription = tr("Close session"))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(templateName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(tr(templateName), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
-                        "${elapsedSeconds / 60}:${"%02d".format(elapsedSeconds % 60)} elapsed · $doneSets/$totalSets sets",
+                        "${elapsedSeconds / 60}:${"%02d".format(elapsedSeconds % 60)} ${tr("elapsed")} · $doneSets/$totalSets ${tr("sets")}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Mist
                     )
@@ -198,7 +198,7 @@ internal fun GymSession(
                 IconButton(onClick = ::snapSessionPhoto) {
                     Icon(
                         Icons.Rounded.CameraAlt,
-                        contentDescription = "Attach workout photo",
+                        contentDescription = tr("Attach workout photo"),
                         tint = if (workingState.photo.isNotBlank()) Mint else Ice
                     )
                 }
@@ -241,10 +241,10 @@ internal fun GymSession(
                         Icon(Icons.Rounded.Timer, contentDescription = null, tint = Ice)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Rest · ${restRemaining}s", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("Breathe, then start the next set.", style = MaterialTheme.typography.bodySmall, color = Mist)
+                            Text("${tr("Rest")} · ${restRemaining}s", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(tr("Breathe, then start the next set."), style = MaterialTheme.typography.bodySmall, color = Mist)
                         }
-                        TextButton(onClick = { publish(workingState.copy(restRemaining = 0)) }) { Text("Skip") }
+                        TextButton(onClick = { publish(workingState.copy(restRemaining = 0)) }) { Text(tr("Skip")) }
                     }
                 }
             }
@@ -262,7 +262,7 @@ internal fun GymSession(
                         )
                         Surface(color = GlassLight, shape = RoundedCornerShape(8.dp)) {
                             Text(
-                                "rest ${exercise.rest}s",
+                                "${tr("rest")} ${exercise.rest}s",
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Mist
@@ -275,28 +275,28 @@ internal fun GymSession(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Set ${setIndex + 1}",
+                                "${tr("Set")} ${setIndex + 1}",
                                 Modifier.width(54.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Mist
                             )
                             Text(
-                                "${set.reps} reps",
+                                "${set.reps} ${tr("reps")}",
                                 Modifier.width(66.dp),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             if (exercise.bodyweight) {
-                                Text("bodyweight", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Mist)
+                                Text(tr("bodyweight"), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Mist)
                             } else {
                                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                                     IconButton(
                                         onClick = { adjust(exIndex, setIndex, -2.5) },
                                         modifier = Modifier.size(32.dp)
                                     ) {
-                                        Icon(Icons.Rounded.Remove, contentDescription = "Decrease weight", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Rounded.Remove, contentDescription = tr("Decrease weight"), modifier = Modifier.size(16.dp))
                                     }
                                     Text(
-                                        "%.1f kg".format(Locale.US, set.weight),
+                                        "%.1f kg".format(AppLocalization.locale, set.weight),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -304,14 +304,14 @@ internal fun GymSession(
                                         onClick = { adjust(exIndex, setIndex, 2.5) },
                                         modifier = Modifier.size(32.dp)
                                     ) {
-                                        Icon(Icons.Rounded.Add, contentDescription = "Increase weight", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Rounded.Add, contentDescription = tr("Increase weight"), modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
                             IconButton(onClick = { toggle(exIndex, setIndex) }) {
                                 Icon(
                                     imageVector = if (set.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                                    contentDescription = if (set.done) "Set done" else "Mark set done",
+                                    contentDescription = if (set.done) tr("Set done") else tr("Mark set done"),
                                     tint = if (set.done) Mint else Mist
                                 )
                             }
@@ -323,7 +323,7 @@ internal fun GymSession(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Add set")
+                        Text(tr("Add set"))
                     }
                 }
             }
@@ -344,7 +344,7 @@ internal fun GymSession(
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Add exercise")
+                Text(tr("Add exercise"))
             }
         }
 
@@ -382,7 +382,7 @@ internal fun GymSession(
             ) {
                 Icon(Icons.Rounded.Check, contentDescription = null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Finish workout")
+                Text(tr("Finish workout"))
             }
         }
 
@@ -403,7 +403,7 @@ internal fun GymSession(
                 FormField("Reps", repsText, { repsText = it.take(3) }, Modifier.weight(1f))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Bodyweight", Modifier.weight(1f))
+                Text(tr("Bodyweight"), Modifier.weight(1f))
                 Switch(checked = isBodyweight, onCheckedChange = { isBodyweight = it })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -430,7 +430,7 @@ internal fun GymSession(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = exName.isNotBlank() && parsedSets > 0 && parsedReps > 0
             ) {
-                Text("Add to workout")
+                Text(tr("Add to workout"))
             }
         }
     }

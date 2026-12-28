@@ -65,10 +65,10 @@ fun TrackScreen(store: LocalStore, snapshot: AppSnapshot, onChallenges: () -> Un
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Your score", color = Mist)
+                        Text(tr("Your score"), color = Mist)
                         Text("$score / 100", color = Ice,
                             style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                        Text("Based on progress towards your goals",
+                        Text(tr("Based on progress towards your goals"),
                             color = Mist, style = MaterialTheme.typography.bodySmall)
                     }
                     ProgressRing(score / 100f, Modifier.size(92.dp))
@@ -77,12 +77,12 @@ fun TrackScreen(store: LocalStore, snapshot: AppSnapshot, onChallenges: () -> Un
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Today", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
+                Text(tr("Today"), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold)
                 Button(onClick = { editing = null; newGoal = true }) {
                     Icon(Icons.Rounded.Add, contentDescription = null, Modifier.size(18.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("Add goal")
+                    Text(tr("Add goal"))
                 }
             }
         }
@@ -99,12 +99,12 @@ fun TrackScreen(store: LocalStore, snapshot: AppSnapshot, onChallenges: () -> Un
                 TextButton(onClick = { showArchive = true }) {
                     Icon(Icons.Rounded.Inventory2, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("Archived (${snapshot.trackers.size - goals.size})")
+                    Text("${tr("Archived")} (${snapshot.trackers.size - goals.size})")
                 }
             }
         }
         if (showChallenges) item {
-            TextButton(onClick = onChallenges) { Text("Challenges") }
+            TextButton(onClick = onChallenges) { Text(tr("Challenges")) }
         }
         item { Spacer(Modifier.height(10.dp)) }
     }
@@ -114,12 +114,12 @@ fun TrackScreen(store: LocalStore, snapshot: AppSnapshot, onChallenges: () -> Un
         onDismiss = { selected = null })
     if (showArchive) BottomSheetFrame("Archived goals", { showArchive = false }) {
         val archived = snapshot.trackers.filter { it.optBoolean("archived") }
-        if (archived.isEmpty()) Text("Nothing archived", color = Mist)
+        if (archived.isEmpty()) Text(tr("Nothing archived"), color = Mist)
         archived.forEach { goal ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(goal.optString("name"), Modifier.weight(1f))
                 TextButton(onClick = { goal.put("archived", false); store.put("tracker", goal) }) {
-                    Text("Restore")
+                    Text(tr("Restore"))
                 }
             }
         }
@@ -145,9 +145,9 @@ private fun GoalTile(goal: JSONObject, logs: List<LocalStore.Entry>, onOpen: () 
                 Text(goal.optString("name"), style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium)
                 Text(when {
-                    bad -> "${record?.value?.toInt() ?: 0} slips · allowed ${target.toInt()}"
-                    type == "project" -> "Milestones"
-                    type == "average" -> "Tap to record a value"
+                    bad -> trf("%d slips · allowed %d", record?.value?.toInt() ?: 0, target.toInt())
+                    type == "project" -> tr("Milestones")
+                    type == "average" -> tr("Tap to record a value")
                     else -> "$formattedProgress / $formattedTarget ${goal.optString("unit")}".trim()
                 }, color = Mist, style = MaterialTheme.typography.labelSmall)
             }
@@ -162,20 +162,20 @@ private fun GoalTile(goal: JSONObject, logs: List<LocalStore.Entry>, onOpen: () 
             when {
                 bad -> {
                     if ((record?.value ?: 0.0) > 0) TextButton(onClick = { onAction("minus") }) {
-                        Text("Undo slip")
+                        Text(tr("Undo slip"))
                     }
-                    TextButton(onClick = { onAction("plus") }) { Text("+ Slip") }
-                    TextButton(onClick = { onAction("confirm") }) { Text("Confirm day") }
+                    TextButton(onClick = { onAction("plus") }) { Text(tr("+ Slip")) }
+                    TextButton(onClick = { onAction("confirm") }) { Text(tr("Confirm day")) }
                 }
                 type == "habit" -> TextButton(onClick = { onAction("check") }) {
-                    Text(if (Metrics.completion(goal, logs)) "Undo" else "Done")
+                    Text(if (Metrics.completion(goal, logs)) tr("Undo") else tr("Done"))
                 }
                 type in listOf("counter", "duration", "target") -> {
                     TextButton(onClick = { onAction("minus") },
                         enabled = progress > 0) { Text("−") }
                     TextButton(onClick = { onAction("plus") }) { Text("+") }
                 }
-                else -> TextButton(onClick = onOpen) { Text("Record") }
+                else -> TextButton(onClick = onOpen) { Text(tr("Record")) }
             }
         }
     }
@@ -205,7 +205,7 @@ private fun GoalEditor(store: LocalStore, original: JSONObject?, onDismiss: () -
     BottomSheetFrame(if (isNew) "Add goal" else "Edit goal", onDismiss) {
         Column(Modifier.heightIn(max = 580.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Text("What do you want to do?", color = Mist)
+            Text(tr("What do you want to do?"), color = Mist)
             Chips(listOf("Build", "Quit", "Count"), kind) { chosen ->
                 kind = chosen
                 if (isNew) {
@@ -215,9 +215,9 @@ private fun GoalEditor(store: LocalStore, original: JSONObject?, onDismiss: () -
                 }
             }
             Text(when (kind) {
-                "Build" -> "Mark a habit done each day."
-                "Quit" -> "Set the maximum slips and confirm each day yourself."
-                else -> "Count actions toward a target. Each tap adds a step."
+                "Build" -> tr("Mark a habit done each day.")
+                "Quit" -> tr("Set the maximum slips and confirm each day yourself.")
+                else -> tr("Count actions toward a target. Each tap adds a step.")
             }, style = MaterialTheme.typography.bodySmall, color = Mist)
             FormField("Goal name", name, { name = it.take(80) })
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -227,10 +227,10 @@ private fun GoalEditor(store: LocalStore, original: JSONObject?, onDismiss: () -
             }
             if (kind == "Count") FormField("Amount per tap", step, { step = it.take(12) })
             if (kind != "Quit") {
-                Text("Repeat", color = Mist)
+                Text(tr("Repeat"), color = Mist)
                 Chips(listOf("day", "week", "month", "year"), frequency) { frequency = it }
             }
-            TextButton(onClick = { more = !more }) { Text(if (more) "Hide options" else "More options") }
+            TextButton(onClick = { more = !more }) { Text(if (more) tr("Hide options") else tr("More options")) }
             if (more) {
                 FormField("Category", category, { category = it.take(30) })
                 FormField("Reminder (HH:mm)", reminder, { reminder = it.take(5) })
@@ -272,7 +272,7 @@ private fun GoalEditor(store: LocalStore, original: JSONObject?, onDismiss: () -
                 }
                 store.put("tracker", goal)
                 onDismiss()
-            }, modifier = Modifier.fillMaxWidth()) { Text("Save goal") }
+            }, modifier = Modifier.fillMaxWidth()) { Text(tr("Save goal")) }
         }
     }
 }
@@ -291,13 +291,13 @@ private fun GoalDetail(store: LocalStore, goal: JSONObject, logs: List<LocalStor
     BottomSheetFrame(goal.optString("name"), onDismiss) {
         Column(Modifier.heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Recorded progress · ${ProgressScore.forGoal(goal, logs).toInt()} / 100", color = Ice)
+            Text("${tr("Recorded progress")} · ${ProgressScore.forGoal(goal, logs).toInt()} / 100", color = Ice)
             FormField("Date (YYYY-MM-DD)", date, { date = it.take(10) })
             FormField(if (goal.optBoolean("bad")) "Slips" else "Value", value, { value = it.take(15) })
             FormField("Note", note, { note = it.take(250) }, singleLine = false)
             if (goal.optString("type") == "project") {
                 val milestones = goal.optJSONArray("milestones") ?: JSONArray()
-                Text("Milestones", color = Ice)
+                Text(tr("Milestones"), color = Ice)
                 for (index in 0 until milestones.length()) {
                     val milestone = milestones.optJSONObject(index) ?: continue
                     val checked = milestone.optBoolean("done")
@@ -314,19 +314,19 @@ private fun GoalDetail(store: LocalStore, goal: JSONObject, logs: List<LocalStor
                 onClick = {
                     store.saveEntry(id, date, value.replace(',', '.').toDouble(), "done", note)
                     onDismiss()
-                }) { Text("Save record") }
+                }) { Text(tr("Save record")) }
             OutlinedButton(enabled = runCatching { LocalDate.parse(date) }.isSuccess,
-                onClick = { store.deleteEntry(id, date); onDismiss() }) { Text("Clear selected date") }
-            OutlinedButton(onClick = onEdit) { Text("Edit goal") }
+                onClick = { store.deleteEntry(id, date); onDismiss() }) { Text(tr("Clear selected date")) }
+            OutlinedButton(onClick = onEdit) { Text(tr("Edit goal")) }
             OutlinedButton(onClick = {
                 if (confirmArchive) {
                     goal.put("archived", true); store.put("tracker", goal); onDismiss()
                 } else confirmArchive = true
-            }) { Text(if (confirmArchive) "Confirm archive" else "Archive goal") }
+            }) { Text(if (confirmArchive) tr("Confirm archive") else tr("Archive goal")) }
             TextButton(onClick = {
                 if (confirmDelete) { store.remove("tracker", id); onDismiss() }
                 else confirmDelete = true
-            }) { Text(if (confirmDelete) "Confirm permanent deletion" else "Delete goal") }
+            }) { Text(if (confirmDelete) tr("Confirm permanent deletion") else tr("Delete goal")) }
         }
     }
 }

@@ -74,7 +74,7 @@ fun SleepScreen(
                         )
                         Text(
                             text = lastNight?.let { "${it.optString("bed")} → ${it.optString("wake")}" }
-                                ?: "No night recorded yet",
+                                ?: tr("No night recorded yet"),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -88,7 +88,7 @@ fun SleepScreen(
                             Spacer(Modifier.width(8.dp))
                             Surface(color = GlassLight, shape = RoundedCornerShape(8.dp)) {
                                 Text(
-                                    "Target ${targetHours.formatHours()}",
+                                    "${tr("Target")} ${targetHours.formatHours()}",
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Mist
@@ -133,7 +133,7 @@ fun SleepScreen(
             FrostCard(Modifier.fillMaxWidth()) {
                 SectionHeading("Last 7 days", "Sleep duration against your target")
                 Spacer(Modifier.height(6.dp))
-                val week = remember(entries) { buildSleepWeek(entries) }
+                val week = remember(entries, AppLocalization.currentLanguage) { buildSleepWeek(entries) }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -147,12 +147,12 @@ fun SleepScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    SectionHeading("NIGHTS", "${entries.size} recorded")
+                    SectionHeading("NIGHTS", trf("%d recorded", entries.size))
                 }
                 FilledTonalButton(onClick = { editorEntry = null; showEditor = true }) {
                     Icon(Icons.Rounded.Add, contentDescription = null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Add")
+                    Text(tr("Add"))
                 }
             }
         }
@@ -193,7 +193,7 @@ private data class SleepWeekDay(
 )
 
 private fun buildSleepWeek(entries: List<JSONObject>): List<SleepWeekDay> {
-    val labelFormat = DateTimeFormatter.ofPattern("EEEEE", Locale.ENGLISH)
+    val labelFormat = DateTimeFormatter.ofPattern("EEEEE", AppLocalization.locale)
     return (6 downTo 0).map { offset ->
         val date = LocalDate.now().minusDays(offset.toLong())
         val record = entries.firstOrNull { it.optString("date") == date.toString() }
@@ -289,10 +289,10 @@ private fun SleepNightCard(entry: JSONObject, onEdit: () -> Unit, onDelete: () -
                 letterSpacing = 0.5.sp
             )
             IconButton(onClick = onEdit) {
-                Icon(Icons.Rounded.Edit, contentDescription = "Edit night", tint = Mist, modifier = Modifier.size(19.dp))
+                Icon(Icons.Rounded.Edit, contentDescription = tr("Edit night"), tint = Mist, modifier = Modifier.size(19.dp))
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete night", tint = Mist, modifier = Modifier.size(19.dp))
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = tr("Delete night"), tint = Mist, modifier = Modifier.size(19.dp))
             }
         }
     }
@@ -330,16 +330,16 @@ private fun SleepEditor(
             Column(Modifier.weight(1f)) {
                 Text(
                     text = if (duration > 0 && validBedtime && validWakeTime) {
-                        "Duration ${SleepUtils.formatDuration(duration)}"
+                        "${tr("Duration")} ${SleepUtils.formatDuration(duration)}"
                     } else {
-                        "Invalid time (use HH:mm)"
+                        tr("Invalid time (use HH:mm)")
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (duration > 0 && validBedtime && validWakeTime) Mint else MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "The date is the wake-up day.",
+                    text = tr("The date is the wake-up day."),
                     style = MaterialTheme.typography.labelSmall,
                     color = Mist
                 )
@@ -347,7 +347,7 @@ private fun SleepEditor(
             FormField("Target h", targetText, { targetText = it.take(4) }, Modifier.width(96.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Quality", style = MaterialTheme.typography.bodySmall, color = Mist)
+            Text(tr("Quality"), style = MaterialTheme.typography.bodySmall, color = Mist)
             Spacer(Modifier.width(10.dp))
             (1..5).forEach { star ->
                 Text(
@@ -391,13 +391,13 @@ private fun SleepEditor(
             modifier = Modifier.fillMaxWidth(),
             enabled = duration > 0 && validDate && validBedtime && validWakeTime && note.length <= 140
         ) {
-            Text(if (original == null) "Save night" else "Update night")
+            Text(if (original == null) tr("Save night") else tr("Update night"))
         }
         if (original != null) {
             OutlinedButton(
                 onClick = { store.remove("sleep", original.optString("id")); onDismiss() },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Delete night") }
+            ) { Text(tr("Delete night")) }
         }
     }
 }
@@ -408,7 +408,7 @@ private fun qualityStars(quality: Int): String {
 }
 
 private fun formatNightDate(iso: String): String = try {
-    LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH))
+    LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("EEE d MMM", AppLocalization.locale))
 } catch (_: Exception) {
     iso
 }

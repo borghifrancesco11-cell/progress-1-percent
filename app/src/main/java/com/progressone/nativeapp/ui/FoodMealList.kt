@@ -61,8 +61,8 @@ internal fun FoodSummaryCard(
                     color = Ice
                 )
                 Text(
-                    dayAverageGrade?.let { "Grade $it · Based on meals recorded today" }
-                        ?: "Log your first meal to view today's diet score",
+                    dayAverageGrade?.let { "${tr("Grade")} $it · ${tr("Based on meals recorded today")}" }
+                        ?: tr("Log your first meal to view today's diet score"),
                     color = Mist,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -85,7 +85,7 @@ internal fun FoodSummaryCard(
 
         HorizontalDivider(color = GlassLight)
         Text(
-            "Target: ${targetKcal.roundToInt()} kcal · P ${targetProtein.roundToInt()} g · C ${targetCarbs.roundToInt()} g · F ${targetFat.roundToInt()} g",
+            "${tr("Target")}: ${targetKcal.roundToInt()} kcal · P ${targetProtein.roundToInt()} g · C ${targetCarbs.roundToInt()} g · F ${targetFat.roundToInt()} g",
             color = Mist,
             style = MaterialTheme.typography.bodySmall
         )
@@ -94,14 +94,14 @@ internal fun FoodSummaryCard(
             modifier = Modifier.fillMaxWidth().height(7.dp),
             color = if (totalKcal <= targetKcal) Mint else Lavender
         )
-        TextButton(onClick = onEditTargets) { Text("Edit targets") }
+        TextButton(onClick = onEditTargets) { Text(tr("Edit targets")) }
 
         Button(onClick = onQuickPhotoCamera, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Rounded.CameraAlt, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(
-                if (aiModelState == "preparing") "Snap meal photo (AI loading…)"
-                else "Snap meal photo (AI)"
+                if (aiModelState == "preparing") tr("Snap meal photo (AI loading…)")
+                else tr("Snap meal photo (AI)")
             )
         }
         Row(
@@ -111,12 +111,12 @@ internal fun FoodSummaryCard(
             OutlinedButton(onClick = onQuickGallery, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Gallery AI")
+                Text(tr("Gallery AI"))
             }
             OutlinedButton(onClick = onManualEntry, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Rounded.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Manual / Barcode")
+                Text(tr("Manual / Barcode"))
             }
         }
     }
@@ -182,7 +182,7 @@ internal fun FoodMealCard(
                     }
                 }
                 Text(
-                    meal.optString("name", "Meal"),
+                    meal.optString("name", tr("Meal")),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -207,7 +207,7 @@ internal fun FoodMealCard(
                             color = if (score >= 80) Mint else if (score >= 60) Ice else Lavender
                         )
                     }
-                    Text("$score pts", style = MaterialTheme.typography.labelSmall, color = Mist)
+                    Text("$score ${tr("pts")}", style = MaterialTheme.typography.labelSmall, color = Mist)
                 }
             } else {
                 Icon(Icons.Rounded.ChevronRight, null, tint = Mist)

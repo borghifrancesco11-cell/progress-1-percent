@@ -773,7 +773,7 @@ fun FoodScreen(
                     FrostCard(Modifier.fillMaxWidth()) {
                         Eyebrow("ON-DEVICE VISION AI · 58 MB", Ice)
                         Text(
-                            "Install the compact Food-101 vision model for offline photo dish recognition.",
+                            tr("Install the compact Food-101 vision model for offline photo dish recognition."),
                             color = Mist,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -786,7 +786,7 @@ fun FoodScreen(
                                 color = Mint
                             )
                             Text(
-                                "Downloading & verifying SHA-256… ${(progress * 100).roundToInt()}%",
+                                "${tr("Downloading & verifying SHA-256…")} ${(progress * 100).roundToInt()}%",
                                 color = Ice,
                                 style = MaterialTheme.typography.labelSmall
                             )
@@ -821,7 +821,7 @@ fun FoodScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Download Food Vision AI (58 MB)")
+                                Text(tr("Download Food Vision AI (58 MB)"))
                             }
                         }
                     }
@@ -839,7 +839,7 @@ fun FoodScreen(
                             Column(Modifier.weight(1f)) {
                                 Eyebrow("ON-DEVICE VISION AI READY", Mint)
                                 Text(
-                                    "Food-101 model installed (336 MB). Remove anytime to free storage.",
+                                    tr("Food-101 model installed (336 MB). Remove anytime to free storage."),
                                     color = Mist,
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -851,7 +851,7 @@ fun FoodScreen(
                                     aiModelState = "not_downloaded"
                                 }
                             }) {
-                                Text("Remove")
+                                Text(tr("Remove"))
                             }
                         }
                     }
@@ -1013,7 +1013,7 @@ fun FoodScreen(
             FormField("Fat (g)", fatText, { fatText = it.take(9) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             if (!targetsValid) {
                 Text(
-                    "Enter finite, plausible daily targets.",
+                    tr("Enter finite, plausible daily targets."),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -1028,7 +1028,7 @@ fun FoodScreen(
                 store.setSetting("food_target_carbs", safeCarbs.toString())
                 store.setSetting("food_target_fat", safeFat.toString())
                 targetsEditor = false
-            }, Modifier.fillMaxWidth(), enabled = targetsValid) { Text("Save targets") }
+            }, Modifier.fillMaxWidth(), enabled = targetsValid) { Text(tr("Save targets")) }
         }
     }
 }

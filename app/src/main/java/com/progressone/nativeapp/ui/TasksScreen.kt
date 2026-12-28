@@ -85,8 +85,8 @@ fun TasksScreen(
                             color = Ice
                         )
                         Text(
-                            if (total == 0) "No tasks yet · Add your first to-do below"
-                            else "$pct% completed · ${pendingTasks.size} remaining",
+                            if (total == 0) tr("No tasks yet · Add your first to-do below")
+                            else trf("%d%% completed · %d remaining", pct, pendingTasks.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -104,7 +104,7 @@ fun TasksScreen(
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Add new task")
+                    Text(tr("Add new task"))
                 }
             }
         }
@@ -119,7 +119,7 @@ fun TasksScreen(
         } else {
             if (pendingTasks.isNotEmpty()) {
                 item {
-                    SectionHeading("Pending Tasks", "${pendingTasks.size} tasks to complete")
+                    SectionHeading("Pending Tasks", trf("%d tasks to complete", pendingTasks.size))
                 }
                 items(pendingTasks, key = { "pending_${it.optString("id")}" }) { task ->
                     TaskCard(task, todayIso, onToggle = { checked ->
@@ -141,7 +141,7 @@ fun TasksScreen(
 
             if (completedTasks.isNotEmpty()) {
                 item {
-                    SectionHeading("Completed", "${completedTasks.size} tasks finished")
+                    SectionHeading("Completed", trf("%d tasks finished", completedTasks.size))
                 }
                 items(completedTasks, key = { "done_${it.optString("id")}" }) { task ->
                     TaskCard(task, todayIso, onToggle = { checked ->
@@ -187,11 +187,11 @@ private fun TaskCard(
         return try {
             val d = LocalDate.parse(dateStr)
             val today = LocalDate.parse(todayIso)
-            val fmt = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
+            val fmt = DateTimeFormatter.ofPattern("d MMM", AppLocalization.locale)
             val rel = when {
-                d.isEqual(today) -> "Today"
-                d.isEqual(today.plusDays(1)) -> "Tomorrow"
-                d.isBefore(today) -> "Overdue"
+                d.isEqual(today) -> tr("Today")
+                d.isEqual(today.plusDays(1)) -> tr("Tomorrow")
+                d.isBefore(today) -> tr("Overdue")
                 else -> d.format(fmt)
             }
             "$rel · ${d.format(DateTimeFormatter.ISO_LOCAL_DATE)}"
@@ -224,7 +224,7 @@ private fun TaskCard(
                     val reminder = task.optString("reminder", "09:00")
                     if (runCatching { LocalTime.parse(reminder) }.isSuccess) {
                         Text(
-                            "Local reminder · $reminder",
+                            "${tr("Local reminder")} · $reminder",
                             style = MaterialTheme.typography.labelSmall,
                             color = Mist
                         )
@@ -233,11 +233,11 @@ private fun TaskCard(
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Rounded.MoreVert, "Task menu", tint = Mist, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.MoreVert, tr("Task menu"), tint = Mist, modifier = Modifier.size(20.dp))
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text(if (isDone) "Mark undone" else "Mark done") },
+                        text = { Text(if (isDone) tr("Mark undone") else tr("Mark done")) },
                         onClick = {
                             menuOpen = false
                             onToggle(!isDone)
@@ -251,7 +251,7 @@ private fun TaskCard(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Edit") },
+                        text = { Text(tr("Edit")) },
                         onClick = {
                             menuOpen = false
                             onClick()
@@ -261,7 +261,7 @@ private fun TaskCard(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Due today") },
+                        text = { Text(tr("Due today")) },
                         onClick = {
                             menuOpen = false
                             onSetDueToday()
@@ -345,7 +345,7 @@ fun TaskEditorModal(store: LocalStore, original: JSONObject?, onDismiss: () -> U
             modifier = Modifier.fillMaxWidth(),
             enabled = name.isNotBlank() && validDue && validReminder
         ) {
-            Text("Save task")
+            Text(tr("Save task"))
         }
         if (original != null) {
             OutlinedButton(
@@ -357,7 +357,7 @@ fun TaskEditorModal(store: LocalStore, original: JSONObject?, onDismiss: () -> U
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (confirmDelete) "Confirm delete task" else "Delete task")
+                Text(if (confirmDelete) tr("Confirm delete task") else tr("Delete task"))
             }
         }
     }

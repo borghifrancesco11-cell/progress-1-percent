@@ -40,7 +40,7 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
                 Eyebrow("MONTHLY BALANCE · $month")
                 Text(euro(balance), style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.SemiBold, color = if (balance >= 0) Mint else Lavender)
-                Text("Money in ${euro(income)}  ·  Money out ${euro(expenses)}", color = Mist)
+                Text("${tr("Money in")} ${euro(income)}  ·  ${tr("Money out")} ${euro(expenses)}", color = Mist)
             }
         }
         item {
@@ -53,7 +53,7 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
         when (page) {
             "Entries" -> {
                 item { SectionHeading("Transactions", "Most recent first") {
-                    Button(onClick = { adding = true }) { Icon(Icons.Rounded.Add, null); Text("Add") }
+                    Button(onClick = { adding = true }) { Icon(Icons.Rounded.Add, null); Text(tr("Add")) }
                 } }
                 if (snapshot.transactions.isEmpty()) item {
                     EmptyPanel("No transactions yet", "Record money coming in or going out.") {
@@ -68,7 +68,7 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(t.str("title"), fontWeight = FontWeight.Medium)
-                                Text("${t.str("category")} · ${t.str("date")}", color = Mist)
+                                Text("${tr(t.str("category"))} · ${t.str("date")}", color = Mist)
                             }
                             Text("${if (t.str("type") == "income") "+" else "−"}${euro(t.num("amount"))}",
                                 color = if (t.str("type") == "income") Mint else Color.White)
@@ -85,7 +85,7 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
                 items(spent.entries.sortedByDescending { it.value }) { group ->
                     FrostCard(Modifier.fillMaxWidth()) {
                         Row {
-                            Text(group.key, Modifier.weight(1f))
+                            Text(tr(group.key), Modifier.weight(1f))
                             Text(euro(group.value), color = Lavender)
                         }
                         LinearProgressIndicator(progress = { if (expenses == 0.0) 0f else
@@ -98,21 +98,21 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
                 item {
                     FrostCard(Modifier.fillMaxWidth()) {
                         SectionHeading("Spending budget", "A limit you choose")
-                        Text(if (budget > 0) euro(budget) else "Not set",
+                        Text(if (budget > 0) euro(budget) else tr("Not set"),
                             style = MaterialTheme.typography.headlineMedium)
                         if (budget > 0) {
                             LinearProgressIndicator(progress = { (expenses / budget).toFloat().coerceIn(0f, 1f) },
                                 Modifier.fillMaxWidth().height(9.dp), color = if (expenses > budget) Lavender else Mint)
-                            Text(if (expenses > budget) "${euro(expenses-budget)} over budget"
-                                else "${euro(budget-expenses)} remaining", color = Mist)
+                            Text(if (expenses > budget) "${euro(expenses-budget)} ${tr("over budget")}"
+                                else "${euro(budget-expenses)} ${tr("remaining")}", color = Mist)
                         }
-                        Button(onClick = { editingBudget = true }, Modifier.fillMaxWidth()) { Text("Edit monthly budget") }
+                        Button(onClick = { editingBudget = true }, Modifier.fillMaxWidth()) { Text(tr("Edit monthly budget")) }
                     }
                 }
                 item {
                     FrostCard(Modifier.fillMaxWidth()) {
                         Eyebrow("A HEALTHIER RELATIONSHIP WITH NUMBERS", Mint)
-                        Text("This budget is private and descriptive—not a score. It reflects your own goals.", color = Mist)
+                        Text(tr("This budget is private and descriptive—not a score. It reflects your own goals."), color = Mist)
                     }
                 }
             }
@@ -124,11 +124,11 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
         val t = selected!!
         var confirm by remember { mutableStateOf(false) }
         BottomSheetFrame(t.str("title"), onDismiss = { selected = null }) {
-            Text("${t.str("type")} · ${t.str("category")} · ${t.str("date")}", color = Mist)
+            Text("${tr(t.str("type"))} · ${tr(t.str("category"))} · ${t.str("date")}", color = Mist)
             Text(euro(t.num("amount")), style = MaterialTheme.typography.headlineLarge)
             if (confirm) Button(onClick = { store.remove("transaction", t.str("id")); selected = null },
-                Modifier.fillMaxWidth()) { Text("Confirm delete") }
-            else TextButton(onClick = { confirm = true }) { Text("Delete transaction") }
+                Modifier.fillMaxWidth()) { Text(tr("Confirm delete")) }
+            else TextButton(onClick = { confirm = true }) { Text(tr("Delete transaction")) }
         }
     }
     if (editingBudget) {
@@ -138,14 +138,14 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
             FormField("Budget €", value, { value = it.take(32) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             if (value.isNotBlank() && parsedBudget == null) {
-                Text("Enter a finite budget between 0 and ${InputValidation.MAX_MONEY_AMOUNT.toLong()} €.",
+                Text(trf("Enter a finite budget between 0 and %d €.", InputValidation.MAX_MONEY_AMOUNT.toLong()),
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             Button(onClick = {
                 val safeBudget = parsedBudget ?: return@Button
                 store.setSetting("budget_$month", safeBudget.toString())
                 editingBudget = false
-            }, Modifier.fillMaxWidth(), enabled = value.isBlank() || parsedBudget != null) { Text("Save budget") }
+            }, Modifier.fillMaxWidth(), enabled = value.isBlank() || parsedBudget != null) { Text(tr("Save budget")) }
         }
     }
 }
@@ -166,7 +166,7 @@ private fun TransactionEditor(store: LocalStore, onDismiss: () -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         FormField("Date YYYY-MM-DD", date, { date = it.take(10) })
         if (amount.isNotBlank() && parsedAmount == null) {
-            Text("Enter a finite amount between 0 and ${InputValidation.MAX_MONEY_AMOUNT.toLong()} €.",
+            Text(trf("Enter a finite amount between 0 and %d €.", InputValidation.MAX_MONEY_AMOUNT.toLong()),
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         if (!validDate) {
@@ -182,6 +182,6 @@ private fun TransactionEditor(store: LocalStore, onDismiss: () -> Unit) {
                 "amount" to safeAmount, "category" to category, "date" to date.trim()))
             onDismiss()
         }, Modifier.fillMaxWidth(), enabled = title.isNotBlank() && parsedAmount != null &&
-            parsedAmount > 0.0 && validDate) { Text("Save transaction") }
+            parsedAmount > 0.0 && validDate) { Text(tr("Save transaction")) }
     }
 }

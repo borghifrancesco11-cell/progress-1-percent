@@ -151,7 +151,7 @@ fun MixMatchScreen(
                     onClick = {
                         val ids = active.mapNotNull { selected(it)?.optString("id") }.filter { it.isNotBlank() }
                         if (ids.isEmpty()) {
-                            error = "Select at least one garment."
+                            error = tr("Select at least one garment.")
                         } else {
                             val record = LocalStore.obj(
                                 "name" to outfitName.trim().ifBlank { "Mix ${Metrics.day()}" },

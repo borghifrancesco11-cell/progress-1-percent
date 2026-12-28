@@ -186,7 +186,7 @@ fun TodayScreen(
     // Last 7 days consistency for tracker
     val weekDays = (0..6).map { LocalDate.now().minusDays(it.toLong()) }.reversed()
     val weekValues = weekDays.map { day -> ProgressScore.dayScore(activeGoals, snapshot.logs, day.toString()) }
-    val dayLabels = weekDays.map { it.format(DateTimeFormatter.ofPattern("EEEEE", Locale.ENGLISH)) }
+    val dayLabels = weekDays.map { it.format(DateTimeFormatter.ofPattern("EEEEE", AppLocalization.locale)) }
 
     // Food summary for the day
     val todayMeals = snapshot.foods.filter {
@@ -206,7 +206,7 @@ fun TodayScreen(
         // Date header
         item {
             Text(
-                LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH)),
+                LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", AppLocalization.locale)),
                 color = Mist,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -248,8 +248,8 @@ fun TodayScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            if (dailyContributions.isEmpty()) "Log one action to start today's score"
-                            else dailyContributions.joinToString(", ") { "${it.first} ${it.second}" },
+                            if (dailyContributions.isEmpty()) tr("Log one action to start today's score")
+                            else dailyContributions.joinToString(", ") { "${tr(it.first)} ${it.second}" },
                             color = Mist,
                             style = MaterialTheme.typography.bodySmall,
                             maxLines = 2
@@ -271,12 +271,12 @@ fun TodayScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        moduleNames[id] ?: id.replaceFirstChar { it.uppercase() },
+                                        tr(moduleNames[id] ?: id.replaceFirstChar { it.uppercase() }),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = Ice
                                     )
                                     Text(
-                                        "$score/100 · $weightPct% weight",
+                                        "$score/100 · $weightPct% ${tr("weight")}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Mist
                                     )
@@ -297,7 +297,7 @@ fun TodayScreen(
                     SmallStat("TASKS", "$todayTasksLeft", Modifier.weight(1f), Mint)
                     SmallStat(
                         "STREAK",
-                        "${dailyStreak}d",
+                        "${dailyStreak}${tr("d")}",
                         Modifier.weight(1f),
                         Lavender
                     )
@@ -316,67 +316,67 @@ fun TodayScreen(
             val foodModule = if (isEnabled("food")) HomeModule(
                 "Food", Icons.Rounded.Restaurant,
                 when {
-                    todayMeals.isEmpty() -> "No meal yet"
-                    else -> "${todayMeals.size} meal${if (todayMeals.size != 1) "s" else ""} · ${todayMeals.sumOf { it.optDouble("kcal", 0.0) }.roundToInt()} kcal"
+                    todayMeals.isEmpty() -> tr("No meal yet")
+                    else -> "${todayMeals.size} ${tr(if (todayMeals.size != 1) "meals" else "meal")} · ${todayMeals.sumOf { it.optDouble("kcal", 0.0) }.roundToInt()} kcal"
                 }, "food"
             ) else null
             val gymModule = if (isEnabled("gym")) HomeModule(
                 "Gym", Icons.Rounded.FitnessCenter,
                 when {
-                    gymData.todayCount > 0 -> "Done today"
-                    gymData.weekCount > 0 -> "${gymData.weekCount} this week"
-                    else -> "Start"
+                    gymData.todayCount > 0 -> tr("Done today")
+                    gymData.weekCount > 0 -> trf("%d this week", gymData.weekCount)
+                    else -> tr("Start")
                 }, "gym"
             ) else null
             val sleepModule = if (isEnabled("sleep")) HomeModule(
                 "Sleep", Icons.Rounded.Bedtime,
                 when {
                     sleepData.minutes > 0 -> SleepUtils.formatDuration(sleepData.minutes)
-                    sleepData.weekNights > 0 -> "avg ${SleepUtils.formatDuration(sleepData.weekAverage)}"
-                    else -> "Log"
+                    sleepData.weekNights > 0 -> "${tr("avg")} ${SleepUtils.formatDuration(sleepData.weekAverage)}"
+                    else -> tr("Log")
                 }, "sleep"
             ) else null
             val trackerModule = HomeModule(
                 "Tracker", Icons.Rounded.TrackChanges,
-                if (goalsTodayTotal == 0) "No goals today"
-                else "$goalsTodayDone/$goalsTodayTotal goals", "track"
+                if (goalsTodayTotal == 0) tr("No goals today")
+                else "$goalsTodayDone/$goalsTodayTotal ${tr("goals")}", "track"
             )
             val tasksModule = HomeModule(
                 "Tasks", Icons.Rounded.Checklist,
-                if (todayTasksLeft == 0) "All done" else "$todayTasksLeft left today", "tasks"
+                if (todayTasksLeft == 0) tr("All done") else trf("%d left today", todayTasksLeft), "tasks"
             )
             val schoolModule = if (isEnabled("school")) {
                 val avg = Metrics.weightedAverage(snapshot.grades)
                 HomeModule(
                     "School", Icons.Rounded.School,
                     when {
-                        avg != null -> "Avg %.1f".format(Locale.US, avg)
-                        upcomingExams > 0 -> "$upcomingExams exams"
-                        else -> "Add subject"
+                        avg != null -> trf("Avg %.1f", avg)
+                        upcomingExams > 0 -> trf("%d exams", upcomingExams)
+                        else -> tr("Add subject")
                     }, "school"
                 )
             } else null
             val moneyModule = if (isEnabled("money")) HomeModule(
                 "Money", Icons.Rounded.AccountBalanceWallet,
                 when {
-                    moneyData.spentToday > 0 -> "${euro(moneyData.spentToday)} today"
+                    moneyData.spentToday > 0 -> "${euro(moneyData.spentToday)} ${tr("today")}"
                     moneyData.budget > 0 -> "${euro(moneyData.spent)} / ${euro(moneyData.budget)}"
-                    moneyData.spent > 0 -> "${euro(moneyData.spent)} this month"
-                    else -> "Add expense"
+                    moneyData.spent > 0 -> "${euro(moneyData.spent)} ${tr("this month")}"
+                    else -> tr("Add expense")
                 }, "money"
             ) else null
             val challengesModule = if (isEnabled("challenges")) HomeModule(
                 "Challenges", Icons.Rounded.EmojiEvents,
-                if (snapshot.challenges.isEmpty()) "None yet"
-                else "${snapshot.challenges.count { it.optBoolean("finished") }} of ${snapshot.challenges.size} done",
+                if (snapshot.challenges.isEmpty()) tr("None yet")
+                else trf("%d of %d done", snapshot.challenges.count { it.optBoolean("finished") }, snapshot.challenges.size),
                 "challenges"
             ) else null
             val wardrobeModule = if (isEnabled("wardrobe")) HomeModule(
                 "Wardrobe", Icons.Rounded.Checkroom,
                 when {
-                    snapshot.outfits.isNotEmpty() -> "${snapshot.outfits.size} outfits"
-                    snapshot.garments.isNotEmpty() -> "${snapshot.garments.size} garments"
-                    else -> "Build it"
+                    snapshot.outfits.isNotEmpty() -> trf("%d outfits", snapshot.outfits.size)
+                    snapshot.garments.isNotEmpty() -> trf("%d garments", snapshot.garments.size)
+                    else -> tr("Build it")
                 }, "wardrobe"
             ) else null
             val detoxModule = if (isEnabled("social")) HomeModule(
@@ -430,7 +430,7 @@ fun TodayScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = menu.name,
+                                text = tr(menu.name),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (selected) Ice else Mist,
@@ -487,7 +487,7 @@ private fun HomeRow(name: String, icon: ImageVector, subtitle: String, onClick: 
         ) {
             Icon(icon, contentDescription = null, tint = Ice, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(tr(name), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Mist, maxLines = 1)
             }
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Mist, modifier = Modifier.size(18.dp))
@@ -512,7 +512,7 @@ private fun HomeTile(module: HomeModule, modifier: Modifier, onClick: () -> Unit
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    module.name,
+                    tr(module.name),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -584,7 +584,7 @@ fun SummaryScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Back"))
                 }
                 PageHeading("INTELLIGENT TRACKER", "Progress", "Comprehensive progress analytics & scores")
             }
@@ -597,8 +597,8 @@ fun SummaryScreen(
                         Eyebrow("TODAY'S GOAL COMPLETION")
                         Text("$todayScore / 100", color = Ice, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                         Text(
-                            if (todayTotal == 0) "No active goals due today"
-                            else "$todayDone of $todayTotal goals completed today",
+                            if (todayTotal == 0) tr("No active goals due today")
+                            else trf("%d of %d goals completed today", todayDone, todayTotal),
                             color = Mist, style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -616,14 +616,14 @@ fun SummaryScreen(
 
         item {
             FrostCard(Modifier.fillMaxWidth()) {
-                Text("Last 7 Days Breakdown", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(tr("Last 7 Days Breakdown"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(4.dp))
                 week.forEachIndexed { index, value ->
                     val dayDate = LocalDate.now().minusDays((6 - index).toLong())
                     val daySummary = Metrics.daySummary(active, snapshot.logs, dayDate.toString())
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
                         Text(
-                            dayDate.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.ENGLISH)),
+                            dayDate.format(DateTimeFormatter.ofPattern("EEE, d MMM", AppLocalization.locale)),
                             modifier = Modifier.width(95.dp),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (index == 6) Ice else MaterialTheme.colorScheme.onBackground
@@ -660,8 +660,8 @@ fun SummaryScreen(
                         Column(Modifier.weight(1f)) {
                             Text(goal.optString("name"), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (goal.optBoolean("bad")) "Avoid habit: ${if (isDone) "Kept clean today" else "Not yet marked"}"
-                                else "Progress: ${"%.1f".format(Locale.US, current).removeSuffix(".0")} / ${"%.1f".format(Locale.US, target).removeSuffix(".0")}",
+                                if (goal.optBoolean("bad")) "${tr("Avoid habit")}: ${if (isDone) tr("Kept clean today") else tr("Not yet marked")}"
+                                else "${tr("Progress")}: ${"%.1f".format(AppLocalization.locale, current).removeSuffix(".0")} / ${"%.1f".format(AppLocalization.locale, target).removeSuffix(".0")}",
                                 color = Mist,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -671,7 +671,7 @@ fun SummaryScreen(
                             color = if (isDone) Mint.copy(alpha = 0.2f) else GlassLight
                         ) {
                             Text(
-                                "$points pts",
+                                "$points ${tr("pts")}",
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 color = if (isDone) Mint else Ice,
                                 fontWeight = FontWeight.Bold,
@@ -685,7 +685,7 @@ fun SummaryScreen(
 
         if (showChallenges && snapshot.challenges.isNotEmpty()) {
             item {
-                SectionHeading("Challenges Overview", "$finishedChallenges of $totalChallenges completed ($challengePercentage%)")
+                SectionHeading("Challenges Overview", trf("%d of %d completed (%d%%)", finishedChallenges, totalChallenges, challengePercentage))
             }
             item {
                 FrostCard(Modifier.fillMaxWidth()) {
@@ -697,7 +697,7 @@ fun SummaryScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "$finishedChallenges completed, ${snapshot.challenges.size - finishedChallenges} ongoing",
+                        trf("%d completed, %d ongoing", finishedChallenges, snapshot.challenges.size - finishedChallenges),
                         style = MaterialTheme.typography.bodySmall,
                         color = Mist
                     )
@@ -713,18 +713,18 @@ fun SummaryScreen(
                 FrostCard(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Current Average", color = Mist, style = MaterialTheme.typography.labelSmall)
+                            Text(tr("Current Average"), color = Mist, style = MaterialTheme.typography.labelSmall)
                             Text(
-                                averageGrade?.let { "%.2f".format(Locale.US, it) } ?: "—",
+                                averageGrade?.let { "%.2f".format(AppLocalization.locale, it) } ?: "—",
                                 color = Lavender,
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Target", color = Mist, style = MaterialTheme.typography.labelSmall)
+                            Text(tr("Target"), color = Mist, style = MaterialTheme.typography.labelSmall)
                             Text(
-                                "%.1f".format(Locale.US, targetGrade),
+                                "%.1f".format(AppLocalization.locale, targetGrade),
                                 color = Ice,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold

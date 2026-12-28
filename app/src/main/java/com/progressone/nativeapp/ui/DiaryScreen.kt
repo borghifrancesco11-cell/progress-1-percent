@@ -31,45 +31,45 @@ fun DiaryScreen(store: LocalStore, snapshot: AppSnapshot, onBack: () -> Unit) {
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-                Text("Diary", style = MaterialTheme.typography.headlineMedium)
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back")) }
+                Text(tr("Diary"), style = MaterialTheme.typography.headlineMedium)
             }
         }
         item { Chips(allDates, date) { date = it } }
         item {
             FrostCard(Modifier.fillMaxWidth()) {
-                Text("How was your day?", style = MaterialTheme.typography.titleMedium)
+                Text(tr("How was your day?"), style = MaterialTheme.typography.titleMedium)
                 Chips(listOf("Great", "Good", "Okay", "Hard"), mood) { mood = it }
                 OutlinedTextField(value = text, onValueChange = { text = it.take(6000) },
-                    label = { Text("Write your thoughts") }, minLines = 4,
+                    label = { Text(tr("Write your thoughts")) }, minLines = 4,
                     modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         val record = original ?: LocalStore.obj("date" to date)
                         record.put("date", date); record.put("note", text.trim()); record.put("mood", mood)
                         store.put("journal", record)
-                    }, modifier = Modifier.weight(1f)) { Text("Save entry") }
+                    }, modifier = Modifier.weight(1f)) { Text(tr("Save entry")) }
                     if (original != null) OutlinedButton(onClick = { store.remove("journal", original.optString("id")) }) {
-                        Text("Delete")
+                        Text(tr("Delete"))
                     }
                 }
             }
         }
         item { SectionHeading("Daily timeline", "Only recorded activities appear") }
         if (dayLogs.isEmpty() && dayFood.isEmpty()) item {
-            Text("No activities recorded for this date.", color = Mist)
+            Text(tr("No activities recorded for this date."), color = Mist)
         }
         items(dayLogs, key = { "log-" + it.ownerId }) { entry ->
             val tracker = snapshot.trackers.firstOrNull { it.optString("id") == entry.ownerId }
             FrostCard(Modifier.fillMaxWidth()) {
-                Text(tracker?.optString("name", "Activity") ?: "Activity")
-                Text("${entry.value} · ${entry.status}", color = Mist)
+                Text(tracker?.optString("name", tr("Activity")) ?: tr("Activity"))
+                Text("${entry.value} · ${tr(entry.status)}", color = Mist)
             }
         }
         items(dayFood, key = { "meal-" + it.optString("id") }) { meal ->
             FrostCard(Modifier.fillMaxWidth()) {
-                Text(meal.optString("name", "Meal"))
-                Text("${meal.optString("meal", "Food")} · ${meal.optInt("kcal", 0)} kcal", color = Mist)
+                Text(meal.optString("name", tr("Meal")))
+                Text("${tr(meal.optString("meal", "Food"))} · ${meal.optInt("kcal", 0)} kcal", color = Mist)
             }
         }
     }
