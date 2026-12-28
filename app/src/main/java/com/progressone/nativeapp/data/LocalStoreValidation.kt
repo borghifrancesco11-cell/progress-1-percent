@@ -8,7 +8,7 @@ import java.util.Locale
 
 internal object LocalStoreValidation {
     val PHOTO_FIELDS = setOf("photo", "sourcePhoto")
-    val MEDIA_TYPES = setOf("garment", "food", "gym_workout")
+    val MEDIA_TYPES = setOf("garment", "food", "gym_workout", "physique_photo")
     val DATE_FIELDS = setOf(
         "date", "due", "created", "deadline", "startDate",
         "endDate", "plannedDate", "added", "completedAt"
@@ -35,6 +35,8 @@ internal object LocalStoreValidation {
         "gym_workout" to listOf("name"),
         "pdf_book" to listOf("title"),
         "biometric" to listOf("kind"),
+        "physique_photo" to listOf("angle"),
+        "workout_plan" to listOf("name"),
     )
     val REQUIRED_DATE_TYPES = mapOf(
         "transaction" to listOf("date"),
@@ -45,6 +47,7 @@ internal object LocalStoreValidation {
         "exam" to listOf("date"),
         "gym_workout" to listOf("date"),
         "biometric" to listOf("date"),
+        "physique_photo" to listOf("date"),
     )
 
     /** Removes malformed historical rows and non-finite values in-place. */
@@ -137,6 +140,10 @@ internal object LocalStoreValidation {
             key == "ai_model" -> value.trim().takeIf { it.length <= 120 }
             key == "ai_api_key" -> value.takeIf { it.length <= 512 }
             key == "hc_auto_sync_enabled" -> value.trim().lowercase(Locale.ROOT)
+                .takeIf { it in setOf("true", "false") }
+            key == "backup_include_physique_photos" -> value.trim().lowercase(Locale.ROOT)
+                .takeIf { it in setOf("true", "false") }
+            key == "physique_consent_accepted" -> value.trim().lowercase(Locale.ROOT)
                 .takeIf { it in setOf("true", "false") }
             key.startsWith("budget_") -> if (value.isBlank()) null else
                 InputValidation.parseAmount(value)?.toString()
@@ -256,6 +263,14 @@ internal object LocalStoreValidation {
                 val value = readFiniteNumber(obj, "value") ?: return null
                 if (value !in 0.0..100_000.0) return null
                 obj.put("value", value)
+            }
+            "physique_photo" -> {
+                val angle = obj.optString("angle").trim().lowercase(Locale.ROOT)
+                if (angle !in setOf("front", "side", "back")) return null
+                obj.put("angle", angle)
+            }
+            "workout_plan" -> {
+                if (WorkoutPlanValidator.fromJson(obj) == null) return null
             }
         }
 

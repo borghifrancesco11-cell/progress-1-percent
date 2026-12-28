@@ -238,6 +238,25 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                 }
                 Text(tr("Imports Progress 1% v5 {progressiOne, progressiLocal}, standalone tracker exports, native JSON backups, and streaming ZIP archives."),
                     style = MaterialTheme.typography.bodySmall, color = Mist)
+                val includePhysiqueInBackup = remember(uiRevision) {
+                    store.setting("backup_include_physique_photos", "false") == "true"
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Include physique photos in backups"), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            tr("Off by default to keep sensitive progress photos off exported ZIP archives."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Mist,
+                        )
+                    }
+                    Switch(
+                        checked = includePhysiqueInBackup,
+                        onCheckedChange = { checked ->
+                            store.setSetting("backup_include_physique_photos", checked.toString())
+                        }
+                    )
+                }
                 SectionDivider()
                 Eyebrow("AUTOMATIC BACKUP", Mint)
                 Row(verticalAlignment = Alignment.CenterVertically) {

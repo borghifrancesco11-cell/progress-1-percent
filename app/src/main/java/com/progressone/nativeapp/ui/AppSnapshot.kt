@@ -27,6 +27,10 @@ data class AppSnapshot(
     val budgetsByMonth: Map<String, Double> = emptyMap(),
     /** Optional Health Connect watch biometrics (resting HR, HRV, calories, distance). */
     val biometrics: List<JSONObject> = emptyList(),
+    /** Private physique progress photo records (excluded from backups by default). */
+    val physiquePhotos: List<JSONObject> = emptyList(),
+    /** Saved structured workout plans (AI vision, OCR import, offline template or manual). */
+    val workoutPlans: List<JSONObject> = emptyList(),
 ) {
     companion object {
         fun load(store: LocalStore): AppSnapshot {
@@ -54,6 +58,8 @@ data class AppSnapshot(
                 monthBudget = budgets[month] ?: 0.0,
                 budgetsByMonth = budgets,
                 biometrics = store.all("biometric"),
+                physiquePhotos = store.all("physique_photo"),
+                workoutPlans = store.all("workout_plan"),
             )
         }
 

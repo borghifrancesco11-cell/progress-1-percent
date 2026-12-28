@@ -162,4 +162,94 @@ class LocalStoreBackupInstrumentedTest {
             store.close()
         }
     }
+
+    @Test
+    fun workoutPlanRoundTripsPhysiquePhotosAreOptInAndApiKeyNeverExported() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = LocalStore(context)
+        val planId = "wp-backup-${UUID.randomUUID()}"
+        val physiqueId = "phys-backup-${UUID.randomUUID()}"
+        val physiquePhotoName = "physique_${UUID.randomUUID()}.jpg"
+        val fakeSecret = "sk-test-secret-never-export-12345"
+
+        try {
+            // Seed workout plan, physique photo and AI API key
+            val plan = WorkoutPlan(
+                id = planId,
+                name = "Backup Test Plan",
+                goal = "strength",
+                daysPerWeek = 1,
+                source = "ocr",
+                createdDate = "2026-12-28",
+                days = listOf(
+                    WorkoutPlanDay(
+                        title = "Push Day",
+                        exercises = listOf(WorkoutPlanExercise("Bench Press", 4, "8-10", 90)),
+                    )
+                ),
+            )
+            assertTrue(store.put("workout_plan", WorkoutPlanValidator.toJson(plan)))
+
+            val physFile = store.photoFile(physiquePhotoName)!!
+            physFile.parentFile?.mkdirs()
+            physFile.writeBytes(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte()))
+            assertTrue(
+                store.put(
+                    "physique_photo",
+                    LocalStore.obj(
+                        "id" to physiqueId,
+                        "angle" to "front",
+                        "date" to "2026-12-28",
+                        "photo" to physiquePhotoName,
+                    ),
+                )
+            )
+            store.setSetting("ai_api_key", fakeSecret)
+
+            // Local cleanup must preserve private physique photos
+            store.cleanupOrphanedPhotos()
+            assertTrue("Local physique photo must survive orphan cleanup", physFile.isFile)
+
+            // Default export (opt-in OFF): physique_photo excluded, workout_plan included, ai_api_key excluded
+            store.setSetting("backup_include_physique_photos", "false")
+            val defaultArchive = ByteArrayOutputStream().also { store.exportArchive(it) }.toByteArray()
+            val staging1 = File(context.cacheDir, "phys-check-off-${UUID.randomUUID()}")
+            BackupArchive.extract(ByteArrayInputStream(defaultArchive), staging1).use { extracted ->
+                val raw = extracted.dataFile.readText()
+                assertTrue("API key must NEVER appear in exported archive", !raw.contains(fakeSecret))
+                assertTrue("API key field must NEVER appear in settings", !raw.contains("ai_api_key"))
+                val data = JSONObject(raw)
+                val entities = data.getJSONObject("entities")
+                assertEquals(0, entities.getJSONArray("physique_photo").length())
+                assertTrue(!extracted.photos.containsKey(physiquePhotoName))
+                val plans = entities.getJSONArray("workout_plan")
+                assertTrue((0 until plans.length()).any { plans.getJSONObject(it).optString("id") == planId })
+            }
+
+            // Opt-in ON: physique_photo + file included, ai_api_key STILL excluded
+            store.setSetting("backup_include_physique_photos", "true")
+            val optInArchive = ByteArrayOutputStream().also { store.exportArchive(it) }.toByteArray()
+            val staging2 = File(context.cacheDir, "phys-check-on-${UUID.randomUUID()}")
+            BackupArchive.extract(ByteArrayInputStream(optInArchive), staging2).use { extracted ->
+                val raw = extracted.dataFile.readText()
+                assertTrue("API key must NEVER appear even with physique opt-in", !raw.contains(fakeSecret))
+                val entities = JSONObject(raw).getJSONObject("entities")
+                val physArr = entities.getJSONArray("physique_photo")
+                assertTrue((0 until physArr.length()).any { physArr.getJSONObject(it).optString("id") == physiqueId })
+                assertTrue(extracted.photos.containsKey(physiquePhotoName))
+            }
+
+            // Round-trip restore keeps workout_plan and physique_photo
+            store.importArchive(ByteArrayInputStream(optInArchive))
+            assertNotNull("workout_plan missing after restore", store.find("workout_plan", planId))
+            assertNotNull("physique_photo missing after opt-in restore", store.find("physique_photo", physiqueId))
+        } finally {
+            store.remove("workout_plan", planId)
+            store.remove("physique_photo", physiqueId)
+            store.photoFile(physiquePhotoName)?.delete()
+            store.setSetting("backup_include_physique_photos", "false")
+            store.setSetting("ai_api_key", "")
+            store.close()
+        }
+    }
 }

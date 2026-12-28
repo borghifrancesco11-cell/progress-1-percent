@@ -16,8 +16,10 @@ import kotlinx.coroutines.tasks.await
 import com.progressone.nativeapp.data.LocalStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Base64
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -305,6 +307,55 @@ object ImageProcessor {
                 check(temporary.renameTo(target)) { "Failed to save image" }
                 filename
             } finally { temporary.delete() }
+        }
+    }
+
+    /** Saves a private JPEG photo atomically inside the store's media directory. */
+    suspend fun saveJpeg(
+        store: LocalStore,
+        bitmap: Bitmap,
+        prefix: String = "physique",
+        quality: Int = 86,
+    ): String = withContext(Dispatchers.IO) {
+        val safePrefix = prefix.filter { it.isLetterOrDigit() || it == '_' }.ifBlank { "photo" }
+        val filename = "${safePrefix}_${LocalStore.freshId()}.jpg"
+        store.withMediaLock {
+            val target = store.photoFile(filename) ?: error("Unsafe path")
+            val temporary = File(store.photoDirectory, "$filename.tmp")
+            try {
+                FileOutputStream(temporary).use { stream ->
+                    check(bitmap.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(50, 98), stream)) {
+                        "JPEG encoding failed"
+                    }
+                    stream.fd.sync()
+                }
+                check(temporary.renameTo(target)) { "Failed to save image" }
+                filename
+            } finally { temporary.delete() }
+        }
+    }
+
+    /** Downscales and encodes a bitmap to Base64 JPEG strictly for explicit user-confirmed vision calls. */
+    suspend fun encodeBase64Jpeg(
+        bitmap: Bitmap,
+        maxSide: Int = 768,
+        quality: Int = 80,
+    ): String = withContext(Dispatchers.Default) {
+        val longest = max(bitmap.width, bitmap.height).coerceAtLeast(1)
+        val scaled = if (longest > maxSide) {
+            val ratio = maxSide.toFloat() / longest.toFloat()
+            val w = max(1, (bitmap.width * ratio).toInt())
+            val h = max(1, (bitmap.height * ratio).toInt())
+            Bitmap.createScaledBitmap(bitmap, w, h, true)
+        } else bitmap
+        try {
+            val out = ByteArrayOutputStream()
+            check(scaled.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(40, 95), out)) {
+                "JPEG compression failed"
+            }
+            Base64.getEncoder().encodeToString(out.toByteArray())
+        } finally {
+            if (scaled !== bitmap) scaled.recycle()
         }
     }
 }

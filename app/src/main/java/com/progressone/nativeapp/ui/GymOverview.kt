@@ -32,6 +32,9 @@ import com.progressone.nativeapp.data.GymWorkoutOcr
 import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.LocalCoachEngine
 import com.progressone.nativeapp.data.LocalStore
+import com.progressone.nativeapp.data.WorkoutPlan
+import com.progressone.nativeapp.data.WorkoutPlanOcrParser
+import com.progressone.nativeapp.data.WorkoutPlanValidator
 import com.progressone.nativeapp.data.enabledModuleIds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -93,6 +96,9 @@ internal fun GymOverview(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var confirmDiscipline by remember { mutableStateOf<String?>(null) }
     var inspectingWorkout by remember { mutableStateOf<JSONObject?>(null) }
+    var draftPlan by remember { mutableStateOf<WorkoutPlan?>(null) }
+    var planOcrBusy by remember { mutableStateOf(false) }
+    var planOcrStatus by remember { mutableStateOf("") }
 
     // Photo Workout logger state
     var showPhotoLogger by rememberSaveable { mutableStateOf(false) }
@@ -170,6 +176,32 @@ internal fun GymOverview(
         }
     }
 
+    val planOcrGallery = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                planOcrBusy = true
+                planOcrStatus = tr("Reading workout sheet…")
+                var bmp: Bitmap? = null
+                try {
+                    bmp = withContext(Dispatchers.IO) { decodeGymUri(context, uri) }
+                        ?: error("Could not decode selected photo")
+                    val parsed = WorkoutPlanOcrParser.extractFromBitmap(bmp).getOrThrow()
+                    if (parsed != null) {
+                        planOcrStatus = ""
+                        draftPlan = parsed
+                    } else {
+                        planOcrStatus = tr("No exercises detected on this sheet.")
+                    }
+                } catch (e: Exception) {
+                    planOcrStatus = e.localizedMessage ?: tr("OCR unavailable right now.")
+                } finally {
+                    planOcrBusy = false
+                    bmp?.recycle()
+                }
+            }
+        }
+    }
+
     fun launchGymCamera() {
         runCatching {
             val name = "gym_${UUID.randomUUID()}.jpg"
@@ -191,7 +223,7 @@ internal fun GymOverview(
         weightKg / ((heightCm / 100.0) * (heightCm / 100.0))
     } else null
 
-    val tabs = listOf(tr("Train"), "${tr("History")} (${workouts.size})", tr("Stats & PRs"))
+    val tabs = listOf(tr("Train"), "${tr("History")} (${workouts.size})", tr("Stats"), tr("Physique"))
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -261,6 +293,7 @@ internal fun GymOverview(
                     Box(
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = 48.dp)
                             .background(
                                 if (selected) Ice.copy(alpha = 0.22f) else Color.Transparent,
                                 RoundedCornerShape(12.dp)
@@ -347,6 +380,85 @@ internal fun GymOverview(
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text(tr("Start"))
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    FrostCard(Modifier.fillMaxWidth()) {
+                        Eyebrow("OCR · OFFLINE", Mint)
+                        Text(tr("Import paper plan (OCR)"), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            tr("Snap or pick a photo of a printed workout sheet to parse exercises offline."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Mist,
+                        )
+                        OutlinedButton(
+                            onClick = { planOcrGallery.launch("image/*") },
+                            enabled = !planOcrBusy,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Icon(Icons.Rounded.DocumentScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(SpaceSm))
+                            Text(if (planOcrBusy) tr("Reading workout sheet…") else tr("Import paper plan (OCR)"))
+                        }
+                        if (planOcrStatus.isNotBlank()) {
+                            Text(planOcrStatus, style = MaterialTheme.typography.bodySmall, color = Mist)
+                        }
+                    }
+                }
+
+                val savedPlans = snapshot.workoutPlans.mapNotNull { WorkoutPlanValidator.fromJson(it) }
+                if (savedPlans.isNotEmpty()) {
+                    item { SectionHeading(tr("Saved plans"), trf("%d saved", savedPlans.size)) }
+                    items(savedPlans, key = { "wp_${it.id}" }) { plan ->
+                        FrostCard(Modifier.fillMaxWidth()) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(plan.name, style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        "${tr(workoutPlanSourceLabel(plan.source))} · ${trf("%d days", plan.days.size)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Mist,
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { draftPlan = plan },
+                                    modifier = Modifier.size(48.dp)
+                                ) {
+                                    Icon(Icons.Rounded.Edit, contentDescription = tr("Review workout plan"), tint = Mist)
+                                }
+                                IconButton(
+                                    onClick = { store.remove("workout_plan", plan.id) },
+                                    modifier = Modifier.size(48.dp)
+                                ) {
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = tr("Delete plan"), tint = Mist)
+                                }
+                            }
+                            plan.days.forEach { day ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(SpaceSm)
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(day.title, style = MaterialTheme.typography.bodyMedium)
+                                        Text(
+                                            trf("%d exercises", day.exercises.size),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Mist,
+                                        )
+                                    }
+                                    FilledTonalButton(
+                                        onClick = { onStart(WorkoutPlanValidator.dayToGymTemplate(plan.name, day)) },
+                                        modifier = Modifier.heightIn(min = 48.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(tr("Start day"))
+                                    }
+                                }
                             }
                         }
                     }
@@ -498,7 +610,7 @@ internal fun GymOverview(
                 }
             }
 
-            else -> {
+            2 -> {
                 // ---- TAB 2: STATS & PRs (Focused analytics without cluttering Train) ----
                 item {
                     CoachCard(
@@ -565,6 +677,18 @@ internal fun GymOverview(
                             }
                         }
                     }
+                }
+            }
+
+            else -> {
+                item {
+                    GymPhysiqueSection(
+                        store = store,
+                        snapshot = snapshot,
+                        discipline = discipline,
+                        onOpenSettings = { onOpen("settings") },
+                        onPlanDraftReady = { draftPlan = it },
+                    )
                 }
             }
         }
@@ -741,6 +865,18 @@ internal fun GymOverview(
                 )
             }
         }
+    }
+
+    draftPlan?.let { pending ->
+        GymWorkoutPlanSheet(
+            store = store,
+            initialPlan = pending,
+            onSaved = {
+                draftPlan = null
+                selectedTab = 0
+            },
+            onDismiss = { draftPlan = null },
+        )
     }
 
     confirmDiscipline?.let { chosen ->
