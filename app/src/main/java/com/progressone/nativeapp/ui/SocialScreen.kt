@@ -16,7 +16,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import com.progressone.nativeapp.data.LocalStore
+import com.progressone.nativeapp.data.SocialBlockerService
 import com.progressone.nativeapp.data.SocialLimit
 import com.progressone.nativeapp.data.SocialUtils
 
@@ -29,11 +33,14 @@ fun SocialScreen(store: LocalStore) {
     val masterOn = remember(revision) { store.setting("social_master", "true") == "true" }
     var apps by remember(revision) { mutableStateOf(SocialUtils.loadApps(store)) }
     var permission by remember { mutableStateOf(SocialUtils.hasUsagePermission(context)) }
+    var overlayGranted by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    val blockerEnabled = remember(revision) { store.setting("social_blocker_enabled", "false") == "true" }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 permission = SocialUtils.hasUsagePermission(context)
+                overlayGranted = Settings.canDrawOverlays(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -105,7 +112,49 @@ fun SocialScreen(store: LocalStore) {
                     }
                     Switch(checked = masterOn, onCheckedChange = {
                         store.setSetting("social_master", it.toString())
+                        SocialBlockerService.syncState(context, store)
                     })
+                }
+            }
+        }
+
+        item {
+            FrostCard(Modifier.fillMaxWidth()) {
+                Eyebrow(if (blockerEnabled && permission) "BLOCKER ACTIVE" else "OPT-IN BLOCKER", Mint)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Real-time blocker"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            tr("Shows a cooldown shield when a tracked app hits its daily limit (no Accessibility Service)."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Mist
+                        )
+                    }
+                    Switch(
+                        checked = blockerEnabled,
+                        enabled = masterOn,
+                        onCheckedChange = { on ->
+                            store.setSetting("social_blocker_enabled", on.toString())
+                            SocialBlockerService.syncState(context, store)
+                        }
+                    )
+                }
+                if (blockerEnabled && !overlayGranted) {
+                    OutlinedButton(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        Uri.parse("package:${context.packageName}")
+                                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(tr("Allow display over other apps"))
+                    }
                 }
             }
         }

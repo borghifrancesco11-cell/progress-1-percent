@@ -11,8 +11,8 @@ android {
         applicationId = "com.progressone.nativeapp"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1601
-        versionName = "1.6.1"
+        versionCode = 2000
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -73,6 +73,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
     // Offline barcode scanning for packaged foods (no photo uploads).
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    // On-device text recognition via Play Services (Gym OCR + Culture PDF OCR fallback).
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    // Optional Health Connect sync (sleep, steps, exercise).
+    implementation("androidx.health.connect:connect-client:1.1.0")
     // On-device Food Vision ONNX Runtime. 1.23.2 includes 16 KB ELF alignment.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
     // On-device macro estimation model (ONNX). No cloud, no API key.

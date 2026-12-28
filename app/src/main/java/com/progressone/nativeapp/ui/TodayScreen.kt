@@ -382,12 +382,15 @@ fun TodayScreen(
             val detoxModule = if (isEnabled("social")) HomeModule(
                 "Social", Icons.Rounded.SelfImprovement, socialSummary, "social"
             ) else null
+            val cultureModule = if (isEnabled("culture")) HomeModule(
+                "Culture", Icons.Rounded.MenuBook, tr("PDF audio reader"), "culture"
+            ) else null
 
             val detoxInMind = schoolModule == null && detoxModule != null
             val menus = listOf(
                 SlideMenu("Body", listOfNotNull(foodModule, gymModule)),
                 SlideMenu("Recovery", listOfNotNull(sleepModule, trackerModule)),
-                SlideMenu("Mind", listOfNotNull(tasksModule, schoolModule ?: detoxModule)),
+                SlideMenu("Mind", listOfNotNull(tasksModule, schoolModule ?: detoxModule, cultureModule)),
                 SlideMenu(
                     "Life",
                     listOfNotNull(

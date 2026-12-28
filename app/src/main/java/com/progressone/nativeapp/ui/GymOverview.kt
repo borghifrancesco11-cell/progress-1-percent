@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.progressone.nativeapp.data.GymDefaults
+import com.progressone.nativeapp.data.GymWorkoutOcr
 import com.progressone.nativeapp.data.LocalCoachEngine
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.enabledModuleIds
@@ -529,6 +530,8 @@ internal fun GymOverview(
 
     // ---- 1-Tap Photo Workout Sheet ----
     if (showPhotoLogger) {
+        var ocrBusy by remember(photoDraftFile) { mutableStateOf(false) }
+        var ocrHint by remember(photoDraftFile) { mutableStateOf("") }
         BottomSheetFrame("Photo Workout", { dismissPhotoLogger(keepSaved = false) }) {
             val preview = gymPhotoAsync(store.photoFile(photoDraftFile), 800)
             if (preview != null) {
@@ -549,6 +552,43 @@ internal fun GymOverview(
                     Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(tr("Gallery"))
+                }
+            }
+            if (preview != null) {
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            ocrBusy = true
+                            ocrHint = tr("Reading display…")
+                            val res = GymWorkoutOcr.extractFromBitmap(preview)
+                            ocrBusy = false
+                            res.onSuccess { metrics ->
+                                if (metrics.hasAny) {
+                                    metrics.durationMinutes?.let { photoDraftDuration = it }
+                                    if (metrics.summaryNote.isNotBlank() && !photoDraftNotes.contains(metrics.summaryNote)) {
+                                        photoDraftNotes = listOf(photoDraftNotes.trim(), metrics.summaryNote)
+                                            .filter { it.isNotBlank() }
+                                            .joinToString(" · ")
+                                            .take(160)
+                                    }
+                                    ocrHint = metrics.summaryNote
+                                } else {
+                                    ocrHint = tr("No duration, km or kcal found on photo.")
+                                }
+                            }.onFailure {
+                                ocrHint = tr("OCR unavailable right now.")
+                            }
+                        }
+                    },
+                    enabled = !ocrBusy,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (ocrBusy) tr("Reading display…") else tr("Read display (OCR)"))
+                }
+                if (ocrHint.isNotBlank()) {
+                    Text(ocrHint, style = MaterialTheme.typography.bodySmall, color = Mint)
                 }
             }
             Text(tr("Workout type"), style = MaterialTheme.typography.labelMedium, color = Mist)

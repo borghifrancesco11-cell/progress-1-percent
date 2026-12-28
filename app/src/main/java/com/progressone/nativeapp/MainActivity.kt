@@ -39,6 +39,7 @@ import kotlinx.coroutines.withContext
 /** One home, no pager, no bottom bar, no background compositing of other pages. */
 class MainActivity : ComponentActivity() {
     private var requestedDestination by mutableStateOf<ReminderDestination?>(null)
+    private var requestedRoute by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,7 +67,11 @@ class MainActivity : ComponentActivity() {
                 NativeRoot(
                     store = store,
                     requestedDestination = requestedDestination,
-                    onDestinationConsumed = { requestedDestination = null },
+                    requestedRoute = requestedRoute,
+                    onDestinationConsumed = {
+                        requestedDestination = null
+                        requestedRoute = null
+                    },
                 )
             }
         }
@@ -80,13 +85,14 @@ class MainActivity : ComponentActivity() {
 
     private fun captureDestination(intent: Intent?) {
         requestedDestination = ReminderScheduler.destinationFromIntent(intent)
+        requestedRoute = intent?.getStringExtra("extra_route")?.takeIf { it.isNotBlank() }
     }
 }
 
 private val sectionTitles = mapOf(
     "track" to "Tracker", "wardrobe" to "Wardrobe", "food" to "Food",
     "school" to "School", "money" to "Money", "gym" to "Gym", "sleep" to "Sleep",
-    "social" to "Social monitor",
+    "social" to "Social monitor", "culture" to "Culture",
     "challenges" to "Challenges", "summary" to "Progress", "settings" to "Settings",
     "tasks" to "Tasks", "calendar" to "Calendar"
 )
@@ -95,6 +101,7 @@ private val sectionTitles = mapOf(
 fun NativeRoot(
     store: LocalStore,
     requestedDestination: ReminderDestination? = null,
+    requestedRoute: String? = null,
     onDestinationConsumed: () -> Unit = {},
 ) {
     val revision = store.revision
@@ -115,8 +122,9 @@ fun NativeRoot(
     val onboardingComplete = remember(revision) {
         store.setting("onboarding_complete", "false") == "true"
     }
-    LaunchedEffect(onboardingComplete, requestedDestination) {
+    LaunchedEffect(onboardingComplete, requestedDestination, requestedRoute) {
         val destination = requestedDestination
+        val route = requestedRoute
         if (!onboardingComplete) {
             page = "onboarding"
         } else if (destination != null) {
@@ -124,6 +132,9 @@ fun NativeRoot(
             if (destination.type == ReminderDestinationType.TASK) {
                 requestedTaskId = destination.id
             }
+            onDestinationConsumed()
+        } else if (route != null) {
+            page = if (route == "today") "" else route
             onDestinationConsumed()
         } else {
             ReminderScheduler.deliverDue(context, store)
@@ -206,6 +217,7 @@ fun NativeRoot(
                     "gym" -> GymScreen(store, snapshot, onBack = { page = "" }, onOpen = openDestination)
                     "sleep" -> SleepScreen(store, snapshot)
                     "social" -> SocialScreen(store)
+                    "culture" -> CultureScreen(store)
                     "summary" -> SummaryScreen(store, snapshot,
                         showSchool = enabled("school"), showWardrobe = enabled("wardrobe"),
                         showMoney = enabled("money"), showChallenges = enabled("challenges"),

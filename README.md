@@ -7,8 +7,8 @@
 [![minSdk](https://img.shields.io/badge/minSdk-26-green)](https://developer.android.com/)
 [![Offline first](https://img.shields.io/badge/data-offline%20first-2ea44f)](#privacy--data)
 
-**Progress 1 Percent (v1.6.1)** is a compact (~92 MB, down from ~388 MB), *100% offline-first* Android personal growth app.
-Start with a focused preset (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) and track habits, nutrition, training, sleep, study, finance, wardrobe, and social screen time in one transparent daily score.
+**Progress 1 Percent (v2.0.0)** is a compact (~92 MB, down from ~388 MB), *100% offline-first* Android personal growth app — available in **English and Italian**.
+Start with a focused preset (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) and track habits, nutrition, training, sleep, study, PDF reading, finance, wardrobe, and social screen time in one transparent daily score.
 
 No account is required, no cloud AI service is used, and all personal data stays in private on-device storage.
 
@@ -30,16 +30,17 @@ No account is required, no cloud AI service is used, and all personal data stays
 
 ---
 
-## Key Features
+## Key Features (v2.0.0)
 
-- **Minimal Home & Transparent Score**: Daily score counter (`TODAY'S SCORE`, `GOALS`, `TASKS`, `STREAK`) with tap-to-expand per-module weight breakdown, paired with a dynamic horizontal slide bar (`Body`, `Recovery`, `Mind`, `Life`) that adapts to your active modules.
-- **Focus Presets**: Pick a focused setup during onboarding (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) or toggle individual modules anytime without losing data.
-- **Food & Nutrition (100% Offline Photo AI)**: Direct one-tap **Snap Meal Photo** & **Gallery AI** using the bundled compact **Swin Transformer Food-101 Q4** (~58 MB, no extra download required) + local neural macro estimation (`macro_estimator.onnx`), barcode lookup, portions, and daily targets.
-- **Gym & Photo Workout**: Clean 3-tab layout (**Train**, **History**, **Stats & PRs**) with **1-tap Photo Workout** (snap a machine display, workout sheet, whiteboard, or progress photo to log a session in seconds), free **Open Gym** live sessions with rest timer, and guided templates.
-- **Sleep & Recovery**: Sleep duration, quality, recovery score, and weekly trends.
-- **Tasks & School**: Daily to-dos with local Android reminders, subjects, weighted grade average, and grade simulator.
-- **Finance, Challenges, Wardrobe & Social Monitor**: Offline expense/budget tracking, personal challenges, weather-aware outfit planner, and local Digital Wellbeing screen-time monitoring (tracks installed apps without blocking).
-- **Backup & Restore**: Streamable ZIP backup with manifest checksums and atomic import.
+- **Bilingual UI (English & Italiano)**: Automatic system language detection or manual override in Settings, powered by a reactive `tr()` dictionary (1,000+ entries).
+- **Minimal Home, Widget & Quick-Add**: Transparent daily score breakdown, native **Home Screen Widget** (score, streak, tasks, quick launch buttons), and **notification quick-actions** (`Done +1` / `Mark done`).
+- **Native Date & Time Pickers**: Material 3 UTC-safe pickers across Food, School, Finance, Sleep, Tasks, and Tracker.
+- **Food & Nutrition (100% Offline Photo AI + Italian Catalog)**: Direct one-tap **Snap Meal Photo** & **Gallery AI** using the bundled **Swin Transformer Food-101 Q4** (~58 MB) + local neural macro estimator (`macro_estimator.onnx`), **269 everyday Italian foods** offline search with quick portions, and LRU offline **barcode cache**.
+- **Gym & Machine Display OCR**: 3-tab layout (**Train**, **History**, **Stats & PRs**) with **1-tap Photo Workout** and on-device **ML Kit OCR** to extract duration, km, and kcal from gym machine displays.
+- **Sleep, Health Connect & Recovery**: Sleep trends, recovery score, and optional read-only **Health Connect** sync (sleep, workouts, and steps with deduplication).
+- **Culture (PDF Audio Reader)**: Import PDFs offline and listen in the background with Android **Text-to-Speech** foreground playback, speed controls, and ML Kit OCR fallback for older Android versions.
+- **Social Monitor & Opt-In Blocker**: Local Digital Wellbeing screen-time monitoring plus an optional Play-Store-safe real-time cooldown shield (uses `UsageStatsManager` + overlay, no `AccessibilityService`).
+- **Manual & Automatic SAF Backup**: Streamable ZIP backup with manifest checksums, atomic import, and scheduled daily/weekly **automatic ZIP backups** to any user-chosen folder (`JobScheduler` + `DocumentsContract`, keeps latest 5).
 
 ---
 

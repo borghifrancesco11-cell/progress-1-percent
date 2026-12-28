@@ -21,9 +21,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.ui.platform.LocalContext
+import androidx.health.connect.client.PermissionController
+import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.InputValidation
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.SleepUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -47,6 +54,23 @@ fun SleepScreen(
     var editorEntry by remember { mutableStateOf<JSONObject?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     val history = remember(entries) { entries.sortedByDescending { it.optString("date") } }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var hcMessage by remember { mutableStateOf("") }
+    val hcAvailable = remember(context) { HealthConnectSync.isAvailable(context) }
+    val hcPermLauncher = rememberLauncherForActivityResult(
+        PermissionController.createRequestPermissionResultContract()
+    ) { granted ->
+        if (granted.containsAll(HealthConnectSync.REQUIRED_PERMISSIONS)) {
+            scope.launch {
+                val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(context, store) }
+                hcMessage = res.fold(
+                    onSuccess = { trf("Synced: %d sleep, %d workouts, %d steps", it.sleepImported, it.workoutsImported, it.todaySteps.toInt()) },
+                    onFailure = { it.localizedMessage ?: tr("Health Connect sync failed") }
+                )
+            }
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -155,6 +179,33 @@ fun SleepScreen(
                     Text(tr("Add"))
                 }
             }
+        }
+        if (hcAvailable) {
+            item {
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            if (HealthConnectSync.hasAllPermissions(context)) {
+                                val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(context, store) }
+                                hcMessage = res.fold(
+                                    onSuccess = { trf("Synced: %d sleep, %d workouts, %d steps", it.sleepImported, it.workoutsImported, it.todaySteps.toInt()) },
+                                    onFailure = { it.localizedMessage ?: tr("Health Connect sync failed") }
+                                )
+                            } else {
+                                hcPermLauncher.launch(HealthConnectSync.REQUIRED_PERMISSIONS)
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.Sync, contentDescription = null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr("Sync Health Connect"))
+                }
+            }
+        }
+        if (hcMessage.isNotBlank()) {
+            item { Text(hcMessage, style = MaterialTheme.typography.bodySmall, color = Mint) }
         }
 
         if (history.isEmpty()) {

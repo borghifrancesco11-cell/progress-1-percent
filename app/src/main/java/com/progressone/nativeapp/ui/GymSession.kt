@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import com.progressone.nativeapp.data.GymWorkoutOcr
 import com.progressone.nativeapp.data.LocalStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -214,13 +215,34 @@ internal fun GymSession(
         if (workingState.photo.isNotBlank()) {
             item {
                 val sessionBmp = gymPhotoAsync(store.photoFile(workingState.photo), 600)
+                var sessionOcrHint by remember(workingState.photo) { mutableStateOf("") }
                 if (sessionBmp != null) {
-                    Image(
-                        sessionBmp.asImageBitmap(),
-                        contentDescription = "Attached workout photo",
-                        modifier = Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(16.dp)),
-                        contentScale = ContentScale.Crop
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Image(
+                            sessionBmp.asImageBitmap(),
+                            contentDescription = "Attached workout photo",
+                            modifier = Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(16.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                        AssistChip(
+                            onClick = {
+                                scope.launch {
+                                    sessionOcrHint = tr("Reading display…")
+                                    GymWorkoutOcr.extractFromBitmap(sessionBmp)
+                                        .onSuccess { m ->
+                                            sessionOcrHint = if (m.hasAny) m.summaryNote
+                                            else tr("No duration, km or kcal found on photo.")
+                                        }
+                                        .onFailure { sessionOcrHint = tr("OCR unavailable right now.") }
+                                }
+                            },
+                            label = { Text(tr("Read display (OCR)")) },
+                            leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(16.dp)) }
+                        )
+                        if (sessionOcrHint.isNotBlank()) {
+                            Text(sessionOcrHint, style = MaterialTheme.typography.bodySmall, color = Mint)
+                        }
+                    }
                 }
             }
         }

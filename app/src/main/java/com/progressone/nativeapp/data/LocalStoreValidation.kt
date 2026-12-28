@@ -33,6 +33,7 @@ internal object LocalStoreValidation {
         "transaction" to listOf("title", "type"),
         "food" to listOf("name"),
         "gym_workout" to listOf("name"),
+        "pdf_book" to listOf("title"),
     )
     val REQUIRED_DATE_TYPES = mapOf(
         "transaction" to listOf("date"),

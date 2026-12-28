@@ -23,7 +23,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.PermissionController
 import com.progressone.nativeapp.data.AutoBackupScheduler
+import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.InputValidation
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.ModulePreferences
@@ -102,6 +104,28 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
     }
     val autoBackupHasPermission = remember(ctx, autoBackupTreeUri, uiRevision, autoBackupRefresh) {
         AutoBackupScheduler.hasValidTreePermission(ctx, autoBackupTreeUri)
+    }
+    val hcAvailable = remember(ctx) { HealthConnectSync.isAvailable(ctx) }
+    var hcGranted by remember { mutableStateOf(false) }
+    LaunchedEffect(hcAvailable) {
+        if (hcAvailable) hcGranted = HealthConnectSync.hasAllPermissions(ctx)
+    }
+    val hcPermissionLauncher = rememberLauncherForActivityResult(
+        PermissionController.createRequestPermissionResultContract()
+    ) { granted ->
+        hcGranted = granted.containsAll(HealthConnectSync.REQUIRED_PERMISSIONS)
+        if (hcGranted) {
+            scope.launch {
+                busy = true
+                val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(ctx, store) }
+                busy = false
+                res.onSuccess { r ->
+                    message = trf("Synced: %d sleep, %d workouts, %d steps", r.sleepImported, r.workoutsImported, r.todaySteps.toInt())
+                }.onFailure { message = it.localizedMessage ?: tr("Health Connect sync failed") }
+            }
+        } else {
+            message = tr("Health Connect permissions not granted.")
+        }
     }
     val chooseBackupFolder = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
@@ -430,6 +454,55 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                 Text(tr("These options are available whenever Wardrobe is on. You can keep only clothes, only lists, or both."),
                     color = Mist, style = MaterialTheme.typography.bodySmall)
                 ModuleToggleGroup(store, ModulePreferences.wardrobe)
+            }
+        }
+        item {
+            FrostCard(Modifier.fillMaxWidth()) {
+                Eyebrow("HEALTH CONNECT", Mint)
+                Text(
+                    tr("Optionally import sleep nights, workouts and today's steps from Health Connect."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Mist
+                )
+                val lastSync = remember(uiRevision) { store.setting("hc_last_sync", "") }
+                val todaySteps = remember(uiRevision) { store.setting("hc_today_steps", "0") }
+                if (lastSync.isNotBlank()) {
+                    Text(
+                        "${tr("Last sync")}: $lastSync · $todaySteps ${tr("steps")}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Mint
+                    )
+                }
+                if (!hcAvailable) {
+                    Text(
+                        tr("Health Connect is not installed or unavailable on this device."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Mist
+                    )
+                } else {
+                    OutlinedButton(
+                        onClick = {
+                            if (hcGranted) {
+                                scope.launch {
+                                    busy = true
+                                    val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(ctx, store) }
+                                    busy = false
+                                    res.onSuccess { r ->
+                                        message = trf("Synced: %d sleep, %d workouts, %d steps", r.sleepImported, r.workoutsImported, r.todaySteps.toInt())
+                                    }.onFailure { message = it.localizedMessage ?: tr("Health Connect sync failed") }
+                                }
+                            } else {
+                                hcPermissionLauncher.launch(HealthConnectSync.REQUIRED_PERMISSIONS)
+                            }
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(tr("Sync Health Connect"))
+                    }
+                }
             }
         }
         item {
