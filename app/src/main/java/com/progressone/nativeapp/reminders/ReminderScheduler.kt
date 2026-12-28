@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.progressone.nativeapp.MainActivity
+import com.progressone.nativeapp.data.AutoBackupScheduler
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.Metrics
 import org.json.JSONObject
@@ -319,6 +320,11 @@ class ReminderReceiver : BroadcastReceiver() {
                 LocalStore(appContext).use { store ->
                     ReminderScheduler.deliverDue(appContext, store)
                     ReminderScheduler.reschedule(appContext, store)
+                    if (intent.action == Intent.ACTION_BOOT_COMPLETED ||
+                        intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
+                    ) {
+                        AutoBackupScheduler.reschedule(appContext, store)
+                    }
                 }
             } catch (_: Exception) {
                 // Never crash the process because an OEM delayed an alarm or DB access.

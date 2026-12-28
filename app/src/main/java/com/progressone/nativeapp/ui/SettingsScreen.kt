@@ -1,8 +1,10 @@
 package com.progressone.nativeapp.ui
 
+import android.content.Intent
 import android.net.Uri
 import android.Manifest
 import android.os.Build
+import android.provider.DocumentsContract
 import com.progressone.nativeapp.reminders.ReminderScheduler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.progressone.nativeapp.data.AutoBackupScheduler
 import com.progressone.nativeapp.data.InputValidation
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.ModulePreferences
@@ -79,6 +82,54 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
     val openBackup = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) { pendingImport = uri; importConfirmation = true }
+    }
+    var autoBackupRefresh by remember { mutableIntStateOf(0) }
+    val autoBackupEnabled = remember(uiRevision, autoBackupRefresh) {
+        store.setting("auto_backup_enabled", "false") == "true"
+    }
+    val autoBackupTreeUri = remember(uiRevision, autoBackupRefresh) {
+        store.setting("auto_backup_tree_uri", "")
+    }
+    val autoBackupIntervalDays = remember(uiRevision, autoBackupRefresh) {
+        store.setting("auto_backup_interval_days", "1")
+    }
+    val autoBackupLastRun = remember(uiRevision, autoBackupRefresh) {
+        store.setting("auto_backup_last_run", "")
+    }
+    val autoBackupLastError = remember(uiRevision, autoBackupRefresh) {
+        store.setting("auto_backup_last_error", "")
+    }
+    val autoBackupHasPermission = remember(ctx, autoBackupTreeUri, uiRevision, autoBackupRefresh) {
+        AutoBackupScheduler.hasValidTreePermission(ctx, autoBackupTreeUri)
+    }
+    val chooseBackupFolder = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            val previousUri = store.setting("auto_backup_tree_uri", "")
+            runCatching {
+                ctx.contentResolver.takePersistableUriPermission(uri, flags)
+            }
+            if (previousUri.isNotBlank() && previousUri != uri.toString()) {
+                runCatching {
+                    ctx.contentResolver.releasePersistableUriPermission(Uri.parse(previousUri), flags)
+                }
+            }
+            store.setSetting("auto_backup_tree_uri", uri.toString())
+            if (AutoBackupScheduler.hasValidTreePermission(ctx, uri.toString())) {
+                store.setSetting("auto_backup_last_error", "")
+                message = tr("Backup folder selected")
+            } else {
+                store.setSetting(
+                    "auto_backup_last_error",
+                    AutoBackupScheduler.PERMISSION_REVOKED_MESSAGE,
+                )
+                message = tr(AutoBackupScheduler.PERMISSION_REVOKED_MESSAGE)
+            }
+            AutoBackupScheduler.reschedule(ctx, store)
+            autoBackupRefresh++
+        }
     }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
         item { PageHeading("CONTROL · TRANSPARENCY", "Settings", "") }
@@ -154,6 +205,137 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                 }
                 Text(tr("Imports Progress 1% v5 {progressiOne, progressiLocal}, standalone tracker exports, native JSON backups, and streaming ZIP archives."),
                     style = MaterialTheme.typography.bodySmall, color = Mist)
+                SectionDivider()
+                Eyebrow("AUTOMATIC BACKUP", Mint)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Automatic backup"), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            tr("Automatically saves a ZIP backup to your chosen folder and keeps the latest 5 backups."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Mist,
+                        )
+                    }
+                    Switch(
+                        checked = autoBackupEnabled,
+                        onCheckedChange = { checked ->
+                            store.setSetting("auto_backup_enabled", checked.toString())
+                            AutoBackupScheduler.reschedule(ctx, store)
+                            autoBackupRefresh++
+                            if (checked && !autoBackupHasPermission) {
+                                message = tr("Choose a folder to enable automatic backups.")
+                            }
+                        },
+                    )
+                }
+                when {
+                    autoBackupTreeUri.isBlank() -> {
+                        Text(
+                            "${tr("Folder:")} ${tr("No folder selected")}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Mist,
+                        )
+                    }
+                    autoBackupHasPermission -> {
+                        val folderLabel = friendlyAutoBackupFolderLabel(autoBackupTreeUri)
+                        val statusText = if (folderLabel.isNotBlank()) {
+                            "${tr("Backup folder selected")} ($folderLabel)"
+                        } else {
+                            tr("Backup folder selected")
+                        }
+                        Text(
+                            "${tr("Folder:")} $statusText",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Mint,
+                        )
+                    }
+                    else -> {
+                        Text(
+                            tr(AutoBackupScheduler.PERMISSION_REVOKED_MESSAGE),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                val lastBackupLabel = if (autoBackupLastRun.isBlank()) tr("Never") else autoBackupLastRun
+                Text(
+                    "${tr("Last automatic backup:")} $lastBackupLabel",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Mist,
+                )
+                val showSeparateError = autoBackupLastError.isNotBlank() &&
+                    (autoBackupTreeUri.isBlank() ||
+                        autoBackupHasPermission ||
+                        autoBackupLastError != AutoBackupScheduler.PERMISSION_REVOKED_MESSAGE)
+                if (showSeparateError) {
+                    Text(
+                        tr(autoBackupLastError),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                Text(tr("Backup frequency"), style = MaterialTheme.typography.labelMedium, color = Mist)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = autoBackupIntervalDays != "7",
+                        onClick = {
+                            store.setSetting("auto_backup_interval_days", "1")
+                            AutoBackupScheduler.reschedule(ctx, store)
+                            autoBackupRefresh++
+                        },
+                        label = { Text(tr("Daily")) },
+                    )
+                    FilterChip(
+                        selected = autoBackupIntervalDays == "7",
+                        onClick = {
+                            store.setSetting("auto_backup_interval_days", "7")
+                            AutoBackupScheduler.reschedule(ctx, store)
+                            autoBackupRefresh++
+                        },
+                        label = { Text(tr("Weekly")) },
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { chooseBackupFolder.launch(null) },
+                        enabled = !busy,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Rounded.FolderOpen, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr(if (autoBackupTreeUri.isBlank()) "Choose backup folder" else "Change folder"))
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                busy = true
+                                try {
+                                    val result = withContext(Dispatchers.IO) {
+                                        AutoBackupScheduler.runBackupNow(ctx, store)
+                                    }
+                                    autoBackupRefresh++
+                                    result.fold(
+                                        onSuccess = { fileName ->
+                                            message = "${tr("Exported backup:")} $fileName"
+                                        },
+                                        onFailure = { err ->
+                                            val errMsg = err.message?.takeIf { it.isNotBlank() }
+                                            message = if (errMsg != null) tr(errMsg) else tr("Auto backup failed")
+                                        },
+                                    )
+                                } finally {
+                                    busy = false
+                                }
+                            }
+                        },
+                        enabled = !busy && autoBackupHasPermission,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Rounded.FileDownload, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("Backup now"))
+                    }
+                }
             }
         }
         item {
@@ -306,6 +488,15 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                 Text(tr("Cancel"))
             } })
     }
+}
+
+private fun friendlyAutoBackupFolderLabel(treeUriString: String): String {
+    if (treeUriString.isBlank()) return ""
+    val docId = runCatching {
+        DocumentsContract.getTreeDocumentId(Uri.parse(treeUriString))
+    }.getOrNull().orEmpty().trim()
+    if (docId.isBlank()) return ""
+    return docId.substringAfterLast(':').trim().ifBlank { docId.trimEnd(':') }.take(48)
 }
 
 /** A disabled parent hides children but never resets their individual saved choices. */
