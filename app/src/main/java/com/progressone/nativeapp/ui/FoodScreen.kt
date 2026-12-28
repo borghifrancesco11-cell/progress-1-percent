@@ -1,80 +1,49 @@
 package com.progressone.nativeapp.ui
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import com.progressone.nativeapp.data.InputValidation
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.common.InputImage
+import com.progressone.nativeapp.data.FoodProductLookup
+import com.progressone.nativeapp.data.LocalCoachEngine
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.NutritionMath
-import com.progressone.nativeapp.data.FoodProductLookup
 import com.progressone.nativeapp.data.ProductNutrition
-import com.progressone.nativeapp.data.NutritionTotals
-import com.progressone.nativeapp.data.LocalCoachEngine
 import com.progressone.nativeapp.data.enabledModuleIds
 import com.progressone.nativeapp.foodvision.Food101Classifier
 import com.progressone.nativeapp.foodvision.FoodDatabase
 import com.progressone.nativeapp.foodvision.FoodDishInfo
 import com.progressone.nativeapp.foodvision.MacroEstimate
 import com.progressone.nativeapp.foodvision.MacroModel
-import com.progressone.nativeapp.foodvision.NutritionalScoreResult
-import androidx.exifinterface.media.ExifInterface
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
 import java.time.LocalDate
-import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToInt
-
-/** Estimate a sensible meal portion (grams) from the user's height/weight/BMI. */
-fun estimatePortionGrams(h: Double, w: Double): Double {
-    if (!h.isFinite() || h <= 0 || !w.isFinite() || w <= 0) return 300.0
-    val bmi = w / Math.pow(h / 100.0, 2.0)
-    return when {
-        bmi < 18.5 -> 400.0
-        bmi < 25.0 -> 300.0
-        bmi < 30.0 -> 250.0
-        else -> 200.0
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -774,296 +743,169 @@ fun FoodScreen(
             contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-        item {
-            PageHeading("NUTRITION", "Food", "")
-        }
-
-        item {
-            CoachCard(
-                insight = coachInsight,
-                onAction = { route ->
-                    if (route == "food") startQuickPhotoCamera() else onOpen(route)
-                }
-            )
-        }
-
-        if (!showEditor && aiStatusMessage.isNotBlank()) {
             item {
-                FrostCard(Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.AutoAwesome, null, tint = Ice, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(aiStatusMessage, style = MaterialTheme.typography.bodySmall, color = Ice)
-                    }
-                }
+                PageHeading("NUTRITION", "Food", "")
             }
-        }
 
-        if (aiModelState == "not_downloaded" || aiDownloadProgress != null) {
             item {
-                FrostCard(Modifier.fillMaxWidth()) {
-                    Eyebrow("ON-DEVICE VISION AI · 58 MB", Ice)
-                    Text(
-                        "Install the compact Food-101 vision model for offline photo dish recognition.",
-                        color = Mist,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    val progress = aiDownloadProgress
-                    if (progress != null) {
-                        Spacer(Modifier.height(6.dp))
-                        LinearProgressIndicator(
-                            progress = { progress.coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(7.dp),
-                            color = Mint
-                        )
-                        Text(
-                            "Downloading & verifying SHA-256… ${(progress * 100).roundToInt()}%",
-                            color = Ice,
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    } else {
-                        if (aiDownloadError.isNotBlank()) {
-                            Text(
-                                aiDownloadError,
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                aiDownloadError = ""
-                                aiDownloadProgress = 0f
-                                scope.launch {
-                                    val downloaded = Food101Classifier.downloadModel(context) { pct ->
-                                        aiDownloadProgress = pct
-                                    }
-                                    if (downloaded.isSuccess) {
-                                        val ready = Food101Classifier.prepare(context)
-                                        aiAvailable = ready.isSuccess
-                                        aiModelState = if (ready.isSuccess) "ready" else "failed"
-                                        if (ready.isFailure) {
-                                            aiDownloadError = ready.exceptionOrNull()?.message ?: "Failed to initialize model"
-                                        }
-                                    } else {
-                                        aiDownloadError = downloaded.exceptionOrNull()?.message ?: "Download failed"
-                                    }
-                                    aiDownloadProgress = null
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Download Food Vision AI (58 MB)")
+                CoachCard(
+                    insight = coachInsight,
+                    onAction = { route ->
+                        if (route == "food") startQuickPhotoCamera() else onOpen(route)
+                    }
+                )
+            }
+
+            if (!showEditor && aiStatusMessage.isNotBlank()) {
+                item {
+                    FrostCard(Modifier.fillMaxWidth()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.AutoAwesome, null, tint = Ice, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(aiStatusMessage, style = MaterialTheme.typography.bodySmall, color = Ice)
                         }
                     }
                 }
             }
-        }
 
-        if (aiModelState == "ready" && hasDownloadedVisionModel && aiDownloadProgress == null) {
-            item {
-                FrostCard(Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Eyebrow("ON-DEVICE VISION AI READY", Mint)
-                            Text(
-                                "Food-101 model installed (336 MB). Remove anytime to free storage.",
-                                color = Mist,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        TextButton(onClick = {
-                            scope.launch {
-                                Food101Classifier.deleteDownloadedModel(context)
-                                aiAvailable = false
-                                aiModelState = "not_downloaded"
-                            }
-                        }) {
-                            Text("Remove")
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
-                FormField("Date (YYYY-MM-DD)", date, { date = it.take(10) })
-                if (!InputValidation.isValidDate(date)) {
-                    Text(
-                        "Enter a real date between ${InputValidation.MIN_VALID_YEAR} and ${InputValidation.MAX_VALID_YEAR}.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Eyebrow("DAILY DIET SCORE", Mint)
+            if (aiModelState == "not_downloaded" || aiDownloadProgress != null) {
+                item {
+                    FrostCard(Modifier.fillMaxWidth()) {
+                        Eyebrow("ON-DEVICE VISION AI · 58 MB", Ice)
                         Text(
-                            dayAverageScore?.let { "$it / 100" } ?: "—",
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Ice
-                        )
-                        Text(
-                            dayAverageGrade?.let { "Grade $it · Based on meals recorded today" }
-                                ?: "Log your first meal to view today's diet score",
+                            "Install the compact Food-101 vision model for offline photo dish recognition.",
                             color = Mist,
                             style = MaterialTheme.typography.bodySmall
                         )
-                    }
-                    if (dayAverageScore != null) {
-                        ProgressRing(dayAverageScore / 100f, Modifier.size(96.dp))
-                    }
-                }
-
-                HorizontalDivider(color = GlassLight)
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallStat("KCAL", "${totalKcal.roundToInt()}", Modifier.weight(1f))
-                    SmallStat("PROTEIN", "${formatFoodNumber(totalProtein)} g", Modifier.weight(1f), Mint)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallStat("CARBS", "${formatFoodNumber(totalCarbs)} g", Modifier.weight(1f), Ice)
-                    SmallStat("FAT", "${formatFoodNumber(totalFat)} g", Modifier.weight(1f), Lavender)
-                }
-
-                HorizontalDivider(color = GlassLight)
-                Text(
-                    "Target: ${targetKcal.roundToInt()} kcal · P ${targetProtein.roundToInt()} g · C ${targetCarbs.roundToInt()} g · F ${targetFat.roundToInt()} g",
-                    color = Mist, style = MaterialTheme.typography.bodySmall
-                )
-                LinearProgressIndicator(
-                    progress = { (totalKcal / targetKcal).toFloat().coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().height(7.dp),
-                    color = if (totalKcal <= targetKcal) Mint else Lavender
-                )
-                TextButton(onClick = { targetsEditor = true }) { Text("Edit targets") }
-
-                Button(onClick = { startQuickPhotoCamera() }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.CameraAlt, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        if (aiModelState == "preparing") "Snap meal photo (AI loading…)"
-                        else "Snap meal photo (AI)"
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(onClick = { startQuickGallery() }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Gallery AI")
-                    }
-                    OutlinedButton(onClick = { loadEditor() }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Rounded.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Manual / Barcode")
-                    }
-                }
-            }
-        }
-
-        if (dayMeals.isEmpty()) {
-            item {
-                EmptyPanel("No meals yet", "Log a meal with photo, barcode or manual entry.") {
-                    loadEditor()
-                }
-            }
-        }
-
-        items(dayMeals, key = { it.optString("id") }) { meal ->
-            val score = meal.optInt("foodScore", 0)
-            val grade = meal.optString("foodGrade", "")
-            val kcalVal = meal.optDouble("kcal", 0.0)
-            val portionGrams = meal.optString("portionGrams", "")
-            val portionText = if (portionGrams.isNotBlank()) " ${portionGrams}g" else ""
-
-            FrostCard(Modifier.fillMaxWidth(), onClick = { loadEditor(meal) }) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    val bitmap = foodPhotoAsync(store.photoFile(meal.optString("photo")), 320)
-                    if (bitmap != null) {
-                        Image(
-                            bitmap.asImageBitmap(), "Meal photo",
-                            Modifier.size(72.dp).clip(RoundedCornerShape(14.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = GlassLight,
-                            modifier = Modifier.size(72.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Restaurant, null, Modifier.size(34.dp), tint = Ice)
-                            }
-                        }
-                    }
-
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Eyebrow(meal.optString("meal", "Meal"))
-                            val source = meal.optString("nutritionSource")
-                            if (source == "ai_food101" || source == "macro_model") {
-                                Spacer(Modifier.width(6.dp))
-                                Surface(shape = RoundedCornerShape(4.dp), color = Mint.copy(alpha = 0.2f)) {
-                                    Text(if (source == "macro_model") " MACRO AI " else " VISION AI ",
-                                        style = MaterialTheme.typography.labelSmall, color = Mint,
-                                        fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                        Text(meal.optString("name", "Meal"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "${kcalVal.roundToInt()} kcal$portionText · P: ${formatFoodNumber(meal.optDouble("protein", 0.0))}g · C: ${formatFoodNumber(meal.optDouble("carbs", 0.0))}g · F: ${formatFoodNumber(meal.optDouble("fat", 0.0))}g",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Mist
-                        )
-                    }
-
-                    if (score > 0) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (score >= 80) Mint.copy(alpha = 0.25f) else if (score >= 60) Ice.copy(alpha = 0.25f) else Lavender.copy(alpha = 0.25f)
-                            ) {
+                        val progress = aiDownloadProgress
+                        if (progress != null) {
+                            Spacer(Modifier.height(6.dp))
+                            LinearProgressIndicator(
+                                progress = { progress.coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(7.dp),
+                                color = Mint
+                            )
+                            Text(
+                                "Downloading & verifying SHA-256… ${(progress * 100).roundToInt()}%",
+                                color = Ice,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        } else {
+                            if (aiDownloadError.isNotBlank()) {
                                 Text(
-                                    grade.ifBlank { "$score" },
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = if (score >= 80) Mint else if (score >= 60) Ice else Lavender
+                                    aiDownloadError,
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall
                                 )
                             }
-                            Text("$score pts", style = MaterialTheme.typography.labelSmall, color = Mist)
+                            OutlinedButton(
+                                onClick = {
+                                    aiDownloadError = ""
+                                    aiDownloadProgress = 0f
+                                    scope.launch {
+                                        val downloaded = Food101Classifier.downloadModel(context) { pct ->
+                                            aiDownloadProgress = pct
+                                        }
+                                        if (downloaded.isSuccess) {
+                                            val ready = Food101Classifier.prepare(context)
+                                            aiAvailable = ready.isSuccess
+                                            aiModelState = if (ready.isSuccess) "ready" else "failed"
+                                            if (ready.isFailure) {
+                                                aiDownloadError = ready.exceptionOrNull()?.message ?: "Failed to initialize model"
+                                            }
+                                        } else {
+                                            aiDownloadError = downloaded.exceptionOrNull()?.message ?: "Download failed"
+                                        }
+                                        aiDownloadProgress = null
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Download Food Vision AI (58 MB)")
+                            }
                         }
-                    } else {
-                        Icon(Icons.Rounded.ChevronRight, null, tint = Mist)
                     }
                 }
             }
-        }
-        item { Spacer(Modifier.height(16.dp)) }
+
+            if (aiModelState == "ready" && hasDownloadedVisionModel && aiDownloadProgress == null) {
+                item {
+                    FrostCard(Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Eyebrow("ON-DEVICE VISION AI READY", Mint)
+                                Text(
+                                    "Food-101 model installed (336 MB). Remove anytime to free storage.",
+                                    color = Mist,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            TextButton(onClick = {
+                                scope.launch {
+                                    Food101Classifier.deleteDownloadedModel(context)
+                                    aiAvailable = false
+                                    aiModelState = "not_downloaded"
+                                }
+                            }) {
+                                Text("Remove")
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                FoodSummaryCard(
+                    date = date,
+                    onDateChange = { date = it },
+                    dayAverageScore = dayAverageScore,
+                    dayAverageGrade = dayAverageGrade,
+                    totalKcal = totalKcal,
+                    totalProtein = totalProtein,
+                    totalCarbs = totalCarbs,
+                    totalFat = totalFat,
+                    targetKcal = targetKcal,
+                    targetProtein = targetProtein,
+                    targetCarbs = targetCarbs,
+                    targetFat = targetFat,
+                    aiModelState = aiModelState,
+                    onEditTargets = { targetsEditor = true },
+                    onQuickPhotoCamera = ::startQuickPhotoCamera,
+                    onQuickGallery = ::startQuickGallery,
+                    onManualEntry = { loadEditor() },
+                )
+            }
+
+            foodMealList(
+                dayMeals = dayMeals,
+                photoFileFor = { store.photoFile(it) },
+                onAddMeal = { loadEditor() },
+                onSelectMeal = { loadEditor(it) },
+            )
+
+            item { Spacer(Modifier.height(16.dp)) }
         }
 
         if (autoSaveToast.isNotBlank()) {
             Box(Modifier.align(Alignment.BottomCenter).padding(16.dp)) {
                 FrostCard(Modifier.widthIn(max = 320.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Ice,
-                            modifier = Modifier.size(20.dp))
+                        Icon(
+                            Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = Ice,
+                            modifier = Modifier.size(20.dp)
+                        )
                         Spacer(Modifier.width(8.dp))
-                        Text(autoSaveToast, style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onBackground)
+                        Text(
+                            autoSaveToast,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
                     }
                 }
             }
@@ -1072,355 +914,85 @@ fun FoodScreen(
 
     // ---- Auto nutrition editor — no grams/type typing required ----
     if (showEditor) {
-        val dish = FoodDatabase.getDish(recognizedDishId)
-        val ai = aiMacros
-        val barcodeValues = barcodeNutrition
-        val barcodeNutritionMissing = fromBarcode && barcodeValues == null
-        val per100kcal = when {
-            barcodeValues != null -> barcodeValues.kcal
-            ai != null && ai.portionGrams > 0 -> ai.calories / ai.portionGrams * 100.0
-            else -> dish?.kcalPer100g ?: 0.0
-        }
-        val per100protein = when {
-            barcodeValues != null -> barcodeValues.protein
-            ai != null && ai.portionGrams > 0 -> ai.protein / ai.portionGrams * 100.0
-            else -> dish?.proteinPer100g ?: 0.0
-        }
-        val per100carbs = when {
-            barcodeValues != null -> barcodeValues.carbs
-            ai != null && ai.portionGrams > 0 -> ai.carbs / ai.portionGrams * 100.0
-            else -> dish?.carbsPer100g ?: 0.0
-        }
-        val per100fat = when {
-            barcodeValues != null -> barcodeValues.fat
-            ai != null && ai.portionGrams > 0 -> ai.fat / ai.portionGrams * 100.0
-            else -> dish?.fatPer100g ?: 0.0
-        }
-
-        val serving = numeric(portion) ?: ai?.portionGrams
-        val hasNutritionSource = barcodeValues != null || ai != null || dish != null
-        val calculatedTotals = if (hasNutritionSource && !barcodeNutritionMissing && serving != null && serving > 0) {
-            runCatching {
-                NutritionMath.totalsForLabel(per100kcal, per100protein, per100carbs, per100fat, serving)
-            }.getOrNull()
-        } else null
-
-        val intelligentScore: NutritionalScoreResult? = remember(calculatedTotals, serving, recognizedDishId, aiMacros) {
-            if (calculatedTotals != null && serving != null && serving > 0) {
-                FoodDatabase.calculateIntelligentScore(
-                    kcal = calculatedTotals.kcal,
-                    protein = calculatedTotals.protein,
-                    carbs = calculatedTotals.carbs,
-                    fat = calculatedTotals.fat,
-                    portionGrams = serving,
-                    baseScore = dish?.healthScore
-                )
-            } else null
-        }
-
-        val validDate = InputValidation.isValidDate(date)
-        val formValid = name.isNotBlank() && validDate
-
-        ModalBottomSheet(
-            onDismissRequest = { dismissEditor() },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            Column(
-                Modifier.fillMaxWidth().imePadding().navigationBarsPadding()
-                    .padding(horizontal = 20.dp).padding(bottom = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    if (editing == null) "AI Food Scanner" else "Edit Meal",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                Column(
-                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    // Photo Preview
-                    val bitmap = foodPhotoAsync(store.photoFile(photo), 700)
-                    if (bitmap != null) {
-                        Image(
-                            bitmap.asImageBitmap(), "Meal photo",
-                            Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-
-                    // Photo Action Buttons
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = ::startCamera, Modifier.weight(1f)) {
-                            Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Camera AI")
-                        }
-                        OutlinedButton(onClick = { gallery.launch("image/*") }, Modifier.weight(1f)) {
-                            Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Gallery")
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        FoodMealEditorDialog(
+            editing = editing,
+            date = date,
+            name = name,
+            group = group,
+            photo = photo,
+            photoFile = store.photoFile(photo),
+            notes = notes,
+            portion = portion,
+            barcode = barcode,
+            barcodeStatus = barcodeStatus,
+            barcodeBusy = barcodeBusy,
+            fromBarcode = fromBarcode,
+            barcodeNutrition = barcodeNutrition,
+            aiRunning = aiRunning,
+            aiStatusMessage = aiStatusMessage,
+            aiPredictions = aiPredictions,
+            recognizedDishId = recognizedDishId,
+            aiMacros = aiMacros,
+            aiMacroBusy = aiMacroBusy,
+            aiMacroStatus = aiMacroStatus,
+            editorError = editorError,
+            deleteConfirm = deleteConfirm,
+            onDismiss = ::dismissEditor,
+            onStartCamera = ::startCamera,
+            onStartGallery = { gallery.launch("image/*") },
+            onStartBarcodeCamera = ::startBarcodeCamera,
+            onBarcodeChange = { value -> barcode = value.filter(Char::isDigit).take(14) },
+            onLookupBarcode = { lookupBarcode() },
+            onSelectPresetDish = ::applyPresetDish,
+            onSelectCustomPrediction = { pred ->
+                name = pred.label.replaceFirstChar { it.uppercase() }
+                recognizedDishId = pred.label.replace(' ', '_')
+                aiMacros = null
+                aiMacroStatus = ""
+            },
+            onNameChange = { input ->
+                val next = input.take(100)
+                if (next != name) {
+                    name = next
+                    macroRequestId++
+                    macroJob?.cancel()
+                    aiMacroBusy = false
+                    aiMacros = null
+                    aiMacroStatus = ""
+                    val selectedDish = FoodDatabase.getDish(recognizedDishId)
+                    if (selectedDish != null &&
+                        !next.trim().equals(selectedDish.displayName, ignoreCase = true)
                     ) {
-                        OutlinedButton(
-                            onClick = ::startBarcodeCamera,
-                            enabled = !barcodeBusy,
-                        ) {
-                            Icon(Icons.Rounded.QrCodeScanner, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(if (barcodeBusy) "Scanning…" else "Scan barcode")
-                        }
-                        FormField(
-                            "Barcode",
-                            barcode,
-                            { value -> barcode = value.filter(Char::isDigit).take(14) },
-                            Modifier.weight(1f),
-                        )
-                        Button(
-                            onClick = { lookupBarcode() },
-                            enabled = !barcodeBusy && FoodProductLookup.validBarcode(barcode),
-                        ) { Text("Look up") }
+                        recognizedDishId = ""
                     }
-                    if (barcodeStatus.isNotBlank()) {
-                        Text(barcodeStatus, color = Mist, style = MaterialTheme.typography.bodySmall)
-                    }
-
-                    if (aiRunning) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = Ice)
-                    }
-
-                    if (aiStatusMessage.isNotBlank()) {
-                        FrostCard(Modifier.fillMaxWidth()) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.AutoAwesome, null, tint = Ice, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(aiStatusMessage, style = MaterialTheme.typography.bodySmall, color = Ice)
-                            }
-                        }
-                    }
-
-                    // AI Dish Suggestions Chips
-                    if (aiPredictions.isNotEmpty()) {
-                        Text("AI suggestions (tap to change):", style = MaterialTheme.typography.labelMedium, color = Mist)
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(aiPredictions) { pred ->
-                                val d = FoodDatabase.getDish(pred.label)
-                                FilterChip(
-                                    selected = recognizedDishId == pred.label.replace(' ', '_'),
-                                    onClick = {
-                                        if (d != null) applyPresetDish(d)
-                                        else {
-                                            name = pred.label.replaceFirstChar { it.uppercase() }
-                                            recognizedDishId = pred.label.replace(' ', '_')
-                                            aiMacros = null
-                                            aiMacroStatus = ""
-                                        }
-                                    },
-                                    label = { Text("${pred.label} (${(pred.confidence * 100).roundToInt()}%)") }
-                                )
-                            }
-                        }
-                    }
-
-                    FormField("Meal name", name, {
-                        val next = it.take(100)
-                        if (next != name) {
-                            name = next
-                            macroRequestId++
-                            macroJob?.cancel()
-                            aiMacroBusy = false
-                            aiMacros = null
-                            aiMacroStatus = ""
-                            val selectedDish = FoodDatabase.getDish(recognizedDishId)
-                            if (selectedDish != null &&
-                                !next.trim().equals(selectedDish.displayName, ignoreCase = true)
-                            ) {
-                                recognizedDishId = ""
-                            }
-                            editorError = ""
-                        }
-                    })
-                    Chips(listOf("Breakfast", "Lunch", "Dinner", "Snack"), group) { group = it }
-
-                    HorizontalDivider()
-
-                    Text("Nutrition", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-
-                    if (dish != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SmallStat("DISH", dish.displayName, Modifier.weight(1f), Ice)
-                            SmallStat("PER 100G", "${per100kcal.roundToInt()} kcal", Modifier.weight(1f), Mint)
-                        }
-                    }
-
-                    OutlinedButton(
-                        onClick = { runMacroAi(dish, name) },
-                        enabled = !aiMacroBusy && name.isNotBlank(),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(7.dp))
-                        Text(if (aiMacroBusy) "Estimating macros…" else "Estimate macros with AI")
-                    }
-                    if (aiMacroBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Ice)
-                    if (aiMacroStatus.isNotBlank()) {
-                        Text(aiMacroStatus, color = Ice, style = MaterialTheme.typography.bodySmall)
-                    }
-                    if (ai != null) {
-                        Text("Macro source: ${ai.source}", color = Mint,
-                            style = MaterialTheme.typography.labelSmall)
-                    }
-
-                    FormField("Portion (grams)", portion, {
-                        portion = it.take(8)
-                        // A manual portion change keeps the AI per-100g values but
-                        // rescales the totals; no need to discard the estimate.
-                    }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-
-                    // Calculated Result & Intelligent Score Card
-                    FrostCard(Modifier.fillMaxWidth(), highlighted = calculatedTotals != null) {
-                        if (calculatedTotals != null && intelligentScore != null) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Eyebrow("FOOD SCORE & GRADE")
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            "${intelligentScore.score} / 100",
-                                            style = MaterialTheme.typography.headlineMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Ice
-                                        )
-                                        Spacer(Modifier.width(8.dp))
-                                        Surface(
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = if (intelligentScore.score >= 75) Mint.copy(alpha = 0.25f) else Ice.copy(alpha = 0.25f)
-                                        ) {
-                                            Text(
-                                                " Grade ${intelligentScore.grade} ",
-                                                color = if (intelligentScore.score >= 75) Mint else Ice,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(4.dp)
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        "${intelligentScore.calorieLevel} · ${intelligentScore.proteinQuality}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Mist
-                                    )
-                                    Text(
-                                        intelligentScore.feedback,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onBackground
-                                    )
-                                }
-                            }
-                            HorizontalDivider(color = GlassLight)
-                            Text("${calculatedTotals.kcal.roundToInt()} kcal", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SmallStat("PROTEIN", "${formatFoodNumber(calculatedTotals.protein)} g", Modifier.weight(1f), Mint)
-                                SmallStat("CARBS", "${formatFoodNumber(calculatedTotals.carbs)} g", Modifier.weight(1f), Ice)
-                                SmallStat("FAT", "${formatFoodNumber(calculatedTotals.fat)} g", Modifier.weight(1f), Lavender)
-                            }
-                        } else {
-                            Text(
-                                "No verified nutrition source is selected. You can still save this meal without nutrition values.",
-                                color = Mist,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                    }
-
-                    editing?.let { currentEditing ->
-                        val editId = currentEditing.optString("id")
-                        TextButton(onClick = {
-                            if (deleteConfirm == editId) {
-                                store.remove("food", editId)
-                                dismissEditor()
-                                deleteConfirm = ""
-                            } else deleteConfirm = editId
-                        }) {
-                            Text(if (deleteConfirm == editId) "Confirm delete meal" else "Delete meal", color = MaterialTheme.colorScheme.error)
-                        }
-                    }
+                    editorError = ""
                 }
-
-                if (editorError.isNotBlank()) {
-                    Text(
-                        editorError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = { dismissEditor() }, modifier = Modifier.weight(1f)) {
-                        Text("Cancel")
+            },
+            onGroupChange = { group = it },
+            onEstimateMacros = { dish, currentName -> runMacroAi(dish, currentName) },
+            onPortionChange = {
+                portion = it.take(8)
+                // A manual portion change keeps the AI per-100g values but
+                // rescales the totals; no need to discard the estimate.
+            },
+            onDeleteClick = { editId ->
+                if (deleteConfirm == editId) {
+                    store.remove("food", editId)
+                    dismissEditor()
+                    deleteConfirm = ""
+                } else deleteConfirm = editId
+            },
+            onSaveMeal = { item, oldPhoto ->
+                if (!store.put("food", item)) {
+                    editorError = "The meal could not be saved. Check the date and try again."
+                } else {
+                    if (!oldPhoto.isNullOrBlank() && oldPhoto != photo) {
+                        store.cleanupUnreferencedPhoto(oldPhoto)
                     }
-                    Button(
-                        enabled = formValid,
-                        onClick = {
-                            val oldPhoto = editing?.optString("photo")
-                            val totals = calculatedTotals
-                            val scoreRes = intelligentScore
-                            val item = LocalStore.obj(
-                                "id" to (editing?.optString("id") ?: LocalStore.freshId()),
-                                "date" to date,
-                                "meal" to group,
-                                "name" to name.trim(),
-                                "photo" to photo,
-                                "portion" to portion.trim(),
-                                "notes" to notes.trim(),
-                                "kcal" to (totals?.kcal ?: JSONObject.NULL),
-                                "protein" to (totals?.protein ?: JSONObject.NULL),
-                                "carbs" to (totals?.carbs ?: JSONObject.NULL),
-                                "fat" to (totals?.fat ?: JSONObject.NULL),
-                                "nutritionKnown" to (totals != null),
-                                "foodScore" to (scoreRes?.score ?: 0),
-                                "foodGrade" to (scoreRes?.grade ?: ""),
-                                "dishId" to recognizedDishId,
-                                "portionGrams" to if (totals != null) portion else JSONObject.NULL,
-                                "per100kcal" to if (totals != null) per100kcal.toString() else JSONObject.NULL,
-                                "per100protein" to if (totals != null) per100protein.toString() else JSONObject.NULL,
-                                "per100carbs" to if (totals != null) per100carbs.toString() else JSONObject.NULL,
-                                "per100fat" to if (totals != null) per100fat.toString() else JSONObject.NULL,
-                                "barcode" to barcode,
-                                "nutritionSource" to if (totals == null) "unverified"
-                                    else if (fromBarcode && barcodeNutrition != null) "openfoodfacts"
-                                    else if (aiMacros != null) "macro_model"
-                                    else if (recognizedDishId.isNotBlank()) "ai_food101"
-                                    else "label",
-                                "macroSource" to (
-                                    aiMacros?.source
-                                        ?: if (barcodeNutrition != null) "Open Food Facts"
-                                        else if (recognizedDishId.isNotBlank()) "FoodDatabase"
-                                        else ""
-                                    )
-                            )
-                            if (!store.put("food", item)) {
-                                editorError = "The meal could not be saved. Check the date and try again."
-                                return@Button
-                            }
-                            if (!oldPhoto.isNullOrBlank() && oldPhoto != photo) {
-                                store.cleanupUnreferencedPhoto(oldPhoto)
-                            }
-                            dismissEditor()
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Save meal")
-                    }
+                    dismissEditor()
                 }
-            }
-        }
+            },
+        )
     }
 
     if (targetsEditor) {
@@ -1440,9 +1012,11 @@ fun FoodScreen(
             FormField("Carbs (g)", carbsText, { carbsText = it.take(9) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             FormField("Fat (g)", fatText, { fatText = it.take(9) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             if (!targetsValid) {
-                Text("Enter finite, plausible daily targets.",
+                Text(
+                    "Enter finite, plausible daily targets.",
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall)
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
             Button(onClick = {
                 val safeKcal = parsedKcal ?: return@Button
@@ -1457,109 +1031,4 @@ fun FoodScreen(
             }, Modifier.fillMaxWidth(), enabled = targetsValid) { Text("Save targets") }
         }
     }
-}
-
-/** Decode a user-selected image with a strict size bound before it reaches the AI model. */
-private fun decodeFoodSource(context: android.content.Context, uri: Uri): Bitmap? {
-    val resolver = context.contentResolver
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-
-    var sampleSize = 1
-    while (maxOf(bounds.outWidth / sampleSize, bounds.outHeight / sampleSize) > 1280) {
-        sampleSize *= 2
-    }
-    val options = BitmapFactory.Options().apply {
-        inSampleSize = sampleSize
-        inPreferredConfig = Bitmap.Config.ARGB_8888
-    }
-    val decoded = resolver.openInputStream(uri)?.use {
-        BitmapFactory.decodeStream(it, null, options)
-    } ?: return null
-
-    val orientation = resolver.openInputStream(uri)?.use { stream ->
-        runCatching {
-            ExifInterface(stream).getAttributeInt(
-                ExifInterface.TAG_ORIENTATION,
-                ExifInterface.ORIENTATION_NORMAL,
-            )
-        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
-    } ?: ExifInterface.ORIENTATION_NORMAL
-    val matrix = Matrix()
-    when (orientation) {
-        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
-        ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-        ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
-        ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-        ExifInterface.ORIENTATION_TRANSVERSE -> {
-            matrix.postRotate(90f)
-            matrix.postScale(-1f, 1f)
-        }
-        ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-        ExifInterface.ORIENTATION_TRANSPOSE -> {
-            matrix.postRotate(270f)
-            matrix.postScale(-1f, 1f)
-        }
-    }
-    if (matrix.isIdentity) return decoded
-    val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-    if (rotated !== decoded) decoded.recycle()
-    return rotated
-}
-
-private fun numeric(text: String): Double? = InputValidation.parseNonNegativeNumber(text)
-
-private fun formatFoodNumber(value: Double) = "%.1f".format(Locale.US, value)
-
-private fun decodeFoodPhoto(file: File?, maxSide: Int = 900): Bitmap? {
-    if (file?.isFile != true) return null
-    return runCatching {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(file.absolutePath, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / sample > maxSide || bounds.outHeight / sample > maxSide) sample *= 2
-        val decoded = BitmapFactory.decodeFile(
-            file.absolutePath,
-            BitmapFactory.Options().apply {
-                inSampleSize = sample
-                inPreferredConfig = Bitmap.Config.ARGB_8888
-            }
-        ) ?: return null
-        val orientation = runCatching {
-            ExifInterface(file.absolutePath).getAttributeInt(
-                ExifInterface.TAG_ORIENTATION,
-                ExifInterface.ORIENTATION_NORMAL
-            )
-        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
-        val matrix = Matrix()
-        when (orientation) {
-            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
-            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
-            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-            ExifInterface.ORIENTATION_TRANSVERSE -> {
-                matrix.postRotate(90f)
-                matrix.postScale(-1f, 1f)
-            }
-            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-            ExifInterface.ORIENTATION_TRANSPOSE -> {
-                matrix.postRotate(270f)
-                matrix.postScale(-1f, 1f)
-            }
-        }
-        if (matrix.isIdentity) return decoded
-        val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-        if (rotated !== decoded) decoded.recycle()
-        rotated
-    }.getOrNull()
-}
-
-@Composable
-private fun foodPhotoAsync(file: File?, maxSide: Int): Bitmap? {
-    val image by produceState<Bitmap?>(null, file?.absolutePath, file?.lastModified(), maxSide) {
-        value = withContext(Dispatchers.IO) { decodeFoodPhoto(file, maxSide) }
-    }
-    return image
 }
