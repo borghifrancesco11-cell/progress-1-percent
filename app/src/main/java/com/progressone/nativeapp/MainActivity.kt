@@ -7,22 +7,18 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -36,7 +32,7 @@ import com.progressone.nativeapp.ui.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** One home, no pager, no bottom bar, no background compositing of other pages. */
+/** App shell with typed routes, 3-tab bottom bar, and unified quick-add FAB. */
 class MainActivity : ComponentActivity() {
     private var requestedDestination by mutableStateOf<ReminderDestination?>(null)
     private var requestedRoute by mutableStateOf<String?>(null)
@@ -71,7 +67,7 @@ class MainActivity : ComponentActivity() {
                     onDestinationConsumed = {
                         requestedDestination = null
                         requestedRoute = null
-                    },
+                    }
                 )
             }
         }
@@ -89,52 +85,53 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val sectionTitles = mapOf(
-    "track" to "Tracker", "wardrobe" to "Wardrobe", "food" to "Food",
-    "school" to "School", "money" to "Money", "gym" to "Gym", "sleep" to "Sleep",
-    "social" to "Social monitor", "culture" to "Culture",
-    "challenges" to "Challenges", "summary" to "Progress", "settings" to "Settings",
-    "tasks" to "Tasks", "calendar" to "Calendar"
-)
-
 @Composable
 fun NativeRoot(
     store: LocalStore,
     requestedDestination: ReminderDestination? = null,
     requestedRoute: String? = null,
-    onDestinationConsumed: () -> Unit = {},
+    onDestinationConsumed: () -> Unit = {}
 ) {
     val revision = store.revision
-    // SQLite reading happens off the UI thread, preserving the last snapshot during refresh.
     val state = produceState<AppSnapshot?>(initialValue = null, store, revision) {
         value = withContext(Dispatchers.IO) { AppSnapshot.load(store) }
     }
     val snapshot = state.value
     val reduceMotion = remember(revision) { store.setting("reduce_motion", "false") == "true" }
     val enabled: (String) -> Boolean = { store.moduleEnabled(it) }
-    val coreRoutes = setOf("track", "settings", "summary", "challenges", "tasks", "calendar")
-    var page by rememberSaveable { mutableStateOf("") }
+
+    var routeKey by rememberSaveable { mutableStateOf(AppRoute.Today.key) }
+    val currentRoute = AppRoute.fromLegacyRoute(routeKey)
     var requestedTaskId by rememberSaveable { mutableStateOf<String?>(null) }
-    val openDestination: (String) -> Unit = { destination ->
-        if (destination in coreRoutes || enabled(destination)) page = destination
+    var showQuickAdd by remember { mutableStateOf(false) }
+
+    val navigateTo: (AppRoute) -> Unit = { target ->
+        if (AppRoute.isAccessible(target, enabled)) {
+            routeKey = target.key
+        }
     }
+    val openLegacy: (String) -> Unit = { raw ->
+        navigateTo(AppRoute.fromLegacyRoute(raw))
+    }
+
     val context = androidx.compose.ui.platform.LocalContext.current
     val onboardingComplete = remember(revision) {
         store.setting("onboarding_complete", "false") == "true"
     }
+
     LaunchedEffect(onboardingComplete, requestedDestination, requestedRoute) {
         val destination = requestedDestination
-        val route = requestedRoute
+        val rawRoute = requestedRoute
         if (!onboardingComplete) {
-            page = "onboarding"
+            routeKey = AppRoute.Onboarding.key
         } else if (destination != null) {
-            page = destination.route
+            navigateTo(AppRoute.fromLegacyRoute(destination.route))
             if (destination.type == ReminderDestinationType.TASK) {
                 requestedTaskId = destination.id
             }
             onDestinationConsumed()
-        } else if (route != null) {
-            page = if (route == "today") "" else route
+        } else if (rawRoute != null) {
+            openLegacy(rawRoute)
             onDestinationConsumed()
         } else {
             ReminderScheduler.deliverDue(context, store)
@@ -143,89 +140,184 @@ fun NativeRoot(
     LaunchedEffect(revision) {
         withContext(Dispatchers.IO) { ReminderScheduler.reschedule(context, store) }
     }
-    BackHandler(page.isNotEmpty() && page != "onboarding") { page = "" }
 
-    Scaffold(containerColor = Night, topBar = {
-        Surface(color = Night) {
-            Row(Modifier.fillMaxWidth().statusBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                if (page.isNotEmpty() && page != "onboarding") {
-                    IconButton(onClick = { page = "" }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Back to Home"))
+    // Return to Today if currently viewing a disabled optional module.
+    LaunchedEffect(revision, currentRoute) {
+        if (onboardingComplete && !AppRoute.isAccessible(currentRoute, enabled)) {
+            routeKey = AppRoute.Today.key
+        }
+    }
+
+    BackHandler(currentRoute != AppRoute.Today && currentRoute != AppRoute.Onboarding) {
+        routeKey = if (currentRoute.isTopLevelTab) AppRoute.Today.key else AppRoute.Modules.key
+    }
+
+    val showChrome = currentRoute != AppRoute.Onboarding
+    val showBottomBar = showChrome && currentRoute.isTopLevelTab
+
+    Scaffold(
+        containerColor = Night,
+        topBar = {
+            Surface(color = Night) {
+                Row(
+                    Modifier.fillMaxWidth().statusBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (showChrome && !currentRoute.isTopLevelTab) {
+                        IconButton(onClick = { routeKey = AppRoute.Today.key }) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = tr("Back to Home")
+                            )
+                        }
+                    }
+                    if (currentRoute == AppRoute.Today || currentRoute == AppRoute.Onboarding) {
+                        Text(
+                            "Progress",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            " 1%",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Ice,
+                            fontWeight = FontWeight.Bold
+                        )
+                    } else {
+                        Text(
+                            tr(currentRoute.titleKey),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (showBottomBar) {
+                        IconButton(onClick = { navigateTo(AppRoute.Settings) }) {
+                            Icon(Icons.Rounded.Settings, contentDescription = tr("Settings"))
+                        }
                     }
                 }
-                Text(if (page.isNotEmpty() && page != "onboarding") tr(sectionTitles[page] ?: "Progress 1%")
-                     else "Progress", style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold)
-                if (page.isEmpty() || page == "onboarding") {
-                    Text(" 1%", style = MaterialTheme.typography.titleLarge, color = Ice,
-                        fontWeight = FontWeight.Bold)
+            }
+        },
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar(containerColor = Glass, tonalElevation = 0.dp) {
+                    NavigationBarItem(
+                        selected = currentRoute is AppRoute.Today,
+                        onClick = { navigateTo(AppRoute.Today) },
+                        icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+                        label = { Text(tr("Today")) }
+                    )
+                    NavigationBarItem(
+                        selected = currentRoute is AppRoute.Progress,
+                        onClick = { navigateTo(AppRoute.Progress()) },
+                        icon = { Icon(Icons.Rounded.BarChart, contentDescription = null) },
+                        label = { Text(tr("Progress")) }
+                    )
+                    NavigationBarItem(
+                        selected = currentRoute is AppRoute.Modules,
+                        onClick = { navigateTo(AppRoute.Modules) },
+                        icon = { Icon(Icons.Rounded.GridView, contentDescription = null) },
+                        label = { Text(tr("Modules")) }
+                    )
                 }
-                Spacer(Modifier.weight(1f))
-                if (page.isEmpty()) IconButton(onClick = { page = "settings" }) {
-                    Icon(Icons.Rounded.Settings, contentDescription = tr("Settings"))
+            }
+        },
+        floatingActionButton = {
+            if (showBottomBar) {
+                FloatingActionButton(
+                    onClick = { showQuickAdd = true },
+                    containerColor = Ice,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = tr("Quick add"))
                 }
             }
         }
-    }) { padding ->
+    ) { padding ->
         Box(Modifier.fillMaxSize().background(Night).padding(padding)) {
             if (snapshot == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = Ice, modifier = Modifier.size(28.dp))
                 }
-            } else AnimatedContent(
-                targetState = page,
-                transitionSpec = {
-                    if (reduceMotion) {
-                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    } else {
-                        val opening = targetState.isNotEmpty()
-                        val enter = slideInHorizontally(
-                            animationSpec = tween(300, easing = FastOutSlowInEasing)
-                        ) { full -> if (opening) full / 10 else -full / 10 } + fadeIn(tween(220))
-                        val exit = slideOutHorizontally(
-                            animationSpec = tween(220, easing = FastOutSlowInEasing)
-                        ) { full -> if (opening) -full / 14 else full / 14 } + fadeOut(tween(170))
-                        enter togetherWith exit
+            } else {
+                AnimatedContent(
+                    targetState = currentRoute,
+                    transitionSpec = {
+                        if (reduceMotion) {
+                            fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                        } else {
+                            fadeIn(tween(180)) togetherWith fadeOut(tween(140))
+                        }
+                    },
+                    label = "app-route"
+                ) { selected ->
+                    when (selected) {
+                        AppRoute.Onboarding -> FirstRunTutorial(store = store, onFinish = {
+                            store.setSetting("onboarding_complete", "true")
+                            routeKey = AppRoute.Today.key
+                        })
+                        AppRoute.Settings -> SettingsScreen(
+                            store = store,
+                            onBack = { routeKey = AppRoute.Today.key },
+                            onReplayTutorial = { routeKey = AppRoute.Onboarding.key }
+                        )
+                        is AppRoute.Progress -> ProgressHubScreen(
+                            store = store,
+                            snapshot = snapshot,
+                            isEnabled = enabled,
+                            initialTab = selected.initialTab,
+                            onOpenRoute = navigateTo
+                        )
+                        AppRoute.Modules -> ModulesScreen(
+                            store = store,
+                            snapshot = snapshot,
+                            isEnabled = enabled,
+                            onOpen = navigateTo
+                        )
+                        AppRoute.Track -> TrackScreen(
+                            store = store,
+                            snapshot = snapshot,
+                            onChallenges = { navigateTo(AppRoute.Progress(ProgressTab.CHALLENGES)) },
+                            showChallenges = enabled("challenges")
+                        )
+                        AppRoute.Wardrobe -> WardrobeScreen(store, snapshot)
+                        AppRoute.Food -> FoodScreen(store, snapshot, openLegacy)
+                        AppRoute.School -> SchoolScreen(store, snapshot)
+                        AppRoute.Money -> FinanceScreen(store, snapshot)
+                        AppRoute.Tasks -> TasksScreen(
+                            store = store,
+                            snapshot = snapshot,
+                            focusTaskId = requestedTaskId,
+                            onTaskFocusHandled = { requestedTaskId = null }
+                        )
+                        AppRoute.Gym -> GymScreen(
+                            store = store,
+                            snapshot = snapshot,
+                            onBack = { routeKey = AppRoute.Today.key },
+                            onOpen = openLegacy
+                        )
+                        AppRoute.Sleep -> SleepScreen(store, snapshot)
+                        AppRoute.Social -> SocialScreen(store)
+                        AppRoute.Culture -> CultureScreen(store)
+                        AppRoute.Today -> TodayScreen(
+                            store = store,
+                            snapshot = snapshot,
+                            isEnabled = enabled,
+                            onOpen = openLegacy
+                        )
                     }
-                },
-                label = "open-section"
-            ) { selected ->
-                when (selected) {
-                    "onboarding" -> FirstRunTutorial(store = store, onFinish = {
-                        store.setSetting("onboarding_complete", "true")
-                        page = ""
-                    })
-                    "settings" -> SettingsScreen(store, onBack = { page = "" },
-                        onReplayTutorial = { page = "onboarding" })
-                    "track" -> TrackScreen(store, snapshot,
-                        onChallenges = { if (enabled("challenges")) page = "challenges" },
-                        showChallenges = enabled("challenges"))
-                    "wardrobe" -> WardrobeScreen(store, snapshot)
-                    "food" -> FoodScreen(store, snapshot, openDestination)
-                    "school" -> SchoolScreen(store, snapshot)
-                    "money" -> FinanceScreen(store, snapshot)
-                    "challenges" -> ChallengesScreen(store, snapshot, onBack = { page = "" })
-                    "tasks" -> TasksScreen(
-                        store = store,
-                        snapshot = snapshot,
-                        focusTaskId = requestedTaskId,
-                        onTaskFocusHandled = { requestedTaskId = null },
-                    )
-                    "calendar" -> CalendarScreen(store, snapshot)
-                    "gym" -> GymScreen(store, snapshot, onBack = { page = "" }, onOpen = openDestination)
-                    "sleep" -> SleepScreen(store, snapshot)
-                    "social" -> SocialScreen(store)
-                    "culture" -> CultureScreen(store)
-                    "summary" -> SummaryScreen(store, snapshot,
-                        showSchool = enabled("school"), showWardrobe = enabled("wardrobe"),
-                        showMoney = enabled("money"), showChallenges = enabled("challenges"),
-                        showOutfits = enabled("outfits"), onBack = { page = "" })
-                    else -> TodayScreen(store = store, snapshot = snapshot, isEnabled = enabled,
-                        onOpen = openDestination)
                 }
             }
         }
+    }
+
+    if (showQuickAdd && showBottomBar) {
+        QuickAddSheet(
+            enabled = enabled,
+            onSelect = navigateTo,
+            onDismiss = { showQuickAdd = false }
+        )
     }
 }

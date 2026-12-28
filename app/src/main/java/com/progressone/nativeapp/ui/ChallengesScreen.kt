@@ -18,23 +18,36 @@ import com.progressone.nativeapp.data.Metrics
 import org.json.JSONObject
 import java.time.LocalDate
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+
+private fun challengeIconFor(category: String): ImageVector = when (category) {
+    "Learning" -> Icons.Rounded.School
+    "Health" -> Icons.Rounded.FitnessCenter
+    "Finance" -> Icons.Rounded.AccountBalanceWallet
+    "Creative" -> Icons.Rounded.Brush
+    else -> Icons.Rounded.Flag
+}
+
 private data class ChallengeIdea(val name: String, val description: String,
                                  val days: Int, val goal: Int, val category: String, val emoji: String)
 
 private val ideas = listOf(
-    ChallengeIdea("Read for 7 days", "Read something meaningful each day, even for a short time.", 7, 7, "Learning", "📖"),
-    ChallengeIdea("Move every day", "Get some movement on each of the next 14 days.", 14, 14, "Health", "🚶"),
-    ChallengeIdea("Study with intention", "Do a focused study session on 10 separate days.", 14, 10, "Learning", "🧠"),
-    ChallengeIdea("Mindful spending", "Review spending for 7 days without judging yourself.", 7, 7, "Finance", "🌱"),
-    ChallengeIdea("One small improvement", "Choose one positive action for the next 30 days.", 30, 30, "Personal", "✨"),
-    ChallengeIdea("10-minute reading", "Read at least ten minutes on each of seven days.", 7, 7, "Learning", "📚"),
-    ChallengeIdea("Daily journal", "Write a short reflection on ten of the next fourteen days.", 14, 10, "Personal", "📓"),
-    ChallengeIdea("Walk outside", "Take an outdoor walk on ten separate days.", 14, 10, "Health", "🌿"),
-    ChallengeIdea("Declutter a little", "Tidy one small area each day for a week.", 7, 7, "Personal", "🧺"),
-    ChallengeIdea("Practice a skill", "Spend time deliberately practising something for two weeks.", 14, 10, "Learning", "🎯"),
-    ChallengeIdea("Screen-free evening", "Take five evenings without scrolling before bed.", 7, 5, "Health", "🌙"),
-    ChallengeIdea("Create for 10 days", "Draw, write, compose or make something small.", 14, 10, "Creative", "🎨"),
-    ChallengeIdea("Save a little", "Record a money-saving action on ten days.", 14, 10, "Finance", "💰")
+    ChallengeIdea("Read for 7 days", "Read something meaningful each day, even for a short time.", 7, 7, "Learning", ""),
+    ChallengeIdea("Move every day", "Get some movement on each of the next 14 days.", 14, 14, "Health", ""),
+    ChallengeIdea("Study with intention", "Do a focused study session on 10 separate days.", 14, 10, "Learning", ""),
+    ChallengeIdea("Mindful spending", "Review spending for 7 days without judging yourself.", 7, 7, "Finance", ""),
+    ChallengeIdea("One small improvement", "Choose one positive action for the next 30 days.", 30, 30, "Personal", ""),
+    ChallengeIdea("10-minute reading", "Read at least ten minutes on each of seven days.", 7, 7, "Learning", ""),
+    ChallengeIdea("Daily journal", "Write a short reflection on ten of the next fourteen days.", 14, 10, "Personal", ""),
+    ChallengeIdea("Walk outside", "Take an outdoor walk on ten separate days.", 14, 10, "Health", ""),
+    ChallengeIdea("Declutter a little", "Tidy one small area each day for a week.", 7, 7, "Personal", ""),
+    ChallengeIdea("Practice a skill", "Spend time deliberately practising something for two weeks.", 14, 10, "Learning", ""),
+    ChallengeIdea("Screen-free evening", "Take five evenings without scrolling before bed.", 7, 5, "Health", ""),
+    ChallengeIdea("Create for 10 days", "Draw, write, compose or make something small.", 14, 10, "Creative", ""),
+    ChallengeIdea("Save a little", "Record a money-saving action on ten days.", 14, 10, "Finance", "")
 )
 
 @Composable
@@ -84,7 +97,15 @@ fun ChallengesScreen(store: LocalStore, snapshot: AppSnapshot, onBack: () -> Uni
                     val joined = snapshot.challenges.any { it.str("title") == idea.name && !it.optBoolean("finished") }
                     FrostCard(Modifier.fillMaxWidth()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(idea.emoji, style = MaterialTheme.typography.headlineSmall)
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(RadiusSm))
+                                    .background(GlassLight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(challengeIconFor(idea.category), contentDescription = null, tint = Ice, modifier = Modifier.size(20.dp))
+                            }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(tr(idea.name), style = MaterialTheme.typography.titleMedium)
@@ -151,7 +172,15 @@ private fun ChallengeCard(c: JSONObject, logs: List<LocalStore.Entry>, store: Lo
     val outOfWindow = Metrics.day() < c.str("startDate") || Metrics.day() > c.str("endDate")
     FrostCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(c.str("emoji", "✦"), style = MaterialTheme.typography.headlineSmall)
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(RadiusSm))
+                    .background(GlassLight),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(challengeIconFor(c.str("category", "Personal")), contentDescription = null, tint = Ice, modifier = Modifier.size(20.dp))
+            }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(tr(c.str("title")), style = MaterialTheme.typography.titleMedium)
@@ -196,7 +225,7 @@ private fun CustomChallenge(store: LocalStore, onDismiss: () -> Unit, onCreated:
         val validTarget = target.toIntOrNull() ?: 0
         Button(onClick = {
             store.put("challenge", LocalStore.obj("title" to title.trim(), "description" to details.trim(),
-                "category" to category, "emoji" to "✦", "goal" to validTarget, "days" to validDays,
+                "category" to category, "emoji" to "", "goal" to validTarget, "days" to validDays,
                 "startDate" to Metrics.day(),
                 "endDate" to LocalDate.now().plusDays((validDays-1).toLong()).toString(),
                 "finished" to false))
