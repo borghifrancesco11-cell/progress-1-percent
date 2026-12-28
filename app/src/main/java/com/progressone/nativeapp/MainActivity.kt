@@ -101,17 +101,26 @@ fun NativeRoot(
     val enabled: (String) -> Boolean = { store.moduleEnabled(it) }
 
     var routeKey by rememberSaveable { mutableStateOf(AppRoute.Today.key) }
+    var lastTopLevelTabKey by rememberSaveable { mutableStateOf(AppRoute.Today.key) }
     val currentRoute = AppRoute.fromLegacyRoute(routeKey)
     var requestedTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var showQuickAdd by remember { mutableStateOf(false) }
 
     val navigateTo: (AppRoute) -> Unit = { target ->
         if (AppRoute.isAccessible(target, enabled)) {
+            if (currentRoute.isTopLevelTab && !target.isTopLevelTab) {
+                lastTopLevelTabKey = currentRoute.key
+            } else if (target.isTopLevelTab) {
+                lastTopLevelTabKey = target.key
+            }
             routeKey = target.key
         }
     }
     val openLegacy: (String) -> Unit = { raw ->
         navigateTo(AppRoute.fromLegacyRoute(raw))
+    }
+    val navigateBack: () -> Unit = {
+        routeKey = if (currentRoute.isTopLevelTab) AppRoute.Today.key else lastTopLevelTabKey
     }
 
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -149,7 +158,7 @@ fun NativeRoot(
     }
 
     BackHandler(currentRoute != AppRoute.Today && currentRoute != AppRoute.Onboarding) {
-        routeKey = if (currentRoute.isTopLevelTab) AppRoute.Today.key else AppRoute.Modules.key
+        navigateBack()
     }
 
     val showChrome = currentRoute != AppRoute.Onboarding
@@ -165,7 +174,7 @@ fun NativeRoot(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (showChrome && !currentRoute.isTopLevelTab) {
-                        IconButton(onClick = { routeKey = AppRoute.Today.key }) {
+                        IconButton(onClick = navigateBack) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = tr("Back to Home")
@@ -192,11 +201,6 @@ fun NativeRoot(
                         )
                     }
                     Spacer(Modifier.weight(1f))
-                    if (showBottomBar) {
-                        IconButton(onClick = { navigateTo(AppRoute.Settings) }) {
-                            Icon(Icons.Rounded.Settings, contentDescription = tr("Settings"))
-                        }
-                    }
                 }
             }
         },
@@ -216,10 +220,10 @@ fun NativeRoot(
                         label = { Text(tr("Progress")) }
                     )
                     NavigationBarItem(
-                        selected = currentRoute is AppRoute.Modules,
-                        onClick = { navigateTo(AppRoute.Modules) },
-                        icon = { Icon(Icons.Rounded.GridView, contentDescription = null) },
-                        label = { Text(tr("Modules")) }
+                        selected = currentRoute is AppRoute.Settings,
+                        onClick = { navigateTo(AppRoute.Settings) },
+                        icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+                        label = { Text(tr("Settings")) }
                     )
                 }
             }
@@ -299,6 +303,7 @@ fun NativeRoot(
                             onOpen = openLegacy
                         )
                         AppRoute.Sleep -> SleepScreen(store, snapshot)
+                        AppRoute.Lookmax -> LookmaxScreen(store, snapshot, openLegacy)
                         AppRoute.Social -> SocialScreen(store)
                         AppRoute.Culture -> CultureScreen(store)
                         AppRoute.Today -> TodayScreen(

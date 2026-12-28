@@ -1,8 +1,7 @@
 package com.progressone.nativeapp.ui.today
 
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -10,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.progressone.nativeapp.data.ProgressBreakdown
 import com.progressone.nativeapp.ui.*
@@ -21,13 +21,14 @@ private val moduleDisplayNames = mapOf(
     "food" to "Food",
     "gym" to "Gym",
     "sleep" to "Sleep",
+    "lookmax" to "Care & Look",
     "challenges" to "Challenges",
     "social" to "Social",
     "school" to "School",
     "money" to "Money",
 )
 
-/** Block 1 of Home: hero score ring, display numeral, streak and tap-to-expand module weights. */
+/** Slim Block 1 of Home: single-numeral 76dp score ring, inline summary & tap-to-expand weights. */
 @Composable
 internal fun TodayHeroCard(
     dailyBreakdown: ProgressBreakdown,
@@ -51,20 +52,19 @@ internal fun TodayHeroCard(
     }
 
     FrostCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(enabled = dailyBreakdown.moduleScores.isNotEmpty()) {
-                showBreakdown = !showBreakdown
-            },
-        highlighted = true
+        modifier = modifier.fillMaxWidth(),
+        highlighted = true,
+        onClick = if (dailyBreakdown.moduleScores.isNotEmpty()) {
+            { showBreakdown = !showBreakdown }
+        } else null
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SpaceMd),
             modifier = Modifier.fillMaxWidth()
         ) {
-            ProgressRing(animatedScore / 100f, Modifier.size(96.dp), sizeDp = 96.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            ProgressRing(animatedScore / 100f, Modifier.size(76.dp), sizeDp = 76.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Eyebrow(
                     if (dailyBreakdown.moduleScores.isEmpty()) "TODAY'S SCORE"
                     else if (showBreakdown) "TODAY'S SCORE · HIDE WEIGHTS"
@@ -72,17 +72,25 @@ internal fun TodayHeroCard(
                     Ice
                 )
                 Text(
-                    "$animatedScore",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
                     if (contributions.isEmpty()) tr("Log one action to start today's score")
                     else contributions.joinToString(" · ") { "${tr(it.first)} ${it.second}" },
                     color = Mist,
                     style = MaterialTheme.typography.bodySmall,
-                    maxLines = 2
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(SpaceMd),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    InlineStat(
+                        label = tr("GOALS"),
+                        value = if (goalsTodayTotal == 0) "—" else "$goalsTodayDone/$goalsTodayTotal"
+                    )
+                    InlineStat(label = tr("TASKS"), value = "$todayTasksLeft")
+                    InlineStat(label = tr("STREAK"), value = "${dailyStreak}${tr("d")}")
+                }
             }
         }
         if (showBreakdown && dailyBreakdown.moduleScores.isNotEmpty()) {
@@ -113,24 +121,16 @@ internal fun TodayHeroCard(
                     }
             }
         }
-        Spacer(Modifier.height(SpaceSm))
-        HorizontalDivider(color = OutlineSubtle)
-        Spacer(Modifier.height(SpaceSm))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            CompactMetric(
-                label = tr("GOALS"),
-                value = if (goalsTodayTotal == 0) "—" else "$goalsTodayDone/$goalsTodayTotal"
-            )
-            CompactMetric(label = tr("TASKS"), value = "$todayTasksLeft")
-            CompactMetric(label = tr("STREAK"), value = "${dailyStreak}${tr("d")}")
-        }
     }
 }
 
 @Composable
-private fun CompactMetric(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+private fun InlineStat(label: String, value: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = Mist)
-        Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+        Text(value, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onBackground)
     }
 }

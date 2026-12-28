@@ -29,6 +29,7 @@ sealed class AppRoute(val key: String, val moduleId: String? = null) {
     data object Food : AppRoute("food", "food")
     data object Gym : AppRoute("gym", "gym")
     data object Sleep : AppRoute("sleep", "sleep")
+    data object Lookmax : AppRoute("lookmax", "lookmax")
     data object Social : AppRoute("social", "social")
     data object School : AppRoute("school", "school")
     data object Culture : AppRoute("culture", "culture")
@@ -36,7 +37,7 @@ sealed class AppRoute(val key: String, val moduleId: String? = null) {
     data object Wardrobe : AppRoute("wardrobe", "wardrobe")
 
     val isTopLevelTab: Boolean
-        get() = this is Today || this is Progress || this is Modules
+        get() = this is Today || this is Progress || this is Settings
 
     val titleKey: String
         get() = when (this) {
@@ -50,6 +51,7 @@ sealed class AppRoute(val key: String, val moduleId: String? = null) {
             Food -> "Food"
             Gym -> "Gym"
             Sleep -> "Sleep"
+            Lookmax -> "Care & Look"
             Social -> "Social monitor"
             School -> "School"
             Culture -> "Culture"
@@ -60,11 +62,10 @@ sealed class AppRoute(val key: String, val moduleId: String? = null) {
     companion object {
         /** Maps legacy string routes (widget, notifications, Coach, saved state) to typed routes. */
         fun fromLegacyRoute(raw: String?): AppRoute = when (raw?.trim()?.lowercase()) {
-            null, "", "today", "home" -> Today
+            null, "", "today", "home", "modules" -> Today
             "progress", "calendar" -> Progress(ProgressTab.CALENDAR)
             "summary" -> Progress(ProgressTab.SUMMARY)
             "challenges" -> Progress(ProgressTab.CHALLENGES)
-            "modules" -> Modules
             "onboarding" -> Onboarding
             "settings" -> Settings
             "track", "tracker" -> Track
@@ -72,6 +73,7 @@ sealed class AppRoute(val key: String, val moduleId: String? = null) {
             "food" -> Food
             "gym" -> Gym
             "sleep" -> Sleep
+            "lookmax", "lookmaxing", "care", "grooming" -> Lookmax
             "social" -> Social
             "school" -> School
             "culture" -> Culture
@@ -104,6 +106,7 @@ object QuickAddCatalog {
             QuickAddItem("food", "Log meal", "Photo AI, Italian catalog or barcode", AppRoute.Food, Icons.Rounded.Restaurant),
             QuickAddItem("gym", "Log workout", "Photo OCR, plan or live session", AppRoute.Gym, Icons.Rounded.FitnessCenter),
             QuickAddItem("sleep", "Log sleep", "Hours, quality and watch sync", AppRoute.Sleep, Icons.Rounded.Bedtime),
+            QuickAddItem("lookmax", "Daily care check-in", "AM/PM grooming, skincare & posture", AppRoute.Lookmax, Icons.Rounded.Spa),
             QuickAddItem("tasks", "Add task", "To-do with date and reminder", AppRoute.Tasks, Icons.Rounded.Checklist),
             QuickAddItem("money", "Add expense", "Track budget and cashflow", AppRoute.Money, Icons.Rounded.AccountBalanceWallet),
             QuickAddItem("school", "Add grade or exam", "Weighted average and dates", AppRoute.School, Icons.Rounded.School),
