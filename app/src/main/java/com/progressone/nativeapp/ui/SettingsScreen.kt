@@ -30,6 +30,7 @@ import com.progressone.nativeapp.ai.AiClient
 import com.progressone.nativeapp.ai.AiSettings
 import com.progressone.nativeapp.data.AutoBackupScheduler
 import com.progressone.nativeapp.data.HealthConnectSync
+import com.progressone.nativeapp.data.HealthDataType
 import com.progressone.nativeapp.data.InputValidation
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.ModulePreferences
@@ -110,15 +111,18 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         AutoBackupScheduler.hasValidTreePermission(ctx, autoBackupTreeUri)
     }
     val hcAvailable = remember(ctx) { HealthConnectSync.isAvailable(ctx) }
-    var hcGranted by remember { mutableStateOf(false) }
-    LaunchedEffect(hcAvailable) {
-        if (hcAvailable) hcGranted = HealthConnectSync.hasAllPermissions(ctx)
+    var hcGrantedTypes by remember { mutableStateOf<Set<HealthDataType>>(emptySet()) }
+    var hcAutoSync by remember(uiRevision) {
+        mutableStateOf(store.setting("hc_auto_sync_enabled", "false") == "true")
+    }
+    LaunchedEffect(hcAvailable, uiRevision) {
+        if (hcAvailable) hcGrantedTypes = HealthConnectSync.grantedDataTypes(ctx)
     }
     val hcPermissionLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { granted ->
-        hcGranted = granted.containsAll(HealthConnectSync.REQUIRED_PERMISSIONS)
-        if (hcGranted) {
+        hcGrantedTypes = HealthDataType.entries.filterTo(linkedSetOf()) { it.permission in granted }
+        if (hcGrantedTypes.isNotEmpty()) {
             scope.launch {
                 busy = true
                 val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(ctx, store) }
@@ -571,15 +575,25 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("HEALTH CONNECT", Mint)
                 Text(
-                    tr("Optionally import sleep nights, workouts and today's steps from Health Connect."),
+                    tr("Read-only smartwatch bridge (Pixel Watch, Galaxy Watch, Garmin, Amazfit, Fitbit via Health Connect)."),
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist
                 )
                 val lastSync = remember(uiRevision) { store.setting("hc_last_sync", "") }
                 val todaySteps = remember(uiRevision) { store.setting("hc_today_steps", "0") }
+                val todayActiveKcal = remember(uiRevision) { store.setting("hc_today_active_kcal", "0") }
+                val latestRhr = remember(uiRevision) { store.setting("hc_latest_rhr", "") }
+                val latestHrv = remember(uiRevision) { store.setting("hc_latest_hrv", "") }
                 if (lastSync.isNotBlank()) {
+                    val summaryParts = buildList {
+                        add("${tr("Last sync")}: $lastSync")
+                        add("$todaySteps ${tr("steps")}")
+                        if ((todayActiveKcal.toIntOrNull() ?: 0) > 0) add("$todayActiveKcal kcal")
+                        if (latestRhr.isNotBlank()) add("RHR $latestRhr bpm")
+                        if (latestHrv.isNotBlank()) add("HRV $latestHrv ms")
+                    }
                     Text(
-                        "${tr("Last sync")}: $lastSync · $todaySteps ${tr("steps")}",
+                        summaryParts.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = Mint
                     )
@@ -591,27 +605,92 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                         color = Mist
                     )
                 } else {
-                    OutlinedButton(
-                        onClick = {
-                            if (hcGranted) {
-                                scope.launch {
-                                    busy = true
-                                    val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(ctx, store) }
-                                    busy = false
-                                    res.onSuccess { r ->
-                                        message = trf("Synced: %d sleep, %d workouts, %d steps", r.sleepImported, r.workoutsImported, r.todaySteps.toInt())
-                                    }.onFailure { message = it.localizedMessage ?: tr("Health Connect sync failed") }
+                    Text(
+                        trf("%d / %d data permissions granted", hcGrantedTypes.size, HealthDataType.entries.size),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Mist
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(SpaceSm)) {
+                        items(HealthDataType.entries.size) { index ->
+                            val type = HealthDataType.entries[index]
+                            val granted = type in hcGrantedTypes
+                            Surface(
+                                shape = RoundedCornerShape(RadiusSm),
+                                color = if (granted) Mint.copy(alpha = 0.16f) else GlassLight
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (granted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                        contentDescription = null,
+                                        tint = if (granted) Mint else Mist,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        tr(type.label),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (granted) Mint else Mist
+                                    )
                                 }
-                            } else {
-                                hcPermissionLauncher.launch(HealthConnectSync.REQUIRED_PERMISSIONS)
                             }
-                        },
-                        enabled = !busy,
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tr("Periodic watch sync (6h)"), style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                tr("Runs in the background via Android JobScheduler."),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Mist
+                            )
+                        }
+                        Switch(
+                            checked = hcAutoSync,
+                            onCheckedChange = { on ->
+                                hcAutoSync = on
+                                store.setSetting("hc_auto_sync_enabled", on.toString())
+                                HealthConnectSync.reschedule(ctx, store)
+                            }
+                        )
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(SpaceSm),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(tr("Sync Health Connect"))
+                        OutlinedButton(
+                            onClick = {
+                                if (hcGrantedTypes.isNotEmpty()) {
+                                    scope.launch {
+                                        busy = true
+                                        val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(ctx, store) }
+                                        busy = false
+                                        res.onSuccess { r ->
+                                            message = trf("Synced: %d sleep, %d workouts, %d steps", r.sleepImported, r.workoutsImported, r.todaySteps.toInt())
+                                        }.onFailure { message = it.localizedMessage ?: tr("Health Connect sync failed") }
+                                    }
+                                } else {
+                                    hcPermissionLauncher.launch(HealthConnectSync.ALL_PERMISSIONS)
+                                }
+                            },
+                            enabled = !busy,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        ) {
+                            Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(tr(if (hcGrantedTypes.isNotEmpty()) "Sync Health Connect" else "Grant permissions"))
+                        }
+                        if (hcGrantedTypes.isNotEmpty() && hcGrantedTypes.size < HealthDataType.entries.size) {
+                            OutlinedButton(
+                                onClick = { hcPermissionLauncher.launch(HealthConnectSync.ALL_PERMISSIONS) },
+                                enabled = !busy,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Text(tr("Permissions"))
+                            }
+                        }
                     }
                 }
             }

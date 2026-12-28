@@ -29,6 +29,8 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -373,10 +375,14 @@ internal fun GymSession(
         item {
             Button(
                 onClick = {
+                    val durationMin = (elapsedSeconds / 60).coerceAtLeast(1)
+                    val startTimeStr = LocalTime.now().minusMinutes(durationMin.toLong())
+                        .format(DateTimeFormatter.ofPattern("HH:mm", Locale.US))
                     val record = LocalStore.obj(
                         "name" to templateName,
                         "date" to LocalDate.now().toString(),
-                        "duration" to (elapsedSeconds / 60).coerceAtLeast(1),
+                        "startTime" to startTimeStr,
+                        "duration" to durationMin,
                         "exercises" to JSONArray().apply {
                             exercises.forEach { exercise ->
                                 put(JSONObject().apply {

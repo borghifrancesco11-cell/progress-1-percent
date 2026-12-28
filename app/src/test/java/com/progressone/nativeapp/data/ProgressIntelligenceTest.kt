@@ -443,4 +443,25 @@ class ProgressIntelligenceTest {
         assertEquals("gym", gymWithoutSleepData.actionRoute)
         assertFalse(gymWithoutSleepData.message.contains("sleep supports", ignoreCase = true))
     }
+
+    @Test
+    fun biometricsAdjustRecoveryScoreAndCoachRecommendation() {
+        val moderateSleep = JSONObject()
+            .put("id", "sleep-bio")
+            .put("date", "2026-11-05")
+            .put("minutes", 360)
+            .put("quality", 2)
+        // Base sleep score = (6/8)*70 + (2/5)*30 = 52.5 + 12 = 64
+        val stressedBiometrics = listOf(
+            JSONObject().put("id", "bio-rhr").put("date", "2026-11-05").put("kind", "rhr").put("value", 80.0),
+            JSONObject().put("id", "bio-hrv").put("date", "2026-11-05").put("kind", "hrv").put("value", 25.0),
+        )
+        val snap = snapshot(sleeps = listOf(moderateSleep)).copy(biometrics = stressedBiometrics)
+        val daily = DailyProgressEngine.forDate(snap, setOf("sleep", "gym"), "2026-11-05", 8.0)
+        // 64 - 12 = 52 (< 55 triggers low recovery guidance)
+        assertEquals(52, daily.moduleScores["sleep"])
+        val gymCoach = LocalCoachEngine.gym(snap, setOf("sleep", "gym"), 8.0, "2026-11-05")
+        assertEquals(CoachTone.RECOVERY, gymCoach.tone)
+        assertEquals("LOW RECOVERY", gymCoach.eyebrow)
+    }
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.progressone.nativeapp.data.GymDefaults
 import com.progressone.nativeapp.data.GymWorkoutOcr
+import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.LocalCoachEngine
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.enabledModuleIds
@@ -38,6 +39,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -216,6 +219,28 @@ internal fun GymOverview(
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
+                        val hcSync = store.setting("hc_last_sync", "")
+                        if (hcSync.isNotBlank()) {
+                            val steps = store.setting("hc_today_steps", "0").toLongOrNull() ?: 0L
+                            val kcal = store.setting("hc_today_active_kcal", "0").toIntOrNull() ?: 0
+                            val extras = buildList {
+                                if (steps > 0L) add("$steps ${tr("steps")}")
+                                if (kcal > 0) add("$kcal kcal")
+                            }.joinToString(" · ")
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Rounded.Watch, contentDescription = null, tint = Mint, modifier = Modifier.size(13.dp))
+                                Text(
+                                    text = if (extras.isNotBlank()) "${tr("Watch sync")}: $hcSync · $extras"
+                                    else "${tr("Watch sync")}: $hcSync",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Mint,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
                     ProgressRing(workoutDays / 7f, Modifier.size(84.dp), caption = "week", sizeDp = 84.dp)
                 }
@@ -429,10 +454,29 @@ internal fun GymOverview(
                                                 )
                                             }
                                         }
+                                        if (HealthConnectSync.isWatchEntry(workout)) {
+                                            Spacer(Modifier.width(6.dp))
+                                            Surface(shape = RoundedCornerShape(RadiusSm), color = Ice.copy(alpha = 0.16f)) {
+                                                Row(
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                                ) {
+                                                    Icon(Icons.Rounded.Watch, contentDescription = null, tint = Ice, modifier = Modifier.size(11.dp))
+                                                    Text(tr("From watch"), style = MaterialTheme.typography.labelSmall, color = Ice)
+                                                }
+                                            }
+                                        }
                                     }
                                     val volSuffix = if (vol > 0) " · $vol kg" else ""
+                                    val distSuffix = workout.optDouble("distanceKm", 0.0)
+                                        .takeIf { it.isFinite() && it > 0.0 }
+                                        ?.let { " · %.2f km".format(Locale.US, it) }.orEmpty()
+                                    val kcalSuffix = workout.optDouble("activeKcal", 0.0)
+                                        .takeIf { it.isFinite() && it > 0.0 }
+                                        ?.let { " · ${it.roundToInt()} kcal" }.orEmpty()
                                     Text(
-                                        "${formatWorkoutDate(workout.optString("date"))} · ${workout.optInt("duration", 0)} min$volSuffix",
+                                        "${formatWorkoutDate(workout.optString("date"))} · ${workout.optInt("duration", 0)} min$volSuffix$distSuffix$kcalSuffix",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = Mist
                                     )
@@ -615,9 +659,12 @@ internal fun GymOverview(
             FormField("Notes (optional — e.g. 5 km run, PR, machine load)", photoDraftNotes, { photoDraftNotes = it.take(160) })
             Button(
                 onClick = {
+                    val startTimeStr = LocalTime.now().minusMinutes(photoDraftDuration.toLong())
+                        .format(DateTimeFormatter.ofPattern("HH:mm", Locale.US))
                     val record = LocalStore.obj(
                         "name" to photoDraftName.trim().ifBlank { "Photo Workout" },
                         "date" to todayIso,
+                        "startTime" to startTimeStr,
                         "duration" to photoDraftDuration,
                         "exercises" to JSONArray()
                     ).apply {
@@ -653,9 +700,27 @@ internal fun GymOverview(
                 )
             }
             val vol = workoutVolume(workout).roundToInt()
+            val distSuffix = workout.optDouble("distanceKm", 0.0)
+                .takeIf { it.isFinite() && it > 0.0 }
+                ?.let { " · %.2f km".format(Locale.US, it) }.orEmpty()
+            val kcalSuffix = workout.optDouble("activeKcal", 0.0)
+                .takeIf { it.isFinite() && it > 0.0 }
+                ?.let { " · ${it.roundToInt()} kcal" }.orEmpty()
+            if (HealthConnectSync.isWatchEntry(workout)) {
+                Surface(shape = RoundedCornerShape(RadiusSm), color = Ice.copy(alpha = 0.16f)) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(Icons.Rounded.Watch, contentDescription = null, tint = Ice, modifier = Modifier.size(14.dp))
+                        Text(tr("From watch"), style = MaterialTheme.typography.labelSmall, color = Ice)
+                    }
+                }
+            }
             Text(
                 "${formatWorkoutDate(workout.optString("date"))} · ${workout.optInt("duration", 0)} min" +
-                    if (vol > 0) " · $vol kg ${tr("volume")}" else "",
+                    (if (vol > 0) " · $vol kg ${tr("volume")}" else "") + distSuffix + kcalSuffix,
                 color = Mint,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold

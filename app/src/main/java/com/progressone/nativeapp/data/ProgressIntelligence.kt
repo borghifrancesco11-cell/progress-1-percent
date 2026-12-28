@@ -130,7 +130,9 @@ object DailyProgressEngine {
         val sleepEntry = if (sleepEnabled) {
             snapshot.sleeps.firstOrNull { it.optString("date") == date }
         } else null
-        val sleepScore = sleepEntry?.let { SleepUtils.score(it, sleepTargetHours) }
+        val sleepScore = if (sleepEntry != null) {
+            adjustedSleepScore(snapshot, date, sleepTargetHours)
+        } else null
         if (sleepEnabled && sleepEntry != null) {
             scores["sleep"] = sleepScore ?: 0
             actions += 1
@@ -415,6 +417,22 @@ private fun moneyScore(snapshot: AppSnapshot, month: String): Int? {
     }
 }
 
+private fun adjustedSleepScore(
+    snapshot: AppSnapshot,
+    date: String,
+    sleepTargetHours: Double,
+): Int? {
+    val sleep = snapshot.sleeps.firstOrNull { it.optString("date") == date } ?: return null
+    val base = SleepUtils.score(sleep, sleepTargetHours)
+    val rhr = snapshot.biometrics.lastOrNull {
+        it.optString("date") == date && it.optString("kind") == "rhr"
+    }?.optDouble("value")?.takeIf { it.isFinite() && it > 0.0 }
+    val hrv = snapshot.biometrics.lastOrNull {
+        it.optString("date") == date && it.optString("kind") == "hrv"
+    }?.optDouble("value")?.takeIf { it.isFinite() && it > 0.0 }
+    return HealthConnectMapper.adjustRecoveryScore(base, rhr, hrv)
+}
+
 /** Fixed route order keeps coaching deterministic even when the enabled set is unordered. */
 private val COACH_CORE_ROUTE_PRIORITY = listOf("track", "tasks", "calendar")
 private val COACH_OPTIONAL_ROUTE_PRIORITY = listOf(
@@ -453,10 +471,9 @@ object LocalCoachEngine {
                 TaskHistory.dueDate(it)?.toString() == date && !it.optBoolean("done")
             }
         } else 0
-        val sleep = if ("sleep" in enabledModules) {
-            snapshot.sleeps.firstOrNull { it.optString("date") == date }
-        } else null
-        val sleepScore = sleep?.let { SleepUtils.score(it, sleepTargetHours) } ?: 100
+        val sleepScore = if ("sleep" in enabledModules) {
+            adjustedSleepScore(snapshot, date, sleepTargetHours) ?: 100
+        } else 100
         val trained = "gym" in enabledModules && snapshot.gymWorkouts.any {
             it.optString("date") == date
         }
@@ -556,8 +573,7 @@ object LocalCoachEngine {
         val kcal = known.sumOf { it.optDouble("kcal", 0.0) }
         val protein = known.sumOf { it.optDouble("protein", 0.0) }
         val recovery = if ("sleep" in enabledModules) {
-            snapshot.sleeps.firstOrNull { it.optString("date") == date }
-                ?.let { SleepUtils.score(it, sleepTargetHours) }
+            adjustedSleepScore(snapshot, date, sleepTargetHours)
         } else null
 
         return when {
@@ -622,7 +638,7 @@ object LocalCoachEngine {
         val sleep = if ("sleep" in enabledModules) {
             snapshot.sleeps.firstOrNull { it.optString("date") == date }
         } else null
-        val sleepScore = sleep?.let { SleepUtils.score(it, sleepTargetHours) }
+        val sleepScore = if (sleep != null) adjustedSleepScore(snapshot, date, sleepTargetHours) else null
         val trainedToday = snapshot.gymWorkouts.any { it.optString("date") == date }
         val previousDate = LocalDate.parse(date).minusDays(1).toString()
         val trainedYesterday = snapshot.gymWorkouts.any { it.optString("date") == previousDate }

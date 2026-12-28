@@ -15,6 +15,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import com.progressone.nativeapp.MainActivity
 import com.progressone.nativeapp.data.AutoBackupScheduler
+import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.Metrics
 import com.progressone.nativeapp.data.SocialBlockerService
@@ -390,6 +391,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
                     ) {
                         AutoBackupScheduler.reschedule(appContext, store)
+                        HealthConnectSync.reschedule(appContext, store)
                         SocialBlockerService.syncState(appContext, store)
                     }
                 }

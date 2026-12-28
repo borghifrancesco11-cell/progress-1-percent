@@ -24,7 +24,9 @@ data class AppSnapshot(
     val goalGrade: Double,
     val monthBudget: Double,
     /** Monthly spending budgets keyed by YYYY-MM. */
-    val budgetsByMonth: Map<String, Double> = emptyMap()
+    val budgetsByMonth: Map<String, Double> = emptyMap(),
+    /** Optional Health Connect watch biometrics (resting HR, HRV, calories, distance). */
+    val biometrics: List<JSONObject> = emptyList(),
 ) {
     companion object {
         fun load(store: LocalStore): AppSnapshot {
@@ -50,7 +52,8 @@ data class AppSnapshot(
                 logs = store.entries(),
                 goalGrade = store.setting("goalGrade", "7").toDoubleOrNull() ?: 7.0,
                 monthBudget = budgets[month] ?: 0.0,
-                budgetsByMonth = budgets
+                budgetsByMonth = budgets,
+                biometrics = store.all("biometric"),
             )
         }
 

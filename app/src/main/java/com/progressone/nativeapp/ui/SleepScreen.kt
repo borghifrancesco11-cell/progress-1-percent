@@ -19,11 +19,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.platform.LocalContext
 import androidx.health.connect.client.PermissionController
+import com.progressone.nativeapp.data.HealthConnectMapper
 import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.InputValidation
 import com.progressone.nativeapp.data.LocalStore
@@ -48,7 +50,26 @@ fun SleepScreen(
         (store.setting("sleep_target_hours", "8").toDoubleOrNull() ?: 8.0).coerceIn(4.0, 12.0)
     }
     val lastNight = remember(entries) { SleepUtils.lastNight(entries) }
-    val score = remember(entries, targetHours) { SleepUtils.score(lastNight, targetHours) }
+    val lastNightDate = lastNight?.optString("date").orEmpty()
+    val lastNightRhr = remember(snapshot.biometrics, lastNightDate) {
+        if (lastNightDate.isBlank()) null
+        else snapshot.biometrics.lastOrNull {
+            it.optString("date") == lastNightDate && it.optString("kind") == "rhr"
+        }?.optDouble("value")?.takeIf { it.isFinite() && it > 0.0 }
+    }
+    val lastNightHrv = remember(snapshot.biometrics, lastNightDate) {
+        if (lastNightDate.isBlank()) null
+        else snapshot.biometrics.lastOrNull {
+            it.optString("date") == lastNightDate && it.optString("kind") == "hrv"
+        }?.optDouble("value")?.takeIf { it.isFinite() && it > 0.0 }
+    }
+    val baseScore = remember(entries, targetHours) { SleepUtils.score(lastNight, targetHours) }
+    val score = remember(baseScore, lastNightRhr, lastNightHrv) {
+        HealthConnectMapper.adjustRecoveryScore(baseScore, lastNightRhr, lastNightHrv)
+    }
+    val hcLastSync = remember(store.revision) { store.setting("hc_last_sync", "") }
+    val latestRhrSetting = remember(store.revision) { store.setting("hc_latest_rhr", "") }
+    val latestHrvSetting = remember(store.revision) { store.setting("hc_latest_hrv", "") }
     val average7 = remember(entries) { SleepUtils.averageMinutesLastWeek(entries) }
     val averageQuality = remember(entries) { SleepUtils.averageQuality(entries) }
     var editorEntry by remember { mutableStateOf<JSONObject?>(null) }
@@ -61,7 +82,7 @@ fun SleepScreen(
     val hcPermLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { granted ->
-        if (granted.containsAll(HealthConnectSync.REQUIRED_PERMISSIONS)) {
+        if (granted.any { it in HealthConnectSync.ALL_PERMISSIONS }) {
             scope.launch {
                 val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(context, store) }
                 hcMessage = res.fold(
@@ -103,12 +124,7 @@ fun SleepScreen(
                             color = Mist
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = qualityStars(lastNight?.optInt("quality") ?: 0),
-                                color = MaterialTheme.colorScheme.tertiary,
-                                fontSize = 15.sp,
-                                letterSpacing = 1.sp
-                            )
+                            QualityStars(lastNight?.optInt("quality") ?: 0, iconSize = 15.dp)
                             Spacer(Modifier.width(8.dp))
                             Surface(color = GlassLight, shape = RoundedCornerShape(8.dp)) {
                                 Text(
@@ -153,6 +169,45 @@ fun SleepScreen(
             }
         }
 
+        if (hcLastSync.isNotBlank() || latestRhrSetting.isNotBlank() || latestHrvSetting.isNotBlank()) {
+            item {
+                FrostCard(Modifier.fillMaxWidth()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(SpaceSm)
+                    ) {
+                        Icon(Icons.Rounded.Watch, contentDescription = null, tint = Mint, modifier = Modifier.size(18.dp))
+                        Eyebrow("WATCH BIOMETRICS", Mint)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SmallStat(
+                            label = "RHR",
+                            value = lastNightRhr?.let { "${it.roundToInt()} bpm" }
+                                ?: latestRhrSetting.takeIf { it.isNotBlank() }?.let { "$it bpm" }
+                                ?: "--",
+                            modifier = Modifier.weight(1f),
+                            tint = Ice
+                        )
+                        SmallStat(
+                            label = "HRV",
+                            value = lastNightHrv?.let { "${it.roundToInt()} ms" }
+                                ?: latestHrvSetting.takeIf { it.isNotBlank() }?.let { "$it ms" }
+                                ?: "--",
+                            modifier = Modifier.weight(1f),
+                            tint = Mint
+                        )
+                    }
+                    if (hcLastSync.isNotBlank()) {
+                        Text(
+                            "${tr("Last sync")}: $hcLastSync",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Mist
+                        )
+                    }
+                }
+            }
+        }
+
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 SectionHeading("Last 7 days", "Sleep duration against your target")
@@ -185,14 +240,15 @@ fun SleepScreen(
                 OutlinedButton(
                     onClick = {
                         scope.launch {
-                            if (HealthConnectSync.hasAllPermissions(context)) {
+                            val granted = HealthConnectSync.grantedPermissions(context)
+                            if (granted.any { it in HealthConnectSync.ALL_PERMISSIONS }) {
                                 val res = withContext(Dispatchers.IO) { HealthConnectSync.syncLastDays(context, store) }
                                 hcMessage = res.fold(
                                     onSuccess = { trf("Synced: %d sleep, %d workouts, %d steps", it.sleepImported, it.workoutsImported, it.todaySteps.toInt()) },
                                     onFailure = { it.localizedMessage ?: tr("Health Connect sync failed") }
                                 )
                             } else {
-                                hcPermLauncher.launch(HealthConnectSync.REQUIRED_PERMISSIONS)
+                                hcPermLauncher.launch(HealthConnectSync.ALL_PERMISSIONS)
                             }
                         }
                     },
@@ -319,6 +375,22 @@ private fun SleepNightCard(entry: JSONObject, onEdit: () -> Unit, onDelete: () -
                         color = Ice,
                         fontWeight = FontWeight.Bold
                     )
+                    if (HealthConnectSync.isWatchEntry(entry)) {
+                        Spacer(Modifier.width(6.dp))
+                        Surface(
+                            color = Mint.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(RadiusSm)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Icon(Icons.Rounded.Watch, contentDescription = null, tint = Mint, modifier = Modifier.size(12.dp))
+                                Text(tr("From watch"), style = MaterialTheme.typography.labelSmall, color = Mint)
+                            }
+                        }
+                    }
                 }
                 Text(
                     text = "${entry.optString("bed")} → ${entry.optString("wake")}",
@@ -333,12 +405,7 @@ private fun SleepNightCard(entry: JSONObject, onEdit: () -> Unit, onDelete: () -
                     )
                 }
             }
-            Text(
-                text = qualityStars(entry.optInt("quality")),
-                color = MaterialTheme.colorScheme.tertiary,
-                fontSize = 13.sp,
-                letterSpacing = 0.5.sp
-            )
+            QualityStars(entry.optInt("quality"), iconSize = 13.dp)
             IconButton(onClick = onEdit) {
                 Icon(Icons.Rounded.Edit, contentDescription = tr("Edit night"), tint = Mist, modifier = Modifier.size(19.dp))
             }
@@ -401,15 +468,17 @@ private fun SleepEditor(
             Text(tr("Quality"), style = MaterialTheme.typography.bodySmall, color = Mist)
             Spacer(Modifier.width(10.dp))
             (1..5).forEach { star ->
-                Text(
-                    text = if (star <= quality) "★" else "☆",
-                    color = if (star <= quality) MaterialTheme.colorScheme.tertiary else Mist,
-                    fontSize = 26.sp,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .clickable { quality = star }
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                )
+                IconButton(
+                    onClick = { quality = star },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = if (star <= quality) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                        contentDescription = trf("%d of 5", star),
+                        tint = if (star <= quality) MaterialTheme.colorScheme.tertiary else Mist,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
         FormField("Note (optional)", note, { note = it.take(140) })
@@ -453,9 +522,19 @@ private fun SleepEditor(
     }
 }
 
-private fun qualityStars(quality: Int): String {
+@Composable
+private fun QualityStars(quality: Int, iconSize: Dp) {
     val q = quality.coerceIn(0, 5)
-    return "★".repeat(q) + "☆".repeat(5 - q)
+    Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
+        (1..5).forEach { star ->
+            Icon(
+                imageVector = if (star <= q) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                contentDescription = null,
+                tint = if (star <= q) MaterialTheme.colorScheme.tertiary else Mist,
+                modifier = Modifier.size(iconSize)
+            )
+        }
+    }
 }
 
 private fun formatNightDate(iso: String): String = try {

@@ -34,6 +34,7 @@ internal object LocalStoreValidation {
         "food" to listOf("name"),
         "gym_workout" to listOf("name"),
         "pdf_book" to listOf("title"),
+        "biometric" to listOf("kind"),
     )
     val REQUIRED_DATE_TYPES = mapOf(
         "transaction" to listOf("date"),
@@ -42,7 +43,8 @@ internal object LocalStoreValidation {
         "wear" to listOf("date"),
         "journal" to listOf("date"),
         "exam" to listOf("date"),
-        "gym_workout" to listOf("date")
+        "gym_workout" to listOf("date"),
+        "biometric" to listOf("date"),
     )
 
     /** Removes malformed historical rows and non-finite values in-place. */
@@ -134,6 +136,8 @@ internal object LocalStoreValidation {
             key == "ai_endpoint" -> value.trim().takeIf { it.length <= 300 }
             key == "ai_model" -> value.trim().takeIf { it.length <= 120 }
             key == "ai_api_key" -> value.takeIf { it.length <= 512 }
+            key == "hc_auto_sync_enabled" -> value.trim().lowercase(Locale.ROOT)
+                .takeIf { it in setOf("true", "false") }
             key.startsWith("budget_") -> if (value.isBlank()) null else
                 InputValidation.parseAmount(value)?.toString()
             else -> value
@@ -245,6 +249,13 @@ internal object LocalStoreValidation {
             }
             "gym_workout" -> {
                 if (!validateWorkoutSets(obj)) return null
+            }
+            "biometric" -> {
+                val kind = obj.optString("kind").trim()
+                if (kind !in HealthConnectMapper.BIOMETRIC_KINDS) return null
+                val value = readFiniteNumber(obj, "value") ?: return null
+                if (value !in 0.0..100_000.0) return null
+                obj.put("value", value)
             }
         }
 
