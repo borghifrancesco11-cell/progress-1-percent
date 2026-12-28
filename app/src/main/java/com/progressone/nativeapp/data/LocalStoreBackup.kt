@@ -1,5 +1,6 @@
 package com.progressone.nativeapp.data
 
+import com.progressone.nativeapp.ai.AiSettings
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -189,7 +190,11 @@ internal class LocalStoreBackup(private val store: LocalStore) {
         root.put("entries", logs)
         val settings = JSONObject()
         store.readableDatabase.query("settings", arrayOf("key", "value"), null, null, null, null, null).use { c ->
-            while (c.moveToNext()) settings.put(c.getString(0), c.getString(1))
+            while (c.moveToNext()) {
+                val key = c.getString(0)
+                if (key in AiSettings.BACKUP_EXCLUDED_KEYS) continue
+                settings.put(key, c.getString(1))
+            }
         }
         root.put("settings", settings)
         root.put("photos", JSONObject())
@@ -334,6 +339,7 @@ internal class LocalStoreBackup(private val store: LocalStore) {
         val keys = sourceSettings.keys()
         while (keys.hasNext()) {
             val key = keys.next()
+            if (key in AiSettings.BACKUP_EXCLUDED_KEYS) continue
             val value = sourceSettings.opt(key)
             if (value == null || value == JSONObject.NULL) continue
             LocalStoreValidation.sanitizeSetting(key, value.toString())?.let { settings[key] = it }
@@ -364,6 +370,7 @@ internal class LocalStoreBackup(private val store: LocalStore) {
 
         val settings = linkedMapOf<String, String>()
         for ((key, value) in payload.settings) {
+            if (key in AiSettings.BACKUP_EXCLUDED_KEYS) continue
             LocalStoreValidation.sanitizeSetting(key, value)?.let { settings[key] = it }
         }
         return PreparedData(entities, entries, settings)
@@ -604,6 +611,7 @@ internal class LocalStoreBackup(private val store: LocalStore) {
             store.readableDatabase.query("settings", arrayOf("key", "value"), null, null, null, null, null).use { cursor ->
                 while (cursor.moveToNext()) {
                     val key = cursor.getString(0)
+                    if (key in AiSettings.BACKUP_EXCLUDED_KEYS) continue
                     val value = LocalStoreValidation.sanitizeSetting(key, cursor.getString(1)) ?: continue
                     if (!firstSetting) out.write(",\n")
                     out.write("    ${JSONObject.quote(key)}: ${JSONObject.quote(value)}")

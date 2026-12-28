@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Public endpoints strictly require HTTPS in code (AiClient.validateEndpoint, WeatherService, FoodProductLookup).
+         base-config permits local LAN HTTP endpoints (Ollama / LM Studio) explicitly configured by the user. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -11,6 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.progressone.nativeapp.ai.AiClient
+import com.progressone.nativeapp.ai.AiContextBuilder
+import com.progressone.nativeapp.ai.AiSettings
 import com.progressone.nativeapp.data.HomeProgressEngine
 import com.progressone.nativeapp.data.HomeProgressModel
 import com.progressone.nativeapp.data.LocalCoachEngine
@@ -25,6 +28,7 @@ import com.progressone.nativeapp.ui.today.TodayHeroCard
 import com.progressone.nativeapp.ui.today.TodayQuoteSlot
 import com.progressone.nativeapp.ui.today.buildNextActions
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -105,6 +109,14 @@ fun TodayScreen(
     val nextActions = remember(snapshot, enabledIds, todayIso) {
         buildNextActions(snapshot, enabledIds, todayIso, maxItems = 3)
     }
+    val scope = rememberCoroutineScope()
+    val aiSettings = remember(store.revision) { AiSettings.load(store) }
+    var aiBusy by remember { mutableStateOf(false) }
+    var aiReplyText by remember(todayIso) { mutableStateOf<String?>(null) }
+    var aiReplyTimestamp by remember(todayIso) { mutableStateOf<String?>(null) }
+    val aiHost = remember(aiSettings.endpoint) {
+        AiClient.validateEndpoint(aiSettings.endpoint).getOrNull()?.host.orEmpty()
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -141,11 +153,45 @@ fun TodayScreen(
             )
         }
 
-        // 3. Coach card (Task A adds optional external AI)
+        // 3. Coach card (explicit opt-in external AI request only)
         item {
             TodayCoachSection(
                 insight = coachInsight,
-                onAction = onOpen
+                onAction = onOpen,
+                aiAvailable = aiSettings.isConfigured,
+                aiBusy = aiBusy,
+                aiSendingLabel = if (aiHost.isNotBlank()) trf("Sending summary to %s…", aiHost) else tr("Sending summary…"),
+                aiReplyText = aiReplyText,
+                aiReplyTimestamp = aiReplyTimestamp,
+                onAskAi = {
+                    if (!aiBusy && aiSettings.isConfigured) {
+                        scope.launch {
+                            aiBusy = true
+                            val ctxJson = AiContextBuilder.buildCoachContext(
+                                snapshot = snapshot,
+                                enabledModules = enabledIds,
+                                breakdown = dailyBreakdown,
+                                streak = dailyStreak,
+                                date = todayIso,
+                                language = AppLocalization.currentLanguage
+                            )
+                            val reply = AiClient.askCoach(
+                                settings = aiSettings,
+                                contextJson = ctxJson,
+                                fallback = coachInsight,
+                                language = AppLocalization.currentLanguage
+                            )
+                            aiBusy = false
+                            if (reply.isAi) {
+                                aiReplyText = reply.text
+                                aiReplyTimestamp = reply.timestampHHmm
+                            } else {
+                                aiReplyText = null
+                                aiReplyTimestamp = null
+                            }
+                        }
+                    }
+                }
             )
         }
 

@@ -127,6 +127,13 @@ internal object LocalStoreValidation {
                 .takeIf { it in setOf("1", "7") }
             key == "auto_backup_keep_count" -> value.trim().toIntOrNull()
                 ?.takeIf { it in 1..20 }?.toString()
+            key == "ai_enabled" -> value.trim().lowercase(Locale.ROOT)
+                .takeIf { it in setOf("true", "false") }
+            key == "ai_timeout_sec" -> value.trim().toIntOrNull()
+                ?.takeIf { it in 5..120 }?.toString()
+            key == "ai_endpoint" -> value.trim().takeIf { it.length <= 300 }
+            key == "ai_model" -> value.trim().takeIf { it.length <= 120 }
+            key == "ai_api_key" -> value.takeIf { it.length <= 512 }
             key.startsWith("budget_") -> if (value.isBlank()) null else
                 InputValidation.parseAmount(value)?.toString()
             else -> value
