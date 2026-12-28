@@ -1,0 +1,4846 @@
+[
+  {
+    "id": "pasta_al_pomodoro",
+    "nameIt": "Pasta al pomodoro",
+    "nameEn": "Pasta with tomato sauce",
+    "aliases": [
+      "spaghetti al pomodoro",
+      "penne al sugo",
+      "pasta al sugo"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 145.0,
+    "proteinPer100g": 4.8,
+    "carbsPer100g": 26.5,
+    "fatPer100g": 2.2,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 78
+  },
+  {
+    "id": "pasta_integrale_al_pomodoro",
+    "nameIt": "Pasta integrale al pomodoro",
+    "nameEn": "Whole wheat pasta with tomato sauce",
+    "aliases": [
+      "spaghetti integrali al pomodoro",
+      "penne integrali al sugo"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 142.0,
+    "proteinPer100g": 5.4,
+    "carbsPer100g": 24.5,
+    "fatPer100g": 2.3,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 86
+  },
+  {
+    "id": "pasta_in_bianco",
+    "nameIt": "Pasta in bianco con olio",
+    "nameEn": "Plain pasta with extra virgin olive oil",
+    "aliases": [
+      "pasta in bianco",
+      "pasta all'olio",
+      "spaghetti in bianco"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 163.0,
+    "proteinPer100g": 4.9,
+    "carbsPer100g": 28.0,
+    "fatPer100g": 3.5,
+    "defaultServingGrams": 220.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 72
+  },
+  {
+    "id": "pasta_alla_carbonara",
+    "nameIt": "Pasta alla carbonara",
+    "nameEn": "Pasta carbonara",
+    "aliases": [
+      "spaghetti alla carbonara",
+      "rigatoni alla carbonara",
+      "carbonara"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 216.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 24.0,
+    "fatPer100g": 9.5,
+    "defaultServingGrams": 260.0,
+    "servingLabelIt": "1 piatto (85g cruda)",
+    "servingLabelEn": "1 plate (85g dry)",
+    "healthScore": 48
+  },
+  {
+    "id": "pasta_all_amatriciana",
+    "nameIt": "Pasta all'amatriciana",
+    "nameEn": "Pasta amatriciana with guanciale and tomato",
+    "aliases": [
+      "bucatini all'amatriciana",
+      "amatriciana",
+      "rigatoni all'amatriciana"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 184.0,
+    "proteinPer100g": 6.8,
+    "carbsPer100g": 24.5,
+    "fatPer100g": 6.5,
+    "defaultServingGrams": 260.0,
+    "servingLabelIt": "1 piatto (85g cruda)",
+    "servingLabelEn": "1 plate (85g dry)",
+    "healthScore": 54
+  },
+  {
+    "id": "pasta_cacio_e_pepe",
+    "nameIt": "Pasta cacio e pepe",
+    "nameEn": "Pasta with Pecorino Romano and black pepper",
+    "aliases": [
+      "tonnarelli cacio e pepe",
+      "spaghetti cacio e pepe",
+      "cacio e pepe"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 201.0,
+    "proteinPer100g": 7.8,
+    "carbsPer100g": 25.5,
+    "fatPer100g": 7.5,
+    "defaultServingGrams": 240.0,
+    "servingLabelIt": "1 piatto (85g cruda)",
+    "servingLabelEn": "1 plate (85g dry)",
+    "healthScore": 52
+  },
+  {
+    "id": "pasta_alla_gricia",
+    "nameIt": "Pasta alla gricia",
+    "nameEn": "Pasta alla gricia with guanciale and Pecorino",
+    "aliases": [
+      "rigatoni alla gricia",
+      "gricia",
+      "mezze maniche alla gricia"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 210.0,
+    "proteinPer100g": 8.2,
+    "carbsPer100g": 24.5,
+    "fatPer100g": 8.8,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 piatto (85g cruda)",
+    "servingLabelEn": "1 plate (85g dry)",
+    "healthScore": 49
+  },
+  {
+    "id": "pasta_al_pesto",
+    "nameIt": "Pasta al pesto alla genovese",
+    "nameEn": "Pasta with Ligurian basil pesto",
+    "aliases": [
+      "trofie al pesto",
+      "pasta al pesto",
+      "trenette al pesto"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 199.0,
+    "proteinPer100g": 5.5,
+    "carbsPer100g": 25.0,
+    "fatPer100g": 8.5,
+    "defaultServingGrams": 240.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 66
+  },
+  {
+    "id": "pasta_al_ragu_di_carne",
+    "nameIt": "Pasta al ragù di carne",
+    "nameEn": "Pasta with beef Bolognese ragu",
+    "aliases": [
+      "tagliatelle al ragu",
+      "pasta alla bolognese",
+      "penne al ragu"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 175.0,
+    "proteinPer100g": 7.6,
+    "carbsPer100g": 23.0,
+    "fatPer100g": 5.8,
+    "defaultServingGrams": 270.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 64
+  },
+  {
+    "id": "pasta_aglio_olio_peperoncino",
+    "nameIt": "Pasta aglio, olio e peperoncino",
+    "nameEn": "Spaghetti with garlic, olive oil and chili",
+    "aliases": [
+      "spaghetti aglio e olio",
+      "aglio olio e peperoncino"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 185.0,
+    "proteinPer100g": 4.8,
+    "carbsPer100g": 27.5,
+    "fatPer100g": 6.2,
+    "defaultServingGrams": 220.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 70
+  },
+  {
+    "id": "pasta_all_arrabbiata",
+    "nameIt": "Penne all'arrabbiata",
+    "nameEn": "Penne arrabbiata in spicy tomato sauce",
+    "aliases": [
+      "pasta all'arrabbiata",
+      "arrabbiata"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 151.0,
+    "proteinPer100g": 4.9,
+    "carbsPer100g": 26.0,
+    "fatPer100g": 3.0,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 76
+  },
+  {
+    "id": "pasta_e_fagioli",
+    "nameIt": "Pasta e fagioli",
+    "nameEn": "Italian pasta and bean stew",
+    "aliases": [
+      "minestra di pasta e fagioli",
+      "pasta coi fagioli"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 118.0,
+    "proteinPer100g": 5.8,
+    "carbsPer100g": 17.5,
+    "fatPer100g": 2.5,
+    "defaultServingGrams": 320.0,
+    "servingLabelIt": "1 piatto fondo",
+    "servingLabelEn": "1 soup bowl",
+    "healthScore": 85
+  },
+  {
+    "id": "pasta_e_ceci",
+    "nameIt": "Pasta e ceci",
+    "nameEn": "Italian pasta and chickpea stew",
+    "aliases": [
+      "minestra di pasta e ceci",
+      "pasta coi ceci"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 125.0,
+    "proteinPer100g": 5.9,
+    "carbsPer100g": 18.5,
+    "fatPer100g": 2.8,
+    "defaultServingGrams": 320.0,
+    "servingLabelIt": "1 piatto fondo",
+    "servingLabelEn": "1 soup bowl",
+    "healthScore": 86
+  },
+  {
+    "id": "pasta_e_lenticchie",
+    "nameIt": "Pasta e lenticchie",
+    "nameEn": "Italian pasta and lentil soup",
+    "aliases": [
+      "minestra di lenticchie e pasta",
+      "pasta con lenticchie"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 120.0,
+    "proteinPer100g": 6.4,
+    "carbsPer100g": 18.0,
+    "fatPer100g": 2.2,
+    "defaultServingGrams": 320.0,
+    "servingLabelIt": "1 piatto fondo",
+    "servingLabelEn": "1 soup bowl",
+    "healthScore": 87
+  },
+  {
+    "id": "pasta_al_tonno",
+    "nameIt": "Pasta al tonno",
+    "nameEn": "Pasta with tuna and tomato sauce",
+    "aliases": [
+      "penne al tonno",
+      "spaghetti al tonno",
+      "pasta tonno e pomodoro"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 158.0,
+    "proteinPer100g": 8.2,
+    "carbsPer100g": 23.5,
+    "fatPer100g": 3.4,
+    "defaultServingGrams": 260.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 77
+  },
+  {
+    "id": "spaghetti_alle_vongole",
+    "nameIt": "Spaghetti alle vongole",
+    "nameEn": "Spaghetti with clams",
+    "aliases": [
+      "pasta alle vongole",
+      "linguine alle vongole"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 158.0,
+    "proteinPer100g": 7.0,
+    "carbsPer100g": 24.0,
+    "fatPer100g": 3.8,
+    "defaultServingGrams": 260.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 79
+  },
+  {
+    "id": "pasta_allo_scoglio",
+    "nameIt": "Pasta allo scoglio",
+    "nameEn": "Mixed seafood pasta",
+    "aliases": [
+      "spaghetti ai frutti di mare",
+      "linguine allo scoglio"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 154.0,
+    "proteinPer100g": 8.0,
+    "carbsPer100g": 22.0,
+    "fatPer100g": 3.8,
+    "defaultServingGrams": 280.0,
+    "servingLabelIt": "1 piatto abbondante",
+    "servingLabelEn": "1 generous plate",
+    "healthScore": 80
+  },
+  {
+    "id": "pasta_alla_norma",
+    "nameIt": "Pasta alla Norma",
+    "nameEn": "Sicilian pasta with eggplant, tomato and ricotta salata",
+    "aliases": [
+      "rigatoni alla norma",
+      "maccheroni alla norma"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 169.0,
+    "proteinPer100g": 5.6,
+    "carbsPer100g": 23.5,
+    "fatPer100g": 5.8,
+    "defaultServingGrams": 270.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 68
+  },
+  {
+    "id": "pasta_con_zucchine",
+    "nameIt": "Pasta con zucchine",
+    "nameEn": "Pasta with sauteed zucchini",
+    "aliases": [
+      "penne alle zucchine",
+      "fusilli con zucchine"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 147.0,
+    "proteinPer100g": 4.6,
+    "carbsPer100g": 23.5,
+    "fatPer100g": 3.8,
+    "defaultServingGrams": 260.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 80
+  },
+  {
+    "id": "orecchiette_con_cime_di_rapa",
+    "nameIt": "Orecchiette alle cime di rapa",
+    "nameEn": "Apulian orecchiette pasta with turnip tops",
+    "aliases": [
+      "orecchiette con broccoli",
+      "pasta con i broccoli"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 143.0,
+    "proteinPer100g": 5.1,
+    "carbsPer100g": 22.5,
+    "fatPer100g": 3.5,
+    "defaultServingGrams": 270.0,
+    "servingLabelIt": "1 piatto (80g cruda)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 83
+  },
+  {
+    "id": "lasagne_al_ragu_bolognese",
+    "nameIt": "Lasagne alla bolognese",
+    "nameEn": "Baked beef lasagna with bechamel",
+    "aliases": [
+      "lasagne al forno",
+      "lasagna al ragu"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 175.0,
+    "proteinPer100g": 8.8,
+    "carbsPer100g": 16.5,
+    "fatPer100g": 8.2,
+    "defaultServingGrams": 280.0,
+    "servingLabelIt": "1 porzione media",
+    "servingLabelEn": "1 medium portion",
+    "healthScore": 52
+  },
+  {
+    "id": "gnocchi_al_pomodoro",
+    "nameIt": "Gnocchi di patate al pomodoro",
+    "nameEn": "Potato gnocchi with tomato sauce",
+    "aliases": [
+      "gnocchi al sugo",
+      "gnocchi alla sorrentina"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 139.0,
+    "proteinPer100g": 3.8,
+    "carbsPer100g": 26.0,
+    "fatPer100g": 2.2,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 piatto",
+    "servingLabelEn": "1 plate",
+    "healthScore": 71
+  },
+  {
+    "id": "gnocchi_al_pesto",
+    "nameIt": "Gnocchi di patate al pesto",
+    "nameEn": "Potato gnocchi with basil pesto",
+    "aliases": [
+      "gnocchi col pesto",
+      "gnocchi alla genovese"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 179.0,
+    "proteinPer100g": 4.5,
+    "carbsPer100g": 25.0,
+    "fatPer100g": 6.8,
+    "defaultServingGrams": 240.0,
+    "servingLabelIt": "1 piatto",
+    "servingLabelEn": "1 plate",
+    "healthScore": 62
+  },
+  {
+    "id": "tortellini_in_brodo",
+    "nameIt": "Tortellini in brodo",
+    "nameEn": "Meat tortellini in capon or beef broth",
+    "aliases": [
+      "cappelletti in brodo",
+      "tortellini col brodo"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 120.0,
+    "proteinPer100g": 6.5,
+    "carbsPer100g": 15.0,
+    "fatPer100g": 3.8,
+    "defaultServingGrams": 320.0,
+    "servingLabelIt": "1 piatto fondo",
+    "servingLabelEn": "1 soup bowl",
+    "healthScore": 69
+  },
+  {
+    "id": "ravioli_ricotta_e_spinaci",
+    "nameIt": "Ravioli ricotta e spinaci",
+    "nameEn": "Fresh ravioli stuffed with ricotta and spinach",
+    "aliases": [
+      "tortelloni ricotta e spinaci",
+      "ravioli burro e salvia"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 171.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 22.5,
+    "fatPer100g": 5.6,
+    "defaultServingGrams": 230.0,
+    "servingLabelIt": "1 piatto",
+    "servingLabelEn": "1 plate",
+    "healthScore": 67
+  },
+  {
+    "id": "riso_basmati_bollito",
+    "nameIt": "Riso basmati bollito",
+    "nameEn": "Boiled basmati rice",
+    "aliases": [
+      "riso bianco bollito",
+      "riso in bianco",
+      "riso basmati cotto"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 125.0,
+    "proteinPer100g": 2.9,
+    "carbsPer100g": 27.5,
+    "fatPer100g": 0.4,
+    "defaultServingGrams": 220.0,
+    "servingLabelIt": "1 piatto (80g crudo)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 80
+  },
+  {
+    "id": "riso_integrale_bollito",
+    "nameIt": "Riso integrale bollito",
+    "nameEn": "Boiled brown rice",
+    "aliases": [
+      "riso integrale cotto",
+      "riso venere bollito"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 116.0,
+    "proteinPer100g": 2.8,
+    "carbsPer100g": 24.0,
+    "fatPer100g": 0.9,
+    "defaultServingGrams": 220.0,
+    "servingLabelIt": "1 piatto (80g crudo)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 87
+  },
+  {
+    "id": "risotto_ai_funghi",
+    "nameIt": "Risotto ai funghi",
+    "nameEn": "Mushroom risotto",
+    "aliases": [
+      "risotto ai funghi porcini",
+      "riso ai funghi"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 144.0,
+    "proteinPer100g": 3.8,
+    "carbsPer100g": 22.0,
+    "fatPer100g": 4.5,
+    "defaultServingGrams": 280.0,
+    "servingLabelIt": "1 piatto (80g crudo)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 73
+  },
+  {
+    "id": "risotto_alla_milanese",
+    "nameIt": "Risotto alla milanese",
+    "nameEn": "Saffron risotto Milanese",
+    "aliases": [
+      "risotto allo zafferano",
+      "riso allo zafferano"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 161.0,
+    "proteinPer100g": 4.2,
+    "carbsPer100g": 23.5,
+    "fatPer100g": 5.6,
+    "defaultServingGrams": 270.0,
+    "servingLabelIt": "1 piatto (80g crudo)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 64
+  },
+  {
+    "id": "risotto_ai_frutti_di_mare",
+    "nameIt": "Risotto ai frutti di mare",
+    "nameEn": "Seafood risotto",
+    "aliases": [
+      "risotto alla pescatora",
+      "risotto di mare"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 144.0,
+    "proteinPer100g": 6.8,
+    "carbsPer100g": 21.0,
+    "fatPer100g": 3.6,
+    "defaultServingGrams": 280.0,
+    "servingLabelIt": "1 piatto",
+    "servingLabelEn": "1 plate",
+    "healthScore": 78
+  },
+  {
+    "id": "risotto_alla_zucca",
+    "nameIt": "Risotto alla zucca",
+    "nameEn": "Pumpkin risotto",
+    "aliases": [
+      "riso con la zucca",
+      "risotto di zucca"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 137.0,
+    "proteinPer100g": 3.6,
+    "carbsPer100g": 21.5,
+    "fatPer100g": 4.0,
+    "defaultServingGrams": 280.0,
+    "servingLabelIt": "1 piatto",
+    "servingLabelEn": "1 plate",
+    "healthScore": 75
+  },
+  {
+    "id": "farro_perlato_cotto",
+    "nameIt": "Farro perlato cotto",
+    "nameEn": "Cooked pearled farro",
+    "aliases": [
+      "insalata di farro",
+      "farro bollito",
+      "farro lesso"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 127.0,
+    "proteinPer100g": 4.8,
+    "carbsPer100g": 24.5,
+    "fatPer100g": 0.9,
+    "defaultServingGrams": 220.0,
+    "servingLabelIt": "1 piatto (80g crudo)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 89
+  },
+  {
+    "id": "orzo_perlato_cotto",
+    "nameIt": "Orzo perlato cotto",
+    "nameEn": "Cooked pearl barley",
+    "aliases": [
+      "orzotto",
+      "orzo bollito",
+      "insalata d'orzo"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 123.0,
+    "proteinPer100g": 2.6,
+    "carbsPer100g": 26.5,
+    "fatPer100g": 0.5,
+    "defaultServingGrams": 220.0,
+    "servingLabelIt": "1 piatto (80g crudo)",
+    "servingLabelEn": "1 plate (80g dry)",
+    "healthScore": 86
+  },
+  {
+    "id": "minestrone_di_verdure",
+    "nameIt": "Minestrone di verdure",
+    "nameEn": "Italian mixed vegetable minestrone soup",
+    "aliases": [
+      "minestrone",
+      "zuppa di verdure",
+      "passato di verdure"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 61.0,
+    "proteinPer100g": 2.2,
+    "carbsPer100g": 8.5,
+    "fatPer100g": 1.8,
+    "defaultServingGrams": 350.0,
+    "servingLabelIt": "1 piatto fondo",
+    "servingLabelEn": "1 soup bowl",
+    "healthScore": 91
+  },
+  {
+    "id": "polenta_di_mais_cotta",
+    "nameIt": "Polenta di mais cotta",
+    "nameEn": "Cooked cornmeal polenta",
+    "aliases": [
+      "polenta",
+      "polenta gialla",
+      "polenta taragna semplice"
+    ],
+    "category": "Primi",
+    "kcalPer100g": 79.0,
+    "proteinPer100g": 2.0,
+    "carbsPer100g": 16.5,
+    "fatPer100g": 0.5,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 piatto",
+    "servingLabelEn": "1 plate",
+    "healthScore": 76
+  },
+  {
+    "id": "petto_di_pollo_alla_piastra",
+    "nameIt": "Petto di pollo alla piastra",
+    "nameEn": "Grilled chicken breast",
+    "aliases": [
+      "petto di pollo",
+      "pollo alla piastra",
+      "pollo grigliato"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 150.0,
+    "proteinPer100g": 30.2,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 3.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione (150g cotto)",
+    "servingLabelEn": "1 serving (150g cooked)",
+    "healthScore": 93
+  },
+  {
+    "id": "coscia_di_pollo_arrosto",
+    "nameIt": "Coscia di pollo arrosto senza pelle",
+    "nameEn": "Roasted skinless chicken thigh",
+    "aliases": [
+      "coscia di pollo",
+      "sovracoscia di pollo al forno"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 174.0,
+    "proteinPer100g": 25.0,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 8.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 81
+  },
+  {
+    "id": "pollo_allo_spiedo",
+    "nameIt": "Pollo allo spiedo",
+    "nameEn": "Rotisserie roast chicken",
+    "aliases": [
+      "pollo arrosto",
+      "pollo rosticceria"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 203.0,
+    "proteinPer100g": 26.5,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 10.5,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "1 quarto di pollo",
+    "servingLabelEn": "1 quarter chicken",
+    "healthScore": 72
+  },
+  {
+    "id": "cotoletta_di_pollo",
+    "nameIt": "Cotoletta di pollo impanata",
+    "nameEn": "Breaded chicken cutlet",
+    "aliases": [
+      "cotoletta di pollo",
+      "petto di pollo impanato",
+      "cotolette"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 231.0,
+    "proteinPer100g": 19.5,
+    "carbsPer100g": 13.5,
+    "fatPer100g": 11.0,
+    "defaultServingGrams": 140.0,
+    "servingLabelIt": "1 cotoletta media",
+    "servingLabelEn": "1 medium cutlet",
+    "healthScore": 58
+  },
+  {
+    "id": "fesa_di_tacchino_alla_piastra",
+    "nameIt": "Fesa di tacchino alla piastra",
+    "nameEn": "Grilled turkey breast steak",
+    "aliases": [
+      "fesa di tacchino",
+      "petto di tacchino",
+      "tacchino alla piastra"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 138.0,
+    "proteinPer100g": 29.5,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 2.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione (150g cotta)",
+    "servingLabelEn": "1 serving (150g cooked)",
+    "healthScore": 94
+  },
+  {
+    "id": "fesa_di_tacchino_affettato",
+    "nameIt": "Fesa di tacchino arrosto affettata",
+    "nameEn": "Sliced roasted turkey breast deli meat",
+    "aliases": [
+      "affettato di tacchino",
+      "tacchino a fette",
+      "arrosto di tacchino"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 107.0,
+    "proteinPer100g": 21.5,
+    "carbsPer100g": 1.2,
+    "fatPer100g": 1.8,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 porzione (6-7 fette)",
+    "servingLabelEn": "1 serving (6-7 slices)",
+    "healthScore": 76
+  },
+  {
+    "id": "bistecca_di_manzo_alla_griglia",
+    "nameIt": "Bistecca di manzo alla griglia",
+    "nameEn": "Grilled beef steak",
+    "aliases": [
+      "bistecca di manzo",
+      "fettina di manzo",
+      "carne rossa alla piastra"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 180.0,
+    "proteinPer100g": 28.0,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 7.5,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "1 bistecca media",
+    "servingLabelEn": "1 medium steak",
+    "healthScore": 80
+  },
+  {
+    "id": "tagliata_di_manzo",
+    "nameIt": "Tagliata di manzo magra",
+    "nameEn": "Sliced grilled lean beef sirloin",
+    "aliases": [
+      "tagliata di manzo",
+      "controfiletto alla griglia"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 170.0,
+    "proteinPer100g": 28.5,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 6.2,
+    "defaultServingGrams": 160.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 83
+  },
+  {
+    "id": "hamburger_di_manzo_piastra",
+    "nameIt": "Hamburger di manzo alla piastra",
+    "nameEn": "Grilled beef burger patty",
+    "aliases": [
+      "svizzera di manzo",
+      "hamburger di carne",
+      "burger di manzo"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 235.0,
+    "proteinPer100g": 24.5,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 15.0,
+    "defaultServingGrams": 130.0,
+    "servingLabelIt": "1 hamburger",
+    "servingLabelEn": "1 patty",
+    "healthScore": 62
+  },
+  {
+    "id": "polpette_di_carne_al_sugo",
+    "nameIt": "Polpette di carne al sugo",
+    "nameEn": "Italian beef meatballs in tomato sauce",
+    "aliases": [
+      "polpette al sugo",
+      "polpette di manzo"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 183.0,
+    "proteinPer100g": 15.5,
+    "carbsPer100g": 6.5,
+    "fatPer100g": 10.5,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "4-5 polpette",
+    "servingLabelEn": "4-5 meatballs",
+    "healthScore": 64
+  },
+  {
+    "id": "arrosto_di_vitello",
+    "nameIt": "Arrosto di vitello",
+    "nameEn": "Roast veal",
+    "aliases": [
+      "vitello arrosto",
+      "fettina di vitello"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 166.0,
+    "proteinPer100g": 28.5,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 5.5,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "3 fette medie",
+    "servingLabelEn": "3 medium slices",
+    "healthScore": 82
+  },
+  {
+    "id": "spezzatino_di_manzo",
+    "nameIt": "Spezzatino di manzo",
+    "nameEn": "Braised Italian beef stew",
+    "aliases": [
+      "spezzatino",
+      "bocconcini di manzo in umido"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 170.0,
+    "proteinPer100g": 21.0,
+    "carbsPer100g": 3.5,
+    "fatPer100g": 8.0,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 73
+  },
+  {
+    "id": "lonza_di_maiale_alla_piastra",
+    "nameIt": "Lonza di maiale alla piastra",
+    "nameEn": "Grilled pork loin",
+    "aliases": [
+      "arista di maiale",
+      "fettina di maiale",
+      "lonza"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 169.0,
+    "proteinPer100g": 27.5,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 6.5,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 79
+  },
+  {
+    "id": "salsiccia_di_maiale_cotta",
+    "nameIt": "Salsiccia di maiale alla griglia",
+    "nameEn": "Grilled Italian pork sausage",
+    "aliases": [
+      "salsiccia",
+      "salamella",
+      "luganega"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 301.0,
+    "proteinPer100g": 19.0,
+    "carbsPer100g": 1.0,
+    "fatPer100g": 24.5,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "1-2 salsicce",
+    "servingLabelEn": "1-2 links",
+    "healthScore": 38
+  },
+  {
+    "id": "bresaola_della_valtellina",
+    "nameIt": "Bresaola della Valtellina",
+    "nameEn": "Bresaola air-dried salted beef",
+    "aliases": [
+      "bresaola",
+      "carpaccio di bresaola"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 153.0,
+    "proteinPer100g": 32.0,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 2.6,
+    "defaultServingGrams": 70.0,
+    "servingLabelIt": "1 porzione (7-8 fette)",
+    "servingLabelEn": "1 serving (7-8 slices)",
+    "healthScore": 78
+  },
+  {
+    "id": "prosciutto_crudo",
+    "nameIt": "Prosciutto crudo",
+    "nameEn": "Prosciutto crudo dry-cured ham",
+    "aliases": [
+      "prosciutto di parma",
+      "prosciutto san daniele",
+      "crudo"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 239.0,
+    "proteinPer100g": 26.9,
+    "carbsPer100g": 0.3,
+    "fatPer100g": 14.5,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "4-5 fette",
+    "servingLabelEn": "4-5 slices",
+    "healthScore": 55
+  },
+  {
+    "id": "prosciutto_cotto",
+    "nameIt": "Prosciutto cotto alta qualità",
+    "nameEn": "High-quality Italian cooked ham",
+    "aliases": [
+      "prosciutto cotto",
+      "cotto"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 163.0,
+    "proteinPer100g": 20.5,
+    "carbsPer100g": 1.0,
+    "fatPer100g": 8.5,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "3-4 fette",
+    "servingLabelEn": "3-4 slices",
+    "healthScore": 57
+  },
+  {
+    "id": "speck_alto_adige",
+    "nameIt": "Speck Alto Adige",
+    "nameEn": "South Tyrolean lightly smoked cured speck",
+    "aliases": [
+      "speck",
+      "speck affettato"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 287.0,
+    "proteinPer100g": 28.3,
+    "carbsPer100g": 0.7,
+    "fatPer100g": 19.0,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "4-5 fette",
+    "servingLabelEn": "4-5 slices",
+    "healthScore": 47
+  },
+  {
+    "id": "mortadella_bologna",
+    "nameIt": "Mortadella Bologna",
+    "nameEn": "Mortadella Bologna cured pork sausage",
+    "aliases": [
+      "mortadella",
+      "mortazza"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 290.0,
+    "proteinPer100g": 14.7,
+    "carbsPer100g": 1.5,
+    "fatPer100g": 25.0,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "2-3 fette sottili",
+    "servingLabelEn": "2-3 thin slices",
+    "healthScore": 34
+  },
+  {
+    "id": "salame_milano",
+    "nameIt": "Salame Milano",
+    "nameEn": "Italian dry cured salami",
+    "aliases": [
+      "salame",
+      "salame nostrano",
+      "salame napoli"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 390.0,
+    "proteinPer100g": 26.5,
+    "carbsPer100g": 1.2,
+    "fatPer100g": 31.0,
+    "defaultServingGrams": 40.0,
+    "servingLabelIt": "5-6 fette",
+    "servingLabelEn": "5-6 slices",
+    "healthScore": 29
+  },
+  {
+    "id": "tonno_al_naturale",
+    "nameIt": "Tonno al naturale",
+    "nameEn": "Canned tuna in brine, drained",
+    "aliases": [
+      "tonno in scatola al naturale",
+      "tonno sgocciolato",
+      "tonno magro"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 108.0,
+    "proteinPer100g": 25.1,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 0.8,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 scatoletta sgocciolata",
+    "servingLabelEn": "1 drained can",
+    "healthScore": 90
+  },
+  {
+    "id": "tonno_sott_olio_sgocciolato",
+    "nameIt": "Tonno sott'olio sgocciolato",
+    "nameEn": "Canned tuna in olive oil, drained",
+    "aliases": [
+      "tonno all'olio d'oliva",
+      "tonno in scatola sott'olio"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 192.0,
+    "proteinPer100g": 25.2,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 10.1,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 scatoletta sgocciolata",
+    "servingLabelEn": "1 drained can",
+    "healthScore": 74
+  },
+  {
+    "id": "salmone_al_forno",
+    "nameIt": "Filetto di salmone al forno",
+    "nameEn": "Baked salmon fillet",
+    "aliases": [
+      "salmone alla piastra",
+      "salmone cotto",
+      "trancio di salmone"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 212.0,
+    "proteinPer100g": 22.5,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 13.5,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 filetto medio",
+    "servingLabelEn": "1 medium fillet",
+    "healthScore": 91
+  },
+  {
+    "id": "salmone_affumicato",
+    "nameIt": "Salmone affumicato",
+    "nameEn": "Smoked salmon",
+    "aliases": [
+      "salmone norvegese affumicato",
+      "fette di salmone affumicato"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 165.0,
+    "proteinPer100g": 21.5,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 8.5,
+    "defaultServingGrams": 70.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 79
+  },
+  {
+    "id": "merluzzo_al_vapore",
+    "nameIt": "Filetto di merluzzo al vapore",
+    "nameEn": "Steamed cod fillet",
+    "aliases": [
+      "merluzzo bollito",
+      "nasello al vapore",
+      "merluzzo al forno"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 90.0,
+    "proteinPer100g": 20.5,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 0.9,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "1 filetto",
+    "servingLabelEn": "1 fillet",
+    "healthScore": 95
+  },
+  {
+    "id": "orata_al_forno",
+    "nameIt": "Orata al forno",
+    "nameEn": "Baked gilt-head sea bream",
+    "aliases": [
+      "filetto di orata",
+      "orata alla griglia"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 134.0,
+    "proteinPer100g": 21.8,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 5.2,
+    "defaultServingGrams": 170.0,
+    "servingLabelIt": "1 filetto pulito",
+    "servingLabelEn": "1 cleaned fillet",
+    "healthScore": 93
+  },
+  {
+    "id": "branzino_al_forno",
+    "nameIt": "Branzino al forno",
+    "nameEn": "Baked Mediterranean sea bass",
+    "aliases": [
+      "spigola al forno",
+      "filetto di branzino",
+      "spigola"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 122.0,
+    "proteinPer100g": 22.0,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 3.8,
+    "defaultServingGrams": 170.0,
+    "servingLabelIt": "1 filetto pulito",
+    "servingLabelEn": "1 cleaned fillet",
+    "healthScore": 94
+  },
+  {
+    "id": "pesce_spada_alla_griglia",
+    "nameIt": "Pesce spada alla griglia",
+    "nameEn": "Grilled swordfish steak",
+    "aliases": [
+      "trancio di pesce spada",
+      "pesce spada alla piastra"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 144.0,
+    "proteinPer100g": 23.5,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 5.5,
+    "defaultServingGrams": 160.0,
+    "servingLabelIt": "1 trancio",
+    "servingLabelEn": "1 steak",
+    "healthScore": 88
+  },
+  {
+    "id": "sgombro_al_naturale",
+    "nameIt": "Filetti di sgombro al naturale",
+    "nameEn": "Canned mackerel fillets in brine",
+    "aliases": [
+      "sgombro",
+      "sgombro grigliato",
+      "sgombro in scatola"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 192.0,
+    "proteinPer100g": 22.0,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 11.5,
+    "defaultServingGrams": 90.0,
+    "servingLabelIt": "1 scatoletta sgocciolata",
+    "servingLabelEn": "1 drained can",
+    "healthScore": 89
+  },
+  {
+    "id": "gamberi_alla_piastra",
+    "nameIt": "Gamberi cotti alla piastra",
+    "nameEn": "Grilled shrimp or prawns",
+    "aliases": [
+      "gamberetti bolliti",
+      "mazzancolle alla griglia",
+      "gamberi"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 108.0,
+    "proteinPer100g": 22.5,
+    "carbsPer100g": 0.8,
+    "fatPer100g": 1.6,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 90
+  },
+  {
+    "id": "calamari_alla_griglia",
+    "nameIt": "Calamari alla griglia",
+    "nameEn": "Grilled squid",
+    "aliases": [
+      "calamari",
+      "seppie alla griglia",
+      "totani alla piastra"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 102.0,
+    "proteinPer100g": 18.5,
+    "carbsPer100g": 1.5,
+    "fatPer100g": 2.4,
+    "defaultServingGrams": 160.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 89
+  },
+  {
+    "id": "uovo_sodo",
+    "nameIt": "Uovo sodo",
+    "nameEn": "Hard-boiled egg",
+    "aliases": [
+      "uova sode",
+      "uovo bollito",
+      "uovo intero"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 149.0,
+    "proteinPer100g": 12.6,
+    "carbsPer100g": 0.7,
+    "fatPer100g": 10.6,
+    "defaultServingGrams": 110.0,
+    "servingLabelIt": "2 uova medie",
+    "servingLabelEn": "2 medium eggs",
+    "healthScore": 88
+  },
+  {
+    "id": "uova_strapazzate",
+    "nameIt": "Uova strapazzate",
+    "nameEn": "Scrambled eggs",
+    "aliases": [
+      "uovo all'occhio di bue",
+      "omelette semplice"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 163.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 1.2,
+    "fatPer100g": 12.5,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "2 uova",
+    "servingLabelEn": "2 eggs",
+    "healthScore": 82
+  },
+  {
+    "id": "albume_d_uovo_cotto",
+    "nameIt": "Albume d'uovo cotto",
+    "nameEn": "Cooked egg whites",
+    "aliases": [
+      "albumi",
+      "albume in padella",
+      "bianco d'uovo"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 48.0,
+    "proteinPer100g": 10.9,
+    "carbsPer100g": 0.7,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "4-5 albumi",
+    "servingLabelEn": "4-5 egg whites",
+    "healthScore": 94
+  },
+  {
+    "id": "frittata_di_zucchine",
+    "nameIt": "Frittata di zucchine",
+    "nameEn": "Italian zucchini frittata omelette",
+    "aliases": [
+      "frittata",
+      "frittata di verdure"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 147.0,
+    "proteinPer100g": 9.8,
+    "carbsPer100g": 3.2,
+    "fatPer100g": 10.5,
+    "defaultServingGrams": 160.0,
+    "servingLabelIt": "1 fetta grande",
+    "servingLabelEn": "1 large wedge",
+    "healthScore": 80
+  },
+  {
+    "id": "lenticchie_lessate",
+    "nameIt": "Lenticchie lessate",
+    "nameEn": "Boiled lentils",
+    "aliases": [
+      "lenticchie cotte",
+      "lenticchie in umido",
+      "lenticchie in scatola"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 116.0,
+    "proteinPer100g": 8.8,
+    "carbsPer100g": 18.5,
+    "fatPer100g": 0.6,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "1 porzione cotta",
+    "servingLabelEn": "1 cooked serving",
+    "healthScore": 95
+  },
+  {
+    "id": "ceci_lessati",
+    "nameIt": "Ceci lessati",
+    "nameEn": "Boiled chickpeas",
+    "aliases": [
+      "ceci cotti",
+      "ceci in scatola sgocciolati"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 150.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 22.5,
+    "fatPer100g": 2.5,
+    "defaultServingGrams": 160.0,
+    "servingLabelIt": "1 porzione cotta",
+    "servingLabelEn": "1 cooked serving",
+    "healthScore": 94
+  },
+  {
+    "id": "fagioli_borlotti_lessati",
+    "nameIt": "Fagioli borlotti lessati",
+    "nameEn": "Boiled borlotti beans",
+    "aliases": [
+      "fagioli borlotti cotti",
+      "fagioli in scatola"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 121.0,
+    "proteinPer100g": 8.4,
+    "carbsPer100g": 19.5,
+    "fatPer100g": 0.7,
+    "defaultServingGrams": 170.0,
+    "servingLabelIt": "1 porzione cotta",
+    "servingLabelEn": "1 cooked serving",
+    "healthScore": 93
+  },
+  {
+    "id": "fagioli_cannellini_lessati",
+    "nameIt": "Fagioli cannellini lessati",
+    "nameEn": "Boiled white cannellini beans",
+    "aliases": [
+      "fagioli bianchi cotti",
+      "cannellini"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 118.0,
+    "proteinPer100g": 8.3,
+    "carbsPer100g": 19.0,
+    "fatPer100g": 0.6,
+    "defaultServingGrams": 170.0,
+    "servingLabelIt": "1 porzione cotta",
+    "servingLabelEn": "1 cooked serving",
+    "healthScore": 93
+  },
+  {
+    "id": "tofu_alla_piastra",
+    "nameIt": "Tofu al naturale alla piastra",
+    "nameEn": "Grilled plain firm tofu",
+    "aliases": [
+      "tofu",
+      "panetto di tofu"
+    ],
+    "category": "Secondi",
+    "kcalPer100g": 133.0,
+    "proteinPer100g": 14.5,
+    "carbsPer100g": 1.8,
+    "fatPer100g": 7.5,
+    "defaultServingGrams": 125.0,
+    "servingLabelIt": "1 panetto",
+    "servingLabelEn": "1 block",
+    "healthScore": 90
+  },
+  {
+    "id": "parmigiano_reggiano",
+    "nameIt": "Parmigiano Reggiano",
+    "nameEn": "Parmigiano Reggiano DOP aged cheese",
+    "aliases": [
+      "parmigiano",
+      "formaggio grattugiato",
+      "parmigiano stagionato"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 397.0,
+    "proteinPer100g": 32.4,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 29.7,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 porzione (30g)",
+    "servingLabelEn": "1 serving (30g)",
+    "healthScore": 74
+  },
+  {
+    "id": "grana_padano",
+    "nameIt": "Grana Padano",
+    "nameEn": "Grana Padano DOP hard cheese",
+    "aliases": [
+      "grana",
+      "grana grattugiato"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 393.0,
+    "proteinPer100g": 33.0,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 29.0,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 porzione (30g)",
+    "servingLabelEn": "1 serving (30g)",
+    "healthScore": 74
+  },
+  {
+    "id": "mozzarella_vaccina",
+    "nameIt": "Mozzarella vaccina",
+    "nameEn": "Fresh cow's milk mozzarella",
+    "aliases": [
+      "mozzarella",
+      "fiordilatte",
+      "bocconcini di mozzarella"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 253.0,
+    "proteinPer100g": 18.7,
+    "carbsPer100g": 0.7,
+    "fatPer100g": 19.5,
+    "defaultServingGrams": 125.0,
+    "servingLabelIt": "1 mozzarella (125g)",
+    "servingLabelEn": "1 ball (125g)",
+    "healthScore": 68
+  },
+  {
+    "id": "mozzarella_di_bufala",
+    "nameIt": "Mozzarella di bufala campana",
+    "nameEn": "Campania buffalo mozzarella DOP",
+    "aliases": [
+      "bufala",
+      "mozzarella di bufala"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 288.0,
+    "proteinPer100g": 16.7,
+    "carbsPer100g": 0.4,
+    "fatPer100g": 24.4,
+    "defaultServingGrams": 125.0,
+    "servingLabelIt": "1 mozzarella (125g)",
+    "servingLabelEn": "1 ball (125g)",
+    "healthScore": 61
+  },
+  {
+    "id": "mozzarella_light",
+    "nameIt": "Mozzarella light",
+    "nameEn": "Reduced-fat fresh mozzarella",
+    "aliases": [
+      "mozzarella proteica",
+      "mozzarella magra"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 172.0,
+    "proteinPer100g": 20.5,
+    "carbsPer100g": 1.2,
+    "fatPer100g": 9.5,
+    "defaultServingGrams": 125.0,
+    "servingLabelIt": "1 mozzarella (125g)",
+    "servingLabelEn": "1 ball (125g)",
+    "healthScore": 77
+  },
+  {
+    "id": "burrata_pugliese",
+    "nameIt": "Burrata pugliese",
+    "nameEn": "Fresh Apulian burrata cheese",
+    "aliases": [
+      "burrata",
+      "stracciatella di burrata"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 291.0,
+    "proteinPer100g": 15.2,
+    "carbsPer100g": 1.2,
+    "fatPer100g": 25.0,
+    "defaultServingGrams": 125.0,
+    "servingLabelIt": "1 burratina",
+    "servingLabelEn": "1 small burrata",
+    "healthScore": 52
+  },
+  {
+    "id": "ricotta_vaccina",
+    "nameIt": "Ricotta vaccina",
+    "nameEn": "Fresh cow's milk ricotta cheese",
+    "aliases": [
+      "ricotta",
+      "ricotta fresca"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 147.0,
+    "proteinPer100g": 8.8,
+    "carbsPer100g": 3.5,
+    "fatPer100g": 10.9,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 ricottina (100g)",
+    "servingLabelEn": "1 cup (100g)",
+    "healthScore": 78
+  },
+  {
+    "id": "ricotta_di_pecora",
+    "nameIt": "Ricotta di pecora",
+    "nameEn": "Sheep's milk ricotta cheese",
+    "aliases": [
+      "ricotta romana",
+      "ricotta ovina"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 159.0,
+    "proteinPer100g": 8.4,
+    "carbsPer100g": 3.2,
+    "fatPer100g": 12.5,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 porzione (100g)",
+    "servingLabelEn": "1 serving (100g)",
+    "healthScore": 73
+  },
+  {
+    "id": "fiocchi_di_latte",
+    "nameIt": "Fiocchi di latte",
+    "nameEn": "Low-fat cottage cheese",
+    "aliases": [
+      "jocca",
+      "cottage cheese",
+      "fiocchi di latte magri"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 101.0,
+    "proteinPer100g": 12.5,
+    "carbsPer100g": 3.0,
+    "fatPer100g": 4.3,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 vasetto (150g)",
+    "servingLabelEn": "1 tub (150g)",
+    "healthScore": 88
+  },
+  {
+    "id": "stracchino_crescenza",
+    "nameIt": "Stracchino (Crescenza)",
+    "nameEn": "Stracchino Italian soft cow's milk cheese",
+    "aliases": [
+      "stracchino",
+      "crescenza",
+      "squacquerone"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 301.0,
+    "proteinPer100g": 18.5,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 25.0,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 56
+  },
+  {
+    "id": "robiola_fresca",
+    "nameIt": "Robiola fresca",
+    "nameEn": "Fresh robiola soft cheese",
+    "aliases": [
+      "robiola",
+      "caprino fresco vaccino"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 312.0,
+    "proteinPer100g": 13.0,
+    "carbsPer100g": 2.0,
+    "fatPer100g": 28.0,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 53
+  },
+  {
+    "id": "scamorza_affumicata",
+    "nameIt": "Scamorza affumicata",
+    "nameEn": "Smoked scamorza cheese",
+    "aliases": [
+      "scamorza",
+      "provola affumicata"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 334.0,
+    "proteinPer100g": 25.0,
+    "carbsPer100g": 1.0,
+    "fatPer100g": 25.5,
+    "defaultServingGrams": 70.0,
+    "servingLabelIt": "2-3 fette",
+    "servingLabelEn": "2-3 slices",
+    "healthScore": 60
+  },
+  {
+    "id": "provola_dolce",
+    "nameIt": "Provola dolce",
+    "nameEn": "Sweet stretched-curd provola cheese",
+    "aliases": [
+      "provola",
+      "caciocavallo fresco"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 319.0,
+    "proteinPer100g": 24.5,
+    "carbsPer100g": 1.2,
+    "fatPer100g": 24.0,
+    "defaultServingGrams": 70.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 61
+  },
+  {
+    "id": "provolone_valpadana",
+    "nameIt": "Provolone Valpadana",
+    "nameEn": "Aged Provolone cheese",
+    "aliases": [
+      "provolone",
+      "provolone piccante"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 379.0,
+    "proteinPer100g": 28.0,
+    "carbsPer100g": 1.5,
+    "fatPer100g": 29.0,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 porzione (50g)",
+    "servingLabelEn": "1 serving (50g)",
+    "healthScore": 58
+  },
+  {
+    "id": "pecorino_romano",
+    "nameIt": "Pecorino Romano",
+    "nameEn": "Pecorino Romano DOP hard sheep cheese",
+    "aliases": [
+      "pecorino",
+      "pecorino stagionato"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 417.0,
+    "proteinPer100g": 31.8,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 32.0,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 porzione (30g)",
+    "servingLabelEn": "1 serving (30g)",
+    "healthScore": 59
+  },
+  {
+    "id": "gorgonzola_dop",
+    "nameIt": "Gorgonzola DOP",
+    "nameEn": "Gorgonzola Italian blue cheese",
+    "aliases": [
+      "gorgonzola",
+      "gorgonzola dolce"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 338.0,
+    "proteinPer100g": 19.4,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 28.7,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 porzione (50g)",
+    "servingLabelEn": "1 serving (50g)",
+    "healthScore": 51
+  },
+  {
+    "id": "asiago_fresco",
+    "nameIt": "Asiago pressato fresco",
+    "nameEn": "Fresh Asiago DOP cheese",
+    "aliases": [
+      "asiago",
+      "formaggio asiago"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 357.0,
+    "proteinPer100g": 24.5,
+    "carbsPer100g": 0.6,
+    "fatPer100g": 28.5,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 porzione (50g)",
+    "servingLabelEn": "1 serving (50g)",
+    "healthScore": 59
+  },
+  {
+    "id": "fontina_valdostana",
+    "nameIt": "Fontina DOP",
+    "nameEn": "Aosta Valley Fontina cheese",
+    "aliases": [
+      "fontina",
+      "formaggio fontina"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 349.0,
+    "proteinPer100g": 24.5,
+    "carbsPer100g": 0.8,
+    "fatPer100g": 27.5,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 porzione (50g)",
+    "servingLabelEn": "1 serving (50g)",
+    "healthScore": 60
+  },
+  {
+    "id": "taleggio_dop",
+    "nameIt": "Taleggio DOP",
+    "nameEn": "Taleggio semi-soft washed-rind cheese",
+    "aliases": [
+      "taleggio",
+      "formaggio taleggio"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 312.0,
+    "proteinPer100g": 19.0,
+    "carbsPer100g": 0.5,
+    "fatPer100g": 26.0,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 porzione (50g)",
+    "servingLabelEn": "1 serving (50g)",
+    "healthScore": 55
+  },
+  {
+    "id": "primo_sale",
+    "nameIt": "Formaggio Primo Sale",
+    "nameEn": "Primo Sale fresh young cheese",
+    "aliases": [
+      "primosale",
+      "primo sale"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 231.0,
+    "proteinPer100g": 18.0,
+    "carbsPer100g": 1.5,
+    "fatPer100g": 17.0,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 porzione (80g)",
+    "servingLabelEn": "1 serving (80g)",
+    "healthScore": 72
+  },
+  {
+    "id": "formaggio_fresco_spalmabile",
+    "nameIt": "Formaggio fresco spalmabile",
+    "nameEn": "Fresh cream cheese spread",
+    "aliases": [
+      "philadelphia",
+      "formaggio spalmabile"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 244.0,
+    "proteinPer100g": 6.5,
+    "carbsPer100g": 3.8,
+    "fatPer100g": 22.5,
+    "defaultServingGrams": 40.0,
+    "servingLabelIt": "2 cucchiai",
+    "servingLabelEn": "2 tbsp",
+    "healthScore": 54
+  },
+  {
+    "id": "mascarpone",
+    "nameIt": "Mascarpone",
+    "nameEn": "Italian mascarpone cream cheese",
+    "aliases": [
+      "crema di mascarpone",
+      "formaggio mascarpone"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 426.0,
+    "proteinPer100g": 4.8,
+    "carbsPer100g": 2.8,
+    "fatPer100g": 44.0,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 porzione (50g)",
+    "servingLabelEn": "1 serving (50g)",
+    "healthScore": 32
+  },
+  {
+    "id": "yogurt_greco_0",
+    "nameIt": "Yogurt greco 0%",
+    "nameEn": "0% fat strained Greek yogurt",
+    "aliases": [
+      "yogurt greco",
+      "yogurt greco magro",
+      "yogurt greco zero"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 57.0,
+    "proteinPer100g": 10.3,
+    "carbsPer100g": 3.8,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 vasetto (150g)",
+    "servingLabelEn": "1 cup (150g)",
+    "healthScore": 96
+  },
+  {
+    "id": "yogurt_greco_2",
+    "nameIt": "Yogurt greco 2%",
+    "nameEn": "2% low-fat Greek yogurt",
+    "aliases": [
+      "yogurt greco 2 percento",
+      "fage 2"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 73.0,
+    "proteinPer100g": 9.9,
+    "carbsPer100g": 3.8,
+    "fatPer100g": 2.0,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 vasetto (150g)",
+    "servingLabelEn": "1 cup (150g)",
+    "healthScore": 94
+  },
+  {
+    "id": "yogurt_bianco_intero",
+    "nameIt": "Yogurt bianco intero naturale",
+    "nameEn": "Plain whole milk yogurt",
+    "aliases": [
+      "yogurt intero",
+      "yogurt naturale"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 67.0,
+    "proteinPer100g": 3.8,
+    "carbsPer100g": 4.5,
+    "fatPer100g": 3.8,
+    "defaultServingGrams": 125.0,
+    "servingLabelIt": "1 vasetto (125g)",
+    "servingLabelEn": "1 pot (125g)",
+    "healthScore": 86
+  },
+  {
+    "id": "yogurt_bianco_magro",
+    "nameIt": "Yogurt bianco magro",
+    "nameEn": "Plain fat-free yogurt",
+    "aliases": [
+      "yogurt magro",
+      "yogurt 0.1"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 38.0,
+    "proteinPer100g": 4.3,
+    "carbsPer100g": 4.8,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 125.0,
+    "servingLabelIt": "1 vasetto (125g)",
+    "servingLabelEn": "1 pot (125g)",
+    "healthScore": 89
+  },
+  {
+    "id": "yogurt_alla_frutta",
+    "nameIt": "Yogurt alla frutta",
+    "nameEn": "Fruit-flavored yogurt",
+    "aliases": [
+      "yogurt alla fragola",
+      "yogurt ai frutti di bosco"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 90.0,
+    "proteinPer100g": 3.4,
+    "carbsPer100g": 13.5,
+    "fatPer100g": 2.5,
+    "defaultServingGrams": 125.0,
+    "servingLabelIt": "1 vasetto (125g)",
+    "servingLabelEn": "1 pot (125g)",
+    "healthScore": 62
+  },
+  {
+    "id": "kefir_bianco_naturale",
+    "nameIt": "Kefir di latte bianco naturale",
+    "nameEn": "Plain fermented milk kefir",
+    "aliases": [
+      "kefir",
+      "latte fermentato"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 47.0,
+    "proteinPer100g": 3.5,
+    "carbsPer100g": 4.2,
+    "fatPer100g": 1.8,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 bicchiere (200ml)",
+    "servingLabelEn": "1 glass (200ml)",
+    "healthScore": 91
+  },
+  {
+    "id": "latte_vaccino_parzialmente_scremato",
+    "nameIt": "Latte vaccino parzialmente scremato",
+    "nameEn": "Semi-skimmed cow's milk",
+    "aliases": [
+      "latte parzialmente scremato",
+      "latte ps",
+      "tazza di latte"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 48.0,
+    "proteinPer100g": 3.4,
+    "carbsPer100g": 4.9,
+    "fatPer100g": 1.6,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 tazza (200ml)",
+    "servingLabelEn": "1 cup (200ml)",
+    "healthScore": 85
+  },
+  {
+    "id": "latte_vaccino_intero",
+    "nameIt": "Latte vaccino intero",
+    "nameEn": "Whole cow's milk",
+    "aliases": [
+      "latte intero",
+      "latte fresco intero"
+    ],
+    "category": "Latticini",
+    "kcalPer100g": 65.0,
+    "proteinPer100g": 3.3,
+    "carbsPer100g": 4.8,
+    "fatPer100g": 3.6,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 tazza (200ml)",
+    "servingLabelEn": "1 cup (200ml)",
+    "healthScore": 81
+  },
+  {
+    "id": "pane_integrale",
+    "nameIt": "Pane integrale",
+    "nameEn": "Whole wheat bread",
+    "aliases": [
+      "pane nero",
+      "fetta di pane integrale",
+      "pane di frumento integrale"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 240.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 45.5,
+    "fatPer100g": 2.0,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "2 fette (60g)",
+    "servingLabelEn": "2 slices (60g)",
+    "healthScore": 85
+  },
+  {
+    "id": "pane_bianco_comune",
+    "nameIt": "Pane bianco comune",
+    "nameEn": "Crusty Italian white bread",
+    "aliases": [
+      "pane comune",
+      "ciabatta",
+      "filoncino di pane"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 275.0,
+    "proteinPer100g": 8.2,
+    "carbsPer100g": 57.5,
+    "fatPer100g": 1.2,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "2 fette (60g)",
+    "servingLabelEn": "2 slices (60g)",
+    "healthScore": 66
+  },
+  {
+    "id": "pane_casereccio",
+    "nameIt": "Pane casereccio a lievitazione naturale",
+    "nameEn": "Rustic Italian sourdough country bread",
+    "aliases": [
+      "pane pugliese",
+      "pane toscano",
+      "pane cafone"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 261.0,
+    "proteinPer100g": 8.3,
+    "carbsPer100g": 54.0,
+    "fatPer100g": 1.1,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "1 fetta grande",
+    "servingLabelEn": "1 large slice",
+    "healthScore": 72
+  },
+  {
+    "id": "pane_di_altamura",
+    "nameIt": "Pane di Altamura DOP",
+    "nameEn": "Altamura durum wheat semolina bread",
+    "aliases": [
+      "pane di semola",
+      "pane di grano duro"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 266.0,
+    "proteinPer100g": 8.8,
+    "carbsPer100g": 54.5,
+    "fatPer100g": 1.3,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "1 fetta grande",
+    "servingLabelEn": "1 large slice",
+    "healthScore": 74
+  },
+  {
+    "id": "michetta_rosetta",
+    "nameIt": "Michetta (Rosetta di pane)",
+    "nameEn": "Hollow crusty Italian bread roll",
+    "aliases": [
+      "rosetta",
+      "michetta",
+      "panino vuoto"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 279.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 58.5,
+    "fatPer100g": 1.1,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "1 rosetta",
+    "servingLabelEn": "1 roll",
+    "healthScore": 65
+  },
+  {
+    "id": "pane_di_segale",
+    "nameIt": "Pane di segale",
+    "nameEn": "Rye bread",
+    "aliases": [
+      "pane nero di segale",
+      "fette di segale"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 230.0,
+    "proteinPer100g": 8.2,
+    "carbsPer100g": 44.0,
+    "fatPer100g": 1.8,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "2 fette",
+    "servingLabelEn": "2 slices",
+    "healthScore": 87
+  },
+  {
+    "id": "pane_multicereali_semi",
+    "nameIt": "Pane multicereali con semi",
+    "nameEn": "Multigrain seeded bread",
+    "aliases": [
+      "pane ai cereali",
+      "pane ai 5 cereali"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 265.0,
+    "proteinPer100g": 10.2,
+    "carbsPer100g": 43.5,
+    "fatPer100g": 5.2,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "2 fette",
+    "servingLabelEn": "2 slices",
+    "healthScore": 86
+  },
+  {
+    "id": "pancarre_pane_in_cassetta",
+    "nameIt": "Pancarré (pane in cassetta bianco)",
+    "nameEn": "Sliced soft white sandwich bread",
+    "aliases": [
+      "pane in cassetta",
+      "pane per tramezzini",
+      "pan bauletto bianco"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 268.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 49.0,
+    "fatPer100g": 4.2,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "2 fette",
+    "servingLabelEn": "2 slices",
+    "healthScore": 54
+  },
+  {
+    "id": "pan_bauletto_integrale",
+    "nameIt": "Pan bauletto integrale",
+    "nameEn": "Sliced soft whole wheat sandwich loaf",
+    "aliases": [
+      "pane in cassetta integrale",
+      "pane morbido integrale"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 252.0,
+    "proteinPer100g": 9.5,
+    "carbsPer100g": 42.5,
+    "fatPer100g": 4.5,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "2 fette",
+    "servingLabelEn": "2 slices",
+    "healthScore": 72
+  },
+  {
+    "id": "focaccia_bianca_forno",
+    "nameIt": "Focaccia bianca da forno",
+    "nameEn": "Italian olive oil bakery focaccia",
+    "aliases": [
+      "focaccia genovese",
+      "schiacciata all'olio",
+      "pizza bianca"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 322.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 47.0,
+    "fatPer100g": 11.5,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 trancio",
+    "servingLabelEn": "1 piece",
+    "healthScore": 52
+  },
+  {
+    "id": "friselle_integrali_pugliesi",
+    "nameIt": "Friselle integrali pugliesi",
+    "nameEn": "Whole wheat Apulian twice-baked bread rings",
+    "aliases": [
+      "frisella",
+      "frisedde",
+      "friselle di grano duro"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 342.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 67.0,
+    "fatPer100g": 2.4,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1-2 friselle",
+    "servingLabelEn": "1-2 friselle",
+    "healthScore": 79
+  },
+  {
+    "id": "pane_azzimo_croccante",
+    "nameIt": "Pane azzimo croccante",
+    "nameEn": "Unleavened crisp flatbread",
+    "aliases": [
+      "pane carasau",
+      "sfoglie croccanti di pane"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 374.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 77.5,
+    "fatPer100g": 1.8,
+    "defaultServingGrams": 40.0,
+    "servingLabelIt": "1 porzione (40g)",
+    "servingLabelEn": "1 serving (40g)",
+    "healthScore": 70
+  },
+  {
+    "id": "grissini_torinesi",
+    "nameIt": "Grissini classici",
+    "nameEn": "Traditional Italian breadsticks",
+    "aliases": [
+      "grissini",
+      "grissini stirati",
+      "grissini rubata"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 403.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 70.0,
+    "fatPer100g": 8.5,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 pacchetto (30g)",
+    "servingLabelEn": "1 pack (30g)",
+    "healthScore": 55
+  },
+  {
+    "id": "taralli_pugliesi_olio",
+    "nameIt": "Taralli pugliesi all'olio d'oliva",
+    "nameEn": "Apulian olive oil taralli ring crackers",
+    "aliases": [
+      "taralli",
+      "tarallini"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 448.0,
+    "proteinPer100g": 9.5,
+    "carbsPer100g": 63.0,
+    "fatPer100g": 17.5,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "6-7 taralli",
+    "servingLabelEn": "6-7 taralli",
+    "healthScore": 49
+  },
+  {
+    "id": "cracker_salati_classici",
+    "nameIt": "Cracker salati",
+    "nameEn": "Salted wheat crackers",
+    "aliases": [
+      "crackers",
+      "pacchetto di cracker"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 418.0,
+    "proteinPer100g": 10.0,
+    "carbsPer100g": 68.5,
+    "fatPer100g": 11.5,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "1 pacchetto",
+    "servingLabelEn": "1 packet",
+    "healthScore": 50
+  },
+  {
+    "id": "cracker_integrali",
+    "nameIt": "Cracker integrali",
+    "nameEn": "Whole wheat crackers",
+    "aliases": [
+      "crackers integrali",
+      "sfoglie integrali"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 398.0,
+    "proteinPer100g": 11.0,
+    "carbsPer100g": 62.5,
+    "fatPer100g": 11.0,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "1 pacchetto",
+    "servingLabelEn": "1 packet",
+    "healthScore": 66
+  },
+  {
+    "id": "gallette_di_riso_integrale",
+    "nameIt": "Gallette di riso integrale",
+    "nameEn": "Puffed brown rice cakes",
+    "aliases": [
+      "gallette di riso",
+      "galletta"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 381.0,
+    "proteinPer100g": 8.0,
+    "carbsPer100g": 80.5,
+    "fatPer100g": 2.8,
+    "defaultServingGrams": 25.0,
+    "servingLabelIt": "3 gallette",
+    "servingLabelEn": "3 rice cakes",
+    "healthScore": 72
+  },
+  {
+    "id": "gallette_di_mais",
+    "nameIt": "Gallette di mais",
+    "nameEn": "Puffed corn cakes",
+    "aliases": [
+      "gallette croccanti di mais",
+      "gallette mais"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 375.0,
+    "proteinPer100g": 7.6,
+    "carbsPer100g": 82.0,
+    "fatPer100g": 1.6,
+    "defaultServingGrams": 25.0,
+    "servingLabelIt": "3-4 gallette",
+    "servingLabelEn": "3-4 corn cakes",
+    "healthScore": 71
+  },
+  {
+    "id": "fette_biscottate_classiche",
+    "nameIt": "Fette biscottate classiche",
+    "nameEn": "Classic Italian toasted breakfast rusks",
+    "aliases": [
+      "fette biscottate",
+      "fetta biscottata"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 395.0,
+    "proteinPer100g": 11.2,
+    "carbsPer100g": 73.5,
+    "fatPer100g": 6.0,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "3-4 fette",
+    "servingLabelEn": "3-4 rusks",
+    "healthScore": 64
+  },
+  {
+    "id": "fette_biscottate_integrali",
+    "nameIt": "Fette biscottate integrali",
+    "nameEn": "Whole wheat Italian breakfast rusks",
+    "aliases": [
+      "fetta biscottata integrale",
+      "fette integrali"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 376.0,
+    "proteinPer100g": 12.2,
+    "carbsPer100g": 65.5,
+    "fatPer100g": 6.5,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "3-4 fette",
+    "servingLabelEn": "3-4 rusks",
+    "healthScore": 76
+  },
+  {
+    "id": "fiocchi_d_avena",
+    "nameIt": "Fiocchi d'avena",
+    "nameEn": "Rolled oats",
+    "aliases": [
+      "avena",
+      "fiocchi di avena integrali"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 366.0,
+    "proteinPer100g": 13.2,
+    "carbsPer100g": 60.0,
+    "fatPer100g": 7.0,
+    "defaultServingGrams": 45.0,
+    "servingLabelIt": "4-5 cucchiai (45g)",
+    "servingLabelEn": "1/2 cup (45g)",
+    "healthScore": 94
+  },
+  {
+    "id": "porridge_d_avena_cotto",
+    "nameIt": "Porridge d'avena cotto nel latte",
+    "nameEn": "Cooked oatmeal porridge with semi-skimmed milk",
+    "aliases": [
+      "porridge",
+      "zuppa d'avena"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 102.0,
+    "proteinPer100g": 4.8,
+    "carbsPer100g": 15.0,
+    "fatPer100g": 2.4,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 ciotola",
+    "servingLabelEn": "1 bowl",
+    "healthScore": 91
+  },
+  {
+    "id": "muesli_frutta_secca",
+    "nameIt": "Muesli con frutta secca",
+    "nameEn": "Muesli with nuts and dried fruit",
+    "aliases": [
+      "muesli",
+      "granola croccante"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 396.0,
+    "proteinPer100g": 9.8,
+    "carbsPer100g": 62.0,
+    "fatPer100g": 11.5,
+    "defaultServingGrams": 45.0,
+    "servingLabelIt": "1 porzione (45g)",
+    "servingLabelEn": "1 serving (45g)",
+    "healthScore": 72
+  },
+  {
+    "id": "corn_flakes_colazione",
+    "nameIt": "Corn flakes (fiocchi di mais)",
+    "nameEn": "Toasted corn flakes breakfast cereal",
+    "aliases": [
+      "corn flakes",
+      "cereali di mais"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 373.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 83.0,
+    "fatPer100g": 1.0,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "1 tazza (35g)",
+    "servingLabelEn": "1 bowl (35g)",
+    "healthScore": 62
+  },
+  {
+    "id": "cereali_integrali_colazione",
+    "nameIt": "Cereali integrali da colazione",
+    "nameEn": "Whole grain wheat and rice breakfast flakes",
+    "aliases": [
+      "fiocchi integrali",
+      "cereali fitness",
+      "all bran fiocchi"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 356.0,
+    "proteinPer100g": 9.8,
+    "carbsPer100g": 72.5,
+    "fatPer100g": 2.2,
+    "defaultServingGrams": 40.0,
+    "servingLabelIt": "1 tazza (40g)",
+    "servingLabelEn": "1 bowl (40g)",
+    "healthScore": 76
+  },
+  {
+    "id": "biscotti_secchi_colazione",
+    "nameIt": "Biscotti secchi da colazione",
+    "nameEn": "Dry Italian tea and milk breakfast biscuits",
+    "aliases": [
+      "oro saiwa",
+      "biscotti secchi",
+      "petit"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 433.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 76.0,
+    "fatPer100g": 10.5,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "6-7 biscotti",
+    "servingLabelEn": "6-7 biscuits",
+    "healthScore": 49
+  },
+  {
+    "id": "biscotti_frollini_colazione",
+    "nameIt": "Biscotti frollini classici",
+    "nameEn": "Italian butter shortbread breakfast biscuits",
+    "aliases": [
+      "frollini",
+      "macine",
+      "biscotti da inzuppo"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 472.0,
+    "proteinPer100g": 7.2,
+    "carbsPer100g": 68.0,
+    "fatPer100g": 19.0,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "3-4 frollini",
+    "servingLabelEn": "3-4 cookies",
+    "healthScore": 39
+  },
+  {
+    "id": "biscotti_integrali_colazione",
+    "nameIt": "Biscotti integrali da colazione",
+    "nameEn": "Whole wheat Italian breakfast biscuits",
+    "aliases": [
+      "frollini integrali",
+      "biscotti ai cereali"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 448.0,
+    "proteinPer100g": 8.4,
+    "carbsPer100g": 65.0,
+    "fatPer100g": 16.5,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "4 biscotti",
+    "servingLabelEn": "4 biscuits",
+    "healthScore": 53
+  },
+  {
+    "id": "biscotti_gocce_cioccolato_colazione",
+    "nameIt": "Biscotti con gocce di cioccolato",
+    "nameEn": "Italian chocolate chip breakfast cookies",
+    "aliases": [
+      "gocciole",
+      "frollini al cioccolato"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 483.0,
+    "proteinPer100g": 6.8,
+    "carbsPer100g": 65.5,
+    "fatPer100g": 21.5,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "3 biscotti",
+    "servingLabelEn": "3 cookies",
+    "healthScore": 34
+  },
+  {
+    "id": "cornetto_vuoto_colazione",
+    "nameIt": "Cornetto vuoto da bar",
+    "nameEn": "Plain Italian cafe brioche croissant",
+    "aliases": [
+      "cornetto",
+      "brioche vuota",
+      "cornetto semplice"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 411.0,
+    "proteinPer100g": 7.8,
+    "carbsPer100g": 51.0,
+    "fatPer100g": 19.5,
+    "defaultServingGrams": 65.0,
+    "servingLabelIt": "1 cornetto",
+    "servingLabelEn": "1 croissant",
+    "healthScore": 38
+  },
+  {
+    "id": "cornetto_crema_colazione",
+    "nameIt": "Cornetto alla crema pasticcera",
+    "nameEn": "Custard-filled Italian cafe croissant",
+    "aliases": [
+      "brioche alla crema",
+      "cornetto alla crema"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 389.0,
+    "proteinPer100g": 7.2,
+    "carbsPer100g": 49.5,
+    "fatPer100g": 18.0,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 cornetto farcito",
+    "servingLabelEn": "1 filled croissant",
+    "healthScore": 34
+  },
+  {
+    "id": "cornetto_integrale_miele",
+    "nameIt": "Cornetto integrale al miele o marmellata",
+    "nameEn": "Whole wheat croissant with honey or apricot jam",
+    "aliases": [
+      "cornetto integrale",
+      "brioche integrale alla marmellata"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 383.0,
+    "proteinPer100g": 7.4,
+    "carbsPer100g": 53.0,
+    "fatPer100g": 15.5,
+    "defaultServingGrams": 75.0,
+    "servingLabelIt": "1 cornetto",
+    "servingLabelEn": "1 croissant",
+    "healthScore": 43
+  },
+  {
+    "id": "plumcake_yogurt_colazione",
+    "nameIt": "Plumcake allo yogurt",
+    "nameEn": "Mini Italian yogurt pound cake",
+    "aliases": [
+      "plumcake",
+      "merendina plumcake"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 405.0,
+    "proteinPer100g": 6.5,
+    "carbsPer100g": 53.0,
+    "fatPer100g": 18.5,
+    "defaultServingGrams": 40.0,
+    "servingLabelIt": "1 plumcake",
+    "servingLabelEn": "1 mini cake",
+    "healthScore": 40
+  },
+  {
+    "id": "ciambellone_colazione",
+    "nameIt": "Ciambellone casalingo",
+    "nameEn": "Homemade Italian breakfast ring cake",
+    "aliases": [
+      "ciambella da colazione",
+      "torta margherita"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 378.0,
+    "proteinPer100g": 6.8,
+    "carbsPer100g": 55.0,
+    "fatPer100g": 14.5,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "1 fetta",
+    "servingLabelEn": "1 slice",
+    "healthScore": 46
+  },
+  {
+    "id": "pancake_colazione",
+    "nameIt": "Pancake da colazione",
+    "nameEn": "Fluffy breakfast pancakes",
+    "aliases": [
+      "pancakes",
+      "frittelle dolci da colazione"
+    ],
+    "category": "Forno e Colazione",
+    "kcalPer100g": 234.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 34.0,
+    "fatPer100g": 7.5,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "2 pancake medi",
+    "servingLabelEn": "2 medium pancakes",
+    "healthScore": 62
+  },
+  {
+    "id": "pomodori_freschi",
+    "nameIt": "Pomodori freschi",
+    "nameEn": "Fresh Tomatoes",
+    "aliases": [
+      "pomodori",
+      "pomodoro",
+      "pomodoro da insalata"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 18.0,
+    "proteinPer100g": 0.9,
+    "carbsPer100g": 3.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 pomodoro medio",
+    "servingLabelEn": "1 medium tomato",
+    "healthScore": 95
+  },
+  {
+    "id": "insalata_mista",
+    "nameIt": "Insalata mista",
+    "nameEn": "Mixed Green Salad",
+    "aliases": [
+      "insalata",
+      "misticanza"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 16.0,
+    "proteinPer100g": 1.3,
+    "carbsPer100g": 2.2,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 96
+  },
+  {
+    "id": "zucchine_crude",
+    "nameIt": "Zucchine",
+    "nameEn": "Zucchini",
+    "aliases": [
+      "zucchina",
+      "zucchine verdi"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 17.0,
+    "proteinPer100g": 1.2,
+    "carbsPer100g": 3.1,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 zucchina media",
+    "servingLabelEn": "1 medium zucchini",
+    "healthScore": 95
+  },
+  {
+    "id": "melanzane",
+    "nameIt": "Melanzane",
+    "nameEn": "Eggplant",
+    "aliases": [
+      "melanzana"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 24.0,
+    "proteinPer100g": 1.1,
+    "carbsPer100g": 4.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 94
+  },
+  {
+    "id": "peperoni",
+    "nameIt": "Peperoni",
+    "nameEn": "Bell Peppers",
+    "aliases": [
+      "peperone",
+      "peperoni misti"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 26.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 5.0,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 peperone medio",
+    "servingLabelEn": "1 medium bell pepper",
+    "healthScore": 95
+  },
+  {
+    "id": "carote",
+    "nameIt": "Carote",
+    "nameEn": "Carrots",
+    "aliases": [
+      "carota"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 35.0,
+    "proteinPer100g": 1.1,
+    "carbsPer100g": 7.6,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 carota grande",
+    "servingLabelEn": "1 large carrot",
+    "healthScore": 94
+  },
+  {
+    "id": "spinaci_freschi",
+    "nameIt": "Spinaci freschi",
+    "nameEn": "Fresh Spinach",
+    "aliases": [
+      "spinaci"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 23.0,
+    "proteinPer100g": 2.9,
+    "carbsPer100g": 2.9,
+    "fatPer100g": 0.4,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 97
+  },
+  {
+    "id": "broccoli",
+    "nameIt": "Broccoli",
+    "nameEn": "Broccoli",
+    "aliases": [
+      "broccolo",
+      "broccoli verdi"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 34.0,
+    "proteinPer100g": 2.8,
+    "carbsPer100g": 5.0,
+    "fatPer100g": 0.4,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 97
+  },
+  {
+    "id": "cavolfiore",
+    "nameIt": "Cavolfiore",
+    "nameEn": "Cauliflower",
+    "aliases": [
+      "cavolfiori"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 25.0,
+    "proteinPer100g": 1.9,
+    "carbsPer100g": 4.0,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 95
+  },
+  {
+    "id": "finocchi",
+    "nameIt": "Finocchi",
+    "nameEn": "Fennel",
+    "aliases": [
+      "finocchio"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 22.0,
+    "proteinPer100g": 1.2,
+    "carbsPer100g": 4.0,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 finocchio medio",
+    "servingLabelEn": "1 medium fennel bulb",
+    "healthScore": 95
+  },
+  {
+    "id": "carciofi",
+    "nameIt": "Carciofi",
+    "nameEn": "Artichokes",
+    "aliases": [
+      "carciofo"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 35.0,
+    "proteinPer100g": 2.7,
+    "carbsPer100g": 5.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "2 carciofi",
+    "servingLabelEn": "2 artichokes",
+    "healthScore": 96
+  },
+  {
+    "id": "fagiolini",
+    "nameIt": "Fagiolini",
+    "nameEn": "Green Beans",
+    "aliases": [
+      "fagiolino",
+      "cornetti"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 28.0,
+    "proteinPer100g": 1.8,
+    "carbsPer100g": 4.7,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 95
+  },
+  {
+    "id": "asparagi",
+    "nameIt": "Asparagi",
+    "nameEn": "Asparagus",
+    "aliases": [
+      "asparago"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 22.0,
+    "proteinPer100g": 2.2,
+    "carbsPer100g": 3.0,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 mazzo piccolo",
+    "servingLabelEn": "1 small bunch",
+    "healthScore": 96
+  },
+  {
+    "id": "funghi_champignon",
+    "nameIt": "Funghi champignon",
+    "nameEn": "Button Mushrooms",
+    "aliases": [
+      "funghi",
+      "champignon"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 22.0,
+    "proteinPer100g": 3.1,
+    "carbsPer100g": 2.3,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 94
+  },
+  {
+    "id": "cipolle",
+    "nameIt": "Cipolle",
+    "nameEn": "Onions",
+    "aliases": [
+      "cipolla",
+      "cipolla dorata"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 32.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 6.8,
+    "fatPer100g": 0.1,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 cipolla media",
+    "servingLabelEn": "1 medium onion",
+    "healthScore": 92
+  },
+  {
+    "id": "cetrioli",
+    "nameIt": "Cetrioli",
+    "nameEn": "Cucumbers",
+    "aliases": [
+      "cetriolo"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 14.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 2.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 cetriolo medio",
+    "servingLabelEn": "1 medium cucumber",
+    "healthScore": 94
+  },
+  {
+    "id": "sedano",
+    "nameIt": "Sedano",
+    "nameEn": "Celery",
+    "aliases": [
+      "sedano verde"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 16.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 2.9,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "2 coste",
+    "servingLabelEn": "2 stalks",
+    "healthScore": 94
+  },
+  {
+    "id": "rucola",
+    "nameIt": "Rucola",
+    "nameEn": "Arugula",
+    "aliases": [
+      "rughetta"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 25.0,
+    "proteinPer100g": 2.6,
+    "carbsPer100g": 3.6,
+    "fatPer100g": 0.6,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 ciotola",
+    "servingLabelEn": "1 bowl",
+    "healthScore": 97
+  },
+  {
+    "id": "radicchio_rosso",
+    "nameIt": "Radicchio rosso",
+    "nameEn": "Red Radicchio",
+    "aliases": [
+      "radicchio",
+      "cicoria rossa"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 20.0,
+    "proteinPer100g": 1.4,
+    "carbsPer100g": 3.2,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 95
+  },
+  {
+    "id": "lattuga",
+    "nameIt": "Lattuga",
+    "nameEn": "Lettuce",
+    "aliases": [
+      "lattuga romana",
+      "insalata verde"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 15.0,
+    "proteinPer100g": 1.2,
+    "carbsPer100g": 2.2,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 95
+  },
+  {
+    "id": "zucca_gialla",
+    "nameIt": "Zucca gialla",
+    "nameEn": "Pumpkin",
+    "aliases": [
+      "zucca"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 24.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 4.8,
+    "fatPer100g": 0.1,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 93
+  },
+  {
+    "id": "bieta_coste",
+    "nameIt": "Bieta da coste",
+    "nameEn": "Swiss Chard",
+    "aliases": [
+      "bieta",
+      "bietole"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 19.0,
+    "proteinPer100g": 1.8,
+    "carbsPer100g": 2.8,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 96
+  },
+  {
+    "id": "cime_di_rapa",
+    "nameIt": "Cime di rapa",
+    "nameEn": "Broccoli Rabe",
+    "aliases": [
+      "friarielli",
+      "rapini"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 22.0,
+    "proteinPer100g": 2.9,
+    "carbsPer100g": 2.0,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 97
+  },
+  {
+    "id": "cavolo_nero",
+    "nameIt": "Cavolo nero",
+    "nameEn": "Tuscan Kale",
+    "aliases": [
+      "cavolo toscano"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 36.0,
+    "proteinPer100g": 3.3,
+    "carbsPer100g": 4.5,
+    "fatPer100g": 0.6,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 98
+  },
+  {
+    "id": "verza",
+    "nameIt": "Verza",
+    "nameEn": "Savoy Cabbage",
+    "aliases": [
+      "cavolo verza"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 25.0,
+    "proteinPer100g": 2.0,
+    "carbsPer100g": 4.0,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 95
+  },
+  {
+    "id": "piselli_freschi",
+    "nameIt": "Piselli freschi",
+    "nameEn": "Green Peas",
+    "aliases": [
+      "piselli"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 76.0,
+    "proteinPer100g": 5.4,
+    "carbsPer100g": 12.5,
+    "fatPer100g": 0.4,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 92
+  },
+  {
+    "id": "pomodorini_ciliegino",
+    "nameIt": "Pomodorini ciliegino",
+    "nameEn": "Cherry Tomatoes",
+    "aliases": [
+      "pomodorini",
+      "ciliegino"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 20.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 3.8,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "10 pomodorini",
+    "servingLabelEn": "10 cherry tomatoes",
+    "healthScore": 95
+  },
+  {
+    "id": "patate_lesse",
+    "nameIt": "Patate lesse",
+    "nameEn": "Boiled Potatoes",
+    "aliases": [
+      "patate bollite",
+      "patata lessa"
+    ],
+    "category": "Verdure",
+    "kcalPer100g": 82.0,
+    "proteinPer100g": 1.8,
+    "carbsPer100g": 18.2,
+    "fatPer100g": 0.1,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 patata grande",
+    "servingLabelEn": "1 large potato",
+    "healthScore": 84
+  },
+  {
+    "id": "mela",
+    "nameIt": "Mela",
+    "nameEn": "Apple",
+    "aliases": [
+      "mele",
+      "mela golden"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 52.0,
+    "proteinPer100g": 0.3,
+    "carbsPer100g": 12.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "1 mela media",
+    "servingLabelEn": "1 medium apple",
+    "healthScore": 93
+  },
+  {
+    "id": "banana",
+    "nameIt": "Banana",
+    "nameEn": "Banana",
+    "aliases": [
+      "banane"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 89.0,
+    "proteinPer100g": 1.1,
+    "carbsPer100g": 21.0,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "1 banana media",
+    "servingLabelEn": "1 medium banana",
+    "healthScore": 90
+  },
+  {
+    "id": "arancia",
+    "nameIt": "Arancia",
+    "nameEn": "Orange",
+    "aliases": [
+      "arance",
+      "arancia rossa"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 45.0,
+    "proteinPer100g": 0.9,
+    "carbsPer100g": 10.0,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "1 arancia media",
+    "servingLabelEn": "1 medium orange",
+    "healthScore": 94
+  },
+  {
+    "id": "pera",
+    "nameIt": "Pera",
+    "nameEn": "Pear",
+    "aliases": [
+      "pere"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 54.0,
+    "proteinPer100g": 0.4,
+    "carbsPer100g": 12.8,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "1 pera media",
+    "servingLabelEn": "1 medium pear",
+    "healthScore": 93
+  },
+  {
+    "id": "pesca",
+    "nameIt": "Pesca",
+    "nameEn": "Peach",
+    "aliases": [
+      "pesche",
+      "pesca gialla"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 39.0,
+    "proteinPer100g": 0.9,
+    "carbsPer100g": 8.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 pesca media",
+    "servingLabelEn": "1 medium peach",
+    "healthScore": 93
+  },
+  {
+    "id": "albicocca",
+    "nameIt": "Albicocca",
+    "nameEn": "Apricot",
+    "aliases": [
+      "albicocche"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 44.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 9.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "2 albicocche",
+    "servingLabelEn": "2 apricots",
+    "healthScore": 94
+  },
+  {
+    "id": "fragole",
+    "nameIt": "Fragole",
+    "nameEn": "Strawberries",
+    "aliases": [
+      "fragola"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 32.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 6.8,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 coppetta",
+    "servingLabelEn": "1 cup",
+    "healthScore": 96
+  },
+  {
+    "id": "kiwi",
+    "nameIt": "Kiwi",
+    "nameEn": "Kiwi",
+    "aliases": [
+      "kiwi verde"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 56.0,
+    "proteinPer100g": 1.1,
+    "carbsPer100g": 12.0,
+    "fatPer100g": 0.5,
+    "defaultServingGrams": 140.0,
+    "servingLabelIt": "2 kiwi medi",
+    "servingLabelEn": "2 medium kiwis",
+    "healthScore": 95
+  },
+  {
+    "id": "uva_fresca",
+    "nameIt": "Uva fresca",
+    "nameEn": "Fresh Grapes",
+    "aliases": [
+      "uva",
+      "uva bianca"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 67.0,
+    "proteinPer100g": 0.6,
+    "carbsPer100g": 15.8,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 grappolo piccolo",
+    "servingLabelEn": "1 small bunch",
+    "healthScore": 88
+  },
+  {
+    "id": "anguria",
+    "nameIt": "Anguria",
+    "nameEn": "Watermelon",
+    "aliases": [
+      "cocomero"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 30.0,
+    "proteinPer100g": 0.6,
+    "carbsPer100g": 6.8,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 300.0,
+    "servingLabelIt": "1 fetta media",
+    "servingLabelEn": "1 medium slice",
+    "healthScore": 92
+  },
+  {
+    "id": "melone",
+    "nameIt": "Melone",
+    "nameEn": "Cantaloupe Melon",
+    "aliases": [
+      "melone retato",
+      "melone cantalupo"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 34.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 7.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "2 fette",
+    "servingLabelEn": "2 slices",
+    "healthScore": 93
+  },
+  {
+    "id": "ciliegie",
+    "nameIt": "Ciliegie",
+    "nameEn": "Cherries",
+    "aliases": [
+      "ciliegia"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 58.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 13.0,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 ciotola",
+    "servingLabelEn": "1 bowl",
+    "healthScore": 91
+  },
+  {
+    "id": "mandarino",
+    "nameIt": "Mandarino",
+    "nameEn": "Mandarin",
+    "aliases": [
+      "mandarini",
+      "clementine"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 53.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 12.0,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 140.0,
+    "servingLabelIt": "2 mandarini",
+    "servingLabelEn": "2 mandarins",
+    "healthScore": 93
+  },
+  {
+    "id": "prugna",
+    "nameIt": "Prugna",
+    "nameEn": "Plum",
+    "aliases": [
+      "prugne",
+      "susina"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 46.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 10.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "2 prugne",
+    "servingLabelEn": "2 plums",
+    "healthScore": 92
+  },
+  {
+    "id": "limone",
+    "nameIt": "Limone",
+    "nameEn": "Lemon",
+    "aliases": [
+      "limoni",
+      "succo di limone"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 25.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 5.0,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 limone medio",
+    "servingLabelEn": "1 medium lemon",
+    "healthScore": 95
+  },
+  {
+    "id": "pompelmo",
+    "nameIt": "Pompelmo",
+    "nameEn": "Grapefruit",
+    "aliases": [
+      "pompelmo rosa"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 38.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 8.5,
+    "fatPer100g": 0.1,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 pompelmo medio",
+    "servingLabelEn": "1 medium grapefruit",
+    "healthScore": 94
+  },
+  {
+    "id": "ananas",
+    "nameIt": "Ananas",
+    "nameEn": "Pineapple",
+    "aliases": [
+      "ananas fresco"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 48.0,
+    "proteinPer100g": 0.5,
+    "carbsPer100g": 11.5,
+    "fatPer100g": 0.1,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "2 fette",
+    "servingLabelEn": "2 slices",
+    "healthScore": 90
+  },
+  {
+    "id": "mirtilli",
+    "nameIt": "Mirtilli",
+    "nameEn": "Blueberries",
+    "aliases": [
+      "mirtillo",
+      "mirtilli neri"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 54.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 12.0,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 vaschetta piccola",
+    "servingLabelEn": "1 small punnet",
+    "healthScore": 98
+  },
+  {
+    "id": "lamponi",
+    "nameIt": "Lamponi",
+    "nameEn": "Raspberries",
+    "aliases": [
+      "lampone"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 45.0,
+    "proteinPer100g": 1.2,
+    "carbsPer100g": 8.5,
+    "fatPer100g": 0.6,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 vaschetta piccola",
+    "servingLabelEn": "1 small punnet",
+    "healthScore": 97
+  },
+  {
+    "id": "fichi_freschi",
+    "nameIt": "Fichi freschi",
+    "nameEn": "Fresh Figs",
+    "aliases": [
+      "fichi",
+      "fico"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 68.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 15.8,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "3 fichi",
+    "servingLabelEn": "3 figs",
+    "healthScore": 89
+  },
+  {
+    "id": "cachi",
+    "nameIt": "Cachi",
+    "nameEn": "Persimmon",
+    "aliases": [
+      "caco",
+      "loti"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 70.0,
+    "proteinPer100g": 0.6,
+    "carbsPer100g": 16.5,
+    "fatPer100g": 0.2,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 caco medio",
+    "servingLabelEn": "1 medium persimmon",
+    "healthScore": 88
+  },
+  {
+    "id": "melagrana",
+    "nameIt": "Melagrana",
+    "nameEn": "Pomegranate",
+    "aliases": [
+      "melograno"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 76.0,
+    "proteinPer100g": 1.6,
+    "carbsPer100g": 15.5,
+    "fatPer100g": 1.0,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 melagrana media",
+    "servingLabelEn": "1 medium pomegranate",
+    "healthScore": 95
+  },
+  {
+    "id": "avocado",
+    "nameIt": "Avocado",
+    "nameEn": "Avocado",
+    "aliases": [
+      "avocado fresco"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 160.0,
+    "proteinPer100g": 2.0,
+    "carbsPer100g": 4.5,
+    "fatPer100g": 14.7,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1/2 avocado",
+    "servingLabelEn": "1/2 avocado",
+    "healthScore": 91
+  },
+  {
+    "id": "castagne_arrosto",
+    "nameIt": "Castagne arrosto",
+    "nameEn": "Roasted Chestnuts",
+    "aliases": [
+      "caldarroste",
+      "castagne"
+    ],
+    "category": "Frutta",
+    "kcalPer100g": 210.0,
+    "proteinPer100g": 3.2,
+    "carbsPer100g": 44.0,
+    "fatPer100g": 2.2,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "10 castagne",
+    "servingLabelEn": "10 chestnuts",
+    "healthScore": 80
+  },
+  {
+    "id": "olio_extravergine_oliva",
+    "nameIt": "Olio extravergine d'oliva",
+    "nameEn": "Extra Virgin Olive Oil",
+    "aliases": [
+      "olio evo",
+      "olio d'oliva",
+      "olio"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 899.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 99.9,
+    "defaultServingGrams": 10.0,
+    "servingLabelIt": "1 cucchiaio",
+    "servingLabelEn": "1 tablespoon",
+    "healthScore": 88
+  },
+  {
+    "id": "mandorle",
+    "nameIt": "Mandorle",
+    "nameEn": "Almonds",
+    "aliases": [
+      "mandorla",
+      "mandorle sgusciate"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 595.0,
+    "proteinPer100g": 21.2,
+    "carbsPer100g": 10.0,
+    "fatPer100g": 52.0,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 manciata (30g)",
+    "servingLabelEn": "1 handful (30g)",
+    "healthScore": 92
+  },
+  {
+    "id": "noci",
+    "nameIt": "Noci",
+    "nameEn": "Walnuts",
+    "aliases": [
+      "noce",
+      "gherigli di noce"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 660.0,
+    "proteinPer100g": 15.2,
+    "carbsPer100g": 7.0,
+    "fatPer100g": 64.0,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "6-7 noci (30g)",
+    "servingLabelEn": "6-7 walnuts (30g)",
+    "healthScore": 93
+  },
+  {
+    "id": "nocciole",
+    "nameIt": "Nocciole",
+    "nameEn": "Hazelnuts",
+    "aliases": [
+      "nocciola"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 628.0,
+    "proteinPer100g": 15.0,
+    "carbsPer100g": 8.0,
+    "fatPer100g": 60.8,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 manciata (30g)",
+    "servingLabelEn": "1 handful (30g)",
+    "healthScore": 91
+  },
+  {
+    "id": "pistacchi",
+    "nameIt": "Pistacchi",
+    "nameEn": "Pistachios",
+    "aliases": [
+      "pistacchio",
+      "pistacchi tostati"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 572.0,
+    "proteinPer100g": 20.6,
+    "carbsPer100g": 18.0,
+    "fatPer100g": 45.4,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 manciata (30g)",
+    "servingLabelEn": "1 handful (30g)",
+    "healthScore": 90
+  },
+  {
+    "id": "anacardi",
+    "nameIt": "Anacardi",
+    "nameEn": "Cashews",
+    "aliases": [
+      "anacardio"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 574.0,
+    "proteinPer100g": 18.2,
+    "carbsPer100g": 27.0,
+    "fatPer100g": 43.8,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 manciata (30g)",
+    "servingLabelEn": "1 handful (30g)",
+    "healthScore": 87
+  },
+  {
+    "id": "arachidi_tostate",
+    "nameIt": "Arachidi tostate",
+    "nameEn": "Roasted Peanuts",
+    "aliases": [
+      "arachidi",
+      "noccioline"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 585.0,
+    "proteinPer100g": 24.4,
+    "carbsPer100g": 12.0,
+    "fatPer100g": 49.7,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 manciata (30g)",
+    "servingLabelEn": "1 handful (30g)",
+    "healthScore": 84
+  },
+  {
+    "id": "pinoli",
+    "nameIt": "Pinoli",
+    "nameEn": "Pine Nuts",
+    "aliases": [
+      "pinolo"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 660.0,
+    "proteinPer100g": 13.7,
+    "carbsPer100g": 9.0,
+    "fatPer100g": 64.0,
+    "defaultServingGrams": 15.0,
+    "servingLabelIt": "1 cucchiaio (15g)",
+    "servingLabelEn": "1 tablespoon (15g)",
+    "healthScore": 90
+  },
+  {
+    "id": "burro",
+    "nameIt": "Burro",
+    "nameEn": "Butter",
+    "aliases": [
+      "burro classico"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 743.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 0.1,
+    "fatPer100g": 82.0,
+    "defaultServingGrams": 10.0,
+    "servingLabelIt": "1 noce (10g)",
+    "servingLabelEn": "1 pat (10g)",
+    "healthScore": 45
+  },
+  {
+    "id": "pesto_genovese",
+    "nameIt": "Pesto alla genovese",
+    "nameEn": "Basil Pesto",
+    "aliases": [
+      "pesto",
+      "pesto genovese"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 420.0,
+    "proteinPer100g": 4.5,
+    "carbsPer100g": 5.0,
+    "fatPer100g": 42.0,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "2 cucchiai",
+    "servingLabelEn": "2 tablespoons",
+    "healthScore": 65
+  },
+  {
+    "id": "maionese",
+    "nameIt": "Maionese",
+    "nameEn": "Mayonnaise",
+    "aliases": [
+      "maionese classica"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 680.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 2.0,
+    "fatPer100g": 74.5,
+    "defaultServingGrams": 15.0,
+    "servingLabelIt": "1 cucchiaio",
+    "servingLabelEn": "1 tablespoon",
+    "healthScore": 30
+  },
+  {
+    "id": "aceto_balsamico",
+    "nameIt": "Aceto balsamico",
+    "nameEn": "Balsamic Vinegar",
+    "aliases": [
+      "aceto balsamico di modena"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 88.0,
+    "proteinPer100g": 0.5,
+    "carbsPer100g": 21.0,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 10.0,
+    "servingLabelIt": "1 cucchiaio",
+    "servingLabelEn": "1 tablespoon",
+    "healthScore": 78
+  },
+  {
+    "id": "passata_di_pomodoro",
+    "nameIt": "Passata di pomodoro",
+    "nameEn": "Tomato Puree",
+    "aliases": [
+      "passata",
+      "salsa di pomodoro"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 32.0,
+    "proteinPer100g": 1.4,
+    "carbsPer100g": 5.5,
+    "fatPer100g": 0.3,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 90
+  },
+  {
+    "id": "concentrato_di_pomodoro",
+    "nameIt": "Concentrato di pomodoro",
+    "nameEn": "Tomato Paste",
+    "aliases": [
+      "doppio concentrato"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 82.0,
+    "proteinPer100g": 4.3,
+    "carbsPer100g": 15.0,
+    "fatPer100g": 0.5,
+    "defaultServingGrams": 20.0,
+    "servingLabelIt": "1 cucchiaio",
+    "servingLabelEn": "1 tablespoon",
+    "healthScore": 86
+  },
+  {
+    "id": "miele",
+    "nameIt": "Miele",
+    "nameEn": "Honey",
+    "aliases": [
+      "miele millefiori",
+      "miele d'acacia"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 304.0,
+    "proteinPer100g": 0.3,
+    "carbsPer100g": 75.5,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 15.0,
+    "servingLabelIt": "1 cucchiaino abbondante",
+    "servingLabelEn": "1 heaped teaspoon",
+    "healthScore": 52
+  },
+  {
+    "id": "zucchero_semolato",
+    "nameIt": "Zucchero semolato",
+    "nameEn": "White Sugar",
+    "aliases": [
+      "zucchero",
+      "zucchero bianco"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 392.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 98.0,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 5.0,
+    "servingLabelIt": "1 bustina (5g)",
+    "servingLabelEn": "1 packet (5g)",
+    "healthScore": 15
+  },
+  {
+    "id": "crema_spalmabile_nocciole",
+    "nameIt": "Crema spalmabile alle nocciole",
+    "nameEn": "Chocolate Hazelnut Spread",
+    "aliases": [
+      "nutella",
+      "crema di nocciole"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 539.0,
+    "proteinPer100g": 6.3,
+    "carbsPer100g": 57.5,
+    "fatPer100g": 30.9,
+    "defaultServingGrams": 20.0,
+    "servingLabelIt": "1 cucchiaio",
+    "servingLabelEn": "1 tablespoon",
+    "healthScore": 25
+  },
+  {
+    "id": "burro_di_arachidi",
+    "nameIt": "Burro di arachidi",
+    "nameEn": "Peanut Butter",
+    "aliases": [
+      "crema di arachidi"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 598.0,
+    "proteinPer100g": 25.0,
+    "carbsPer100g": 14.0,
+    "fatPer100g": 50.0,
+    "defaultServingGrams": 20.0,
+    "servingLabelIt": "1 cucchiaio",
+    "servingLabelEn": "1 tablespoon",
+    "healthScore": 82
+  },
+  {
+    "id": "semi_di_chia",
+    "nameIt": "Semi di chia",
+    "nameEn": "Chia Seeds",
+    "aliases": [
+      "chia"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 486.0,
+    "proteinPer100g": 16.5,
+    "carbsPer100g": 34.0,
+    "fatPer100g": 30.7,
+    "defaultServingGrams": 15.0,
+    "servingLabelIt": "1 cucchiaio",
+    "servingLabelEn": "1 tablespoon",
+    "healthScore": 94
+  },
+  {
+    "id": "olive_verdi",
+    "nameIt": "Olive verdi",
+    "nameEn": "Green Olives",
+    "aliases": [
+      "olive",
+      "olive in salamoia"
+    ],
+    "category": "Condimenti e Frutta Secca",
+    "kcalPer100g": 142.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 1.5,
+    "fatPer100g": 14.5,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "8-10 olive",
+    "servingLabelEn": "8-10 olives",
+    "healthScore": 76
+  },
+  {
+    "id": "pizza_margherita",
+    "nameIt": "Pizza Margherita",
+    "nameEn": "Margherita Pizza",
+    "aliases": [
+      "margherita",
+      "pizza"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 247.0,
+    "proteinPer100g": 10.5,
+    "carbsPer100g": 32.0,
+    "fatPer100g": 8.5,
+    "defaultServingGrams": 280.0,
+    "servingLabelIt": "1 pizza tonda",
+    "servingLabelEn": "1 whole pizza",
+    "healthScore": 62
+  },
+  {
+    "id": "pizza_marinara",
+    "nameIt": "Pizza Marinara",
+    "nameEn": "Marinara Pizza",
+    "aliases": [
+      "marinara"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 210.0,
+    "proteinPer100g": 6.5,
+    "carbsPer100g": 35.0,
+    "fatPer100g": 4.8,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 pizza tonda",
+    "servingLabelEn": "1 whole pizza",
+    "healthScore": 68
+  },
+  {
+    "id": "pizza_diavola",
+    "nameIt": "Pizza Diavola",
+    "nameEn": "Diavola Pizza",
+    "aliases": [
+      "diavola",
+      "pizza salame piccante"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 275.0,
+    "proteinPer100g": 12.0,
+    "carbsPer100g": 30.0,
+    "fatPer100g": 11.8,
+    "defaultServingGrams": 300.0,
+    "servingLabelIt": "1 pizza tonda",
+    "servingLabelEn": "1 whole pizza",
+    "healthScore": 48
+  },
+  {
+    "id": "pizza_quattro_formaggi",
+    "nameIt": "Pizza Quattro Formaggi",
+    "nameEn": "Four Cheese Pizza",
+    "aliases": [
+      "quattro formaggi",
+      "pizza 4 formaggi"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 295.0,
+    "proteinPer100g": 13.5,
+    "carbsPer100g": 28.0,
+    "fatPer100g": 14.5,
+    "defaultServingGrams": 300.0,
+    "servingLabelIt": "1 pizza tonda",
+    "servingLabelEn": "1 whole pizza",
+    "healthScore": 44
+  },
+  {
+    "id": "pizza_capricciosa",
+    "nameIt": "Pizza Capricciosa",
+    "nameEn": "Capricciosa Pizza",
+    "aliases": [
+      "capricciosa"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 255.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 29.0,
+    "fatPer100g": 10.2,
+    "defaultServingGrams": 320.0,
+    "servingLabelIt": "1 pizza tonda",
+    "servingLabelEn": "1 whole pizza",
+    "healthScore": 56
+  },
+  {
+    "id": "pizza_prosciutto_e_funghi",
+    "nameIt": "Pizza Prosciutto e Funghi",
+    "nameEn": "Ham and Mushroom Pizza",
+    "aliases": [
+      "prosciutto e funghi"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 242.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 29.5,
+    "fatPer100g": 8.6,
+    "defaultServingGrams": 310.0,
+    "servingLabelIt": "1 pizza tonda",
+    "servingLabelEn": "1 whole pizza",
+    "healthScore": 58
+  },
+  {
+    "id": "pizza_tonno_e_cipolla",
+    "nameIt": "Pizza Tonno e Cipolla",
+    "nameEn": "Tuna and Onion Pizza",
+    "aliases": [
+      "tonno e cipolla"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 245.0,
+    "proteinPer100g": 13.0,
+    "carbsPer100g": 29.0,
+    "fatPer100g": 8.5,
+    "defaultServingGrams": 310.0,
+    "servingLabelIt": "1 pizza tonda",
+    "servingLabelEn": "1 whole pizza",
+    "healthScore": 60
+  },
+  {
+    "id": "calzone_classico",
+    "nameIt": "Calzone classico",
+    "nameEn": "Classic Calzone",
+    "aliases": [
+      "calzone",
+      "calzone al forno"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 268.0,
+    "proteinPer100g": 11.8,
+    "carbsPer100g": 31.0,
+    "fatPer100g": 10.5,
+    "defaultServingGrams": 280.0,
+    "servingLabelIt": "1 calzone",
+    "servingLabelEn": "1 calzone",
+    "healthScore": 52
+  },
+  {
+    "id": "focaccia_genovese",
+    "nameIt": "Focaccia genovese",
+    "nameEn": "Genoese Focaccia",
+    "aliases": [
+      "focaccia",
+      "fugassa"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 315.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 44.0,
+    "fatPer100g": 12.0,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 trancio",
+    "servingLabelEn": "1 slice",
+    "healthScore": 54
+  },
+  {
+    "id": "piadina_romagnola_vuota",
+    "nameIt": "Piadina romagnola",
+    "nameEn": "Piadina Flatbread",
+    "aliases": [
+      "piadina"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 325.0,
+    "proteinPer100g": 8.0,
+    "carbsPer100g": 47.0,
+    "fatPer100g": 11.5,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "1 piadina",
+    "servingLabelEn": "1 flatbread",
+    "healthScore": 50
+  },
+  {
+    "id": "piadina_crudo_squacquerone_rucola",
+    "nameIt": "Piadina crudo, squacquerone e rucola",
+    "nameEn": "Piadina with Prosciutto and Cheese",
+    "aliases": [
+      "piadina farcita",
+      "piadina crudo"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 270.0,
+    "proteinPer100g": 12.5,
+    "carbsPer100g": 27.0,
+    "fatPer100g": 12.5,
+    "defaultServingGrams": 240.0,
+    "servingLabelIt": "1 piadina farcita",
+    "servingLabelEn": "1 filled piadina",
+    "healthScore": 55
+  },
+  {
+    "id": "panino_prosciutto_e_formaggio",
+    "nameIt": "Panino prosciutto e formaggio",
+    "nameEn": "Ham and Cheese Sandwich",
+    "aliases": [
+      "panino imbottito",
+      "toast prosciutto e formaggio"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 265.0,
+    "proteinPer100g": 13.0,
+    "carbsPer100g": 28.0,
+    "fatPer100g": 11.0,
+    "defaultServingGrams": 160.0,
+    "servingLabelIt": "1 panino",
+    "servingLabelEn": "1 sandwich",
+    "healthScore": 58
+  },
+  {
+    "id": "tramezzino_tonno_e_uova",
+    "nameIt": "Tramezzino tonno e uova",
+    "nameEn": "Tuna and Egg Tramezzino",
+    "aliases": [
+      "tramezzino"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 252.0,
+    "proteinPer100g": 11.0,
+    "carbsPer100g": 22.0,
+    "fatPer100g": 13.2,
+    "defaultServingGrams": 130.0,
+    "servingLabelIt": "1 tramezzino",
+    "servingLabelEn": "1 sandwich",
+    "healthScore": 52
+  },
+  {
+    "id": "arancino_al_ragu",
+    "nameIt": "Arancino al ragù",
+    "nameEn": "Arancino Rice Ball",
+    "aliases": [
+      "arancino",
+      "arancina"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 215.0,
+    "proteinPer100g": 7.2,
+    "carbsPer100g": 26.0,
+    "fatPer100g": 9.0,
+    "defaultServingGrams": 180.0,
+    "servingLabelIt": "1 arancino",
+    "servingLabelEn": "1 arancino",
+    "healthScore": 45
+  },
+  {
+    "id": "suppli_al_telefono",
+    "nameIt": "Supplì al telefono",
+    "nameEn": "Roman Suppli Rice Croquette",
+    "aliases": [
+      "suppli",
+      "supplì"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 220.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 26.5,
+    "fatPer100g": 9.2,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "1 supplì",
+    "servingLabelEn": "1 suppli",
+    "healthScore": 46
+  },
+  {
+    "id": "parmigiana_di_melanzane",
+    "nameIt": "Parmigiana di melanzane",
+    "nameEn": "Eggplant Parmigiana",
+    "aliases": [
+      "parmigiana",
+      "melanzane alla parmigiana"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 165.0,
+    "proteinPer100g": 6.5,
+    "carbsPer100g": 9.0,
+    "fatPer100g": 11.5,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 64
+  },
+  {
+    "id": "caprese",
+    "nameIt": "Insalata caprese",
+    "nameEn": "Caprese Salad",
+    "aliases": [
+      "caprese",
+      "pomodoro e mozzarella"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 145.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 2.5,
+    "fatPer100g": 11.2,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 82
+  },
+  {
+    "id": "polenta_e_salsiccia",
+    "nameIt": "Polenta e salsiccia",
+    "nameEn": "Polenta with Sausage",
+    "aliases": [
+      "polenta con salsiccia"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 155.0,
+    "proteinPer100g": 6.5,
+    "carbsPer100g": 15.0,
+    "fatPer100g": 7.5,
+    "defaultServingGrams": 300.0,
+    "servingLabelIt": "1 piatto",
+    "servingLabelEn": "1 plate",
+    "healthScore": 54
+  },
+  {
+    "id": "vitello_tonnato",
+    "nameIt": "Vitello tonnato",
+    "nameEn": "Vitello Tonnato",
+    "aliases": [
+      "vitel tonné"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 210.0,
+    "proteinPer100g": 18.0,
+    "carbsPer100g": 1.5,
+    "fatPer100g": 14.5,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 68
+  },
+  {
+    "id": "insalata_di_riso",
+    "nameIt": "Insalata di riso",
+    "nameEn": "Italian Rice Salad",
+    "aliases": [
+      "riso freddo"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 152.0,
+    "proteinPer100g": 4.8,
+    "carbsPer100g": 20.5,
+    "fatPer100g": 5.6,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 72
+  },
+  {
+    "id": "poke_bowl_salmone",
+    "nameIt": "Poke bowl al salmone",
+    "nameEn": "Salmon Poke Bowl",
+    "aliases": [
+      "poke salmone",
+      "poke bowl"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 145.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 16.0,
+    "fatPer100g": 5.2,
+    "defaultServingGrams": 350.0,
+    "servingLabelIt": "1 bowl",
+    "servingLabelEn": "1 bowl",
+    "healthScore": 84
+  },
+  {
+    "id": "panzerotto_fritto",
+    "nameIt": "Panzerotto fritto",
+    "nameEn": "Fried Panzerotto",
+    "aliases": [
+      "panzerotto",
+      "panzerotti"
+    ],
+    "category": "Pizza e Piatti Unici",
+    "kcalPer100g": 275.0,
+    "proteinPer100g": 9.0,
+    "carbsPer100g": 32.0,
+    "fatPer100g": 12.2,
+    "defaultServingGrams": 160.0,
+    "servingLabelIt": "1 panzerotto",
+    "servingLabelEn": "1 panzerotto",
+    "healthScore": 38
+  },
+  {
+    "id": "tiramisu",
+    "nameIt": "Tiramisù",
+    "nameEn": "Tiramisu",
+    "aliases": [
+      "tiramisu",
+      "tiramisù classico"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 285.0,
+    "proteinPer100g": 5.5,
+    "carbsPer100g": 26.0,
+    "fatPer100g": 17.5,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 32
+  },
+  {
+    "id": "cornetto_vuoto",
+    "nameIt": "Cornetto vuoto",
+    "nameEn": "Plain Croissant",
+    "aliases": [
+      "cornetto",
+      "brioche"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 405.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 48.0,
+    "fatPer100g": 20.2,
+    "defaultServingGrams": 60.0,
+    "servingLabelIt": "1 cornetto",
+    "servingLabelEn": "1 croissant",
+    "healthScore": 35
+  },
+  {
+    "id": "cornetto_alla_crema",
+    "nameIt": "Cornetto alla crema",
+    "nameEn": "Custard Croissant",
+    "aliases": [
+      "brioche alla crema",
+      "cornetto crema"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 365.0,
+    "proteinPer100g": 6.8,
+    "carbsPer100g": 45.0,
+    "fatPer100g": 17.5,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 cornetto farcito",
+    "servingLabelEn": "1 filled croissant",
+    "healthScore": 28
+  },
+  {
+    "id": "crostata_alla_marmellata",
+    "nameIt": "Crostata alla marmellata",
+    "nameEn": "Jam Tart",
+    "aliases": [
+      "crostata",
+      "crostata di frutta"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 378.0,
+    "proteinPer100g": 5.0,
+    "carbsPer100g": 58.0,
+    "fatPer100g": 14.0,
+    "defaultServingGrams": 80.0,
+    "servingLabelIt": "1 fetta",
+    "servingLabelEn": "1 slice",
+    "healthScore": 36
+  },
+  {
+    "id": "torta_margherita",
+    "nameIt": "Torta margherita",
+    "nameEn": "Sponge Cake",
+    "aliases": [
+      "torta semplice",
+      "pan di spagna"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 355.0,
+    "proteinPer100g": 6.5,
+    "carbsPer100g": 52.0,
+    "fatPer100g": 13.5,
+    "defaultServingGrams": 70.0,
+    "servingLabelIt": "1 fetta",
+    "servingLabelEn": "1 slice",
+    "healthScore": 38
+  },
+  {
+    "id": "cannolo_siciliano",
+    "nameIt": "Cannolo siciliano",
+    "nameEn": "Sicilian Cannolo",
+    "aliases": [
+      "cannolo",
+      "cannolo alla ricotta"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 335.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 35.0,
+    "fatPer100g": 18.2,
+    "defaultServingGrams": 110.0,
+    "servingLabelIt": "1 cannolo",
+    "servingLabelEn": "1 cannolo",
+    "healthScore": 28
+  },
+  {
+    "id": "panna_cotta",
+    "nameIt": "Panna cotta",
+    "nameEn": "Panna Cotta",
+    "aliases": [
+      "panna cotta ai frutti di bosco"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 260.0,
+    "proteinPer100g": 3.2,
+    "carbsPer100g": 18.0,
+    "fatPer100g": 19.5,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "1 porzione",
+    "servingLabelEn": "1 serving",
+    "healthScore": 32
+  },
+  {
+    "id": "gelato_artigianale_crema",
+    "nameIt": "Gelato artigianale alla crema",
+    "nameEn": "Artisan Cream Gelato",
+    "aliases": [
+      "gelato alla crema",
+      "gelato"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 215.0,
+    "proteinPer100g": 3.8,
+    "carbsPer100g": 24.0,
+    "fatPer100g": 11.5,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "1 coppetta piccola",
+    "servingLabelEn": "1 small cup",
+    "healthScore": 40
+  },
+  {
+    "id": "gelato_alla_frutta",
+    "nameIt": "Gelato alla frutta",
+    "nameEn": "Fruit Sorbet Gelato",
+    "aliases": [
+      "sorbetto",
+      "gelato al limone"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 125.0,
+    "proteinPer100g": 0.5,
+    "carbsPer100g": 29.5,
+    "fatPer100g": 0.5,
+    "defaultServingGrams": 120.0,
+    "servingLabelIt": "1 coppetta piccola",
+    "servingLabelEn": "1 small cup",
+    "healthScore": 48
+  },
+  {
+    "id": "biscotti_frollini",
+    "nameIt": "Biscotti frollini",
+    "nameEn": "Shortbread Cookies",
+    "aliases": [
+      "frollini",
+      "biscotti"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 465.0,
+    "proteinPer100g": 6.5,
+    "carbsPer100g": 68.0,
+    "fatPer100g": 18.5,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "4 biscotti",
+    "servingLabelEn": "4 cookies",
+    "healthScore": 34
+  },
+  {
+    "id": "biscotti_integrali",
+    "nameIt": "Biscotti integrali",
+    "nameEn": "Whole Wheat Cookies",
+    "aliases": [
+      "frollini integrali"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 435.0,
+    "proteinPer100g": 7.8,
+    "carbsPer100g": 62.0,
+    "fatPer100g": 17.2,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "4 biscotti",
+    "servingLabelEn": "4 cookies",
+    "healthScore": 46
+  },
+  {
+    "id": "fette_biscottate",
+    "nameIt": "Fette biscottate",
+    "nameEn": "Rusks",
+    "aliases": [
+      "fette biscottate classiche"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 410.0,
+    "proteinPer100g": 11.0,
+    "carbsPer100g": 74.0,
+    "fatPer100g": 7.5,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "3 fette",
+    "servingLabelEn": "3 rusks",
+    "healthScore": 58
+  },
+  {
+    "id": "cioccolato_fondente_70",
+    "nameIt": "Cioccolato fondente 70%",
+    "nameEn": "70% Dark Chocolate",
+    "aliases": [
+      "cioccolato fondente",
+      "fondente"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 565.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 34.0,
+    "fatPer100g": 44.0,
+    "defaultServingGrams": 20.0,
+    "servingLabelIt": "2 quadratini (20g)",
+    "servingLabelEn": "2 squares (20g)",
+    "healthScore": 65
+  },
+  {
+    "id": "cioccolato_al_latte",
+    "nameIt": "Cioccolato al latte",
+    "nameEn": "Milk Chocolate",
+    "aliases": [
+      "cioccolato"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 535.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 56.0,
+    "fatPer100g": 31.0,
+    "defaultServingGrams": 25.0,
+    "servingLabelIt": "2-3 quadratini (25g)",
+    "servingLabelEn": "2-3 squares (25g)",
+    "healthScore": 30
+  },
+  {
+    "id": "panettone",
+    "nameIt": "Panettone",
+    "nameEn": "Panettone",
+    "aliases": [
+      "panettone classico"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 365.0,
+    "proteinPer100g": 7.0,
+    "carbsPer100g": 53.0,
+    "fatPer100g": 14.0,
+    "defaultServingGrams": 100.0,
+    "servingLabelIt": "1 fetta",
+    "servingLabelEn": "1 slice",
+    "healthScore": 34
+  },
+  {
+    "id": "patatine_in_sacchetto",
+    "nameIt": "Patatine in sacchetto",
+    "nameEn": "Potato Chips",
+    "aliases": [
+      "patatine",
+      "chips"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 530.0,
+    "proteinPer100g": 6.2,
+    "carbsPer100g": 50.0,
+    "fatPer100g": 34.0,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 pacchetto piccolo",
+    "servingLabelEn": "1 small bag",
+    "healthScore": 18
+  },
+  {
+    "id": "taralli_pugliesi",
+    "nameIt": "Taralli pugliesi",
+    "nameEn": "Apulian Taralli",
+    "aliases": [
+      "taralli",
+      "tarallini"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 455.0,
+    "proteinPer100g": 9.5,
+    "carbsPer100g": 62.0,
+    "fatPer100g": 18.8,
+    "defaultServingGrams": 35.0,
+    "servingLabelIt": "1 porzione (5-6 taralli)",
+    "servingLabelEn": "1 serving (5-6 taralli)",
+    "healthScore": 45
+  },
+  {
+    "id": "gallette_di_riso",
+    "nameIt": "Gallette di riso",
+    "nameEn": "Rice Cakes",
+    "aliases": [
+      "gallette"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 385.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 81.0,
+    "fatPer100g": 3.2,
+    "defaultServingGrams": 20.0,
+    "servingLabelIt": "2 gallette",
+    "servingLabelEn": "2 rice cakes",
+    "healthScore": 68
+  },
+  {
+    "id": "barretta_proteica",
+    "nameIt": "Barretta proteica",
+    "nameEn": "Protein Bar",
+    "aliases": [
+      "barretta",
+      "snack proteico"
+    ],
+    "category": "Dolci e Snack",
+    "kcalPer100g": 360.0,
+    "proteinPer100g": 32.0,
+    "carbsPer100g": 34.0,
+    "fatPer100g": 10.5,
+    "defaultServingGrams": 50.0,
+    "servingLabelIt": "1 barretta (50g)",
+    "servingLabelEn": "1 bar (50g)",
+    "healthScore": 70
+  },
+  {
+    "id": "caffe_espresso",
+    "nameIt": "Caffè espresso",
+    "nameEn": "Espresso Coffee",
+    "aliases": [
+      "caffe",
+      "espresso",
+      "caffè"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 2.0,
+    "proteinPer100g": 0.1,
+    "carbsPer100g": 0.3,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 30.0,
+    "servingLabelIt": "1 tazzina (30ml)",
+    "servingLabelEn": "1 espresso shot (30ml)",
+    "healthScore": 88
+  },
+  {
+    "id": "cappuccino",
+    "nameIt": "Cappuccino",
+    "nameEn": "Cappuccino",
+    "aliases": [
+      "cappuccino classico",
+      "cappuccio"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 48.0,
+    "proteinPer100g": 2.5,
+    "carbsPer100g": 4.2,
+    "fatPer100g": 2.4,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 tazza (150ml)",
+    "servingLabelEn": "1 cup (150ml)",
+    "healthScore": 76
+  },
+  {
+    "id": "caffe_macchiato",
+    "nameIt": "Caffè macchiato",
+    "nameEn": "Espresso Macchiato",
+    "aliases": [
+      "macchiato"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 18.0,
+    "proteinPer100g": 0.9,
+    "carbsPer100g": 1.5,
+    "fatPer100g": 0.9,
+    "defaultServingGrams": 45.0,
+    "servingLabelIt": "1 tazzina (45ml)",
+    "servingLabelEn": "1 cup (45ml)",
+    "healthScore": 84
+  },
+  {
+    "id": "latte_macchiato",
+    "nameIt": "Latte macchiato",
+    "nameEn": "Latte Macchiato",
+    "aliases": [
+      "latte macchiato caldo"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 52.0,
+    "proteinPer100g": 2.8,
+    "carbsPer100g": 4.5,
+    "fatPer100g": 2.6,
+    "defaultServingGrams": 220.0,
+    "servingLabelIt": "1 bicchiere (220ml)",
+    "servingLabelEn": "1 glass (220ml)",
+    "healthScore": 74
+  },
+  {
+    "id": "te_verde_non_zuccherato",
+    "nameIt": "Tè verde non zuccherato",
+    "nameEn": "Unsweetened Green Tea",
+    "aliases": [
+      "te verde",
+      "tè verde"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 1.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 0.2,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 tazza (250ml)",
+    "servingLabelEn": "1 cup (250ml)",
+    "healthScore": 96
+  },
+  {
+    "id": "te_freddo_pesca",
+    "nameIt": "Tè freddo alla pesca",
+    "nameEn": "Peach Iced Tea",
+    "aliases": [
+      "te freddo",
+      "tè alla pesca"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 32.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 8.0,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 330.0,
+    "servingLabelIt": "1 lattina (330ml)",
+    "servingLabelEn": "1 can (330ml)",
+    "healthScore": 35
+  },
+  {
+    "id": "acqua_naturale",
+    "nameIt": "Acqua naturale",
+    "nameEn": "Still Water",
+    "aliases": [
+      "acqua",
+      "acqua minerale"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 0.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 250.0,
+    "servingLabelIt": "1 bicchiere (250ml)",
+    "servingLabelEn": "1 glass (250ml)",
+    "healthScore": 100
+  },
+  {
+    "id": "spremuta_di_arancia",
+    "nameIt": "Spremuta d'arancia",
+    "nameEn": "Fresh Orange Juice",
+    "aliases": [
+      "spremuta",
+      "succo d'arancia"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 44.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 10.0,
+    "fatPer100g": 0.1,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 bicchiere (200ml)",
+    "servingLabelEn": "1 glass (200ml)",
+    "healthScore": 75
+  },
+  {
+    "id": "succo_di_frutta_ace",
+    "nameIt": "Succo di frutta ACE",
+    "nameEn": "ACE Fruit Juice",
+    "aliases": [
+      "succo ace",
+      "succo di frutta"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 48.0,
+    "proteinPer100g": 0.3,
+    "carbsPer100g": 11.5,
+    "fatPer100g": 0.1,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 brick (200ml)",
+    "servingLabelEn": "1 carton (200ml)",
+    "healthScore": 45
+  },
+  {
+    "id": "bibita_cola",
+    "nameIt": "Bibita tipo cola",
+    "nameEn": "Cola Soda",
+    "aliases": [
+      "coca cola",
+      "cola"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 42.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 10.6,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 330.0,
+    "servingLabelIt": "1 lattina (330ml)",
+    "servingLabelEn": "1 can (330ml)",
+    "healthScore": 15
+  },
+  {
+    "id": "bibita_cola_zero",
+    "nameIt": "Bibita tipo cola zero",
+    "nameEn": "Zero Sugar Cola",
+    "aliases": [
+      "cola zero",
+      "coca zero"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 0.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 0.0,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 330.0,
+    "servingLabelIt": "1 lattina (330ml)",
+    "servingLabelEn": "1 can (330ml)",
+    "healthScore": 40
+  },
+  {
+    "id": "bevanda_di_avena",
+    "nameIt": "Bevanda di avena",
+    "nameEn": "Oat Milk",
+    "aliases": [
+      "latte di avena"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 46.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 7.0,
+    "fatPer100g": 1.5,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 tazza (200ml)",
+    "servingLabelEn": "1 cup (200ml)",
+    "healthScore": 78
+  },
+  {
+    "id": "vino_rosso",
+    "nameIt": "Vino rosso",
+    "nameEn": "Red Wine",
+    "aliases": [
+      "vino",
+      "calice di vino rosso"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 75.0,
+    "proteinPer100g": 0.1,
+    "carbsPer100g": 2.0,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 calice (150ml)",
+    "servingLabelEn": "1 glass (150ml)",
+    "healthScore": 42
+  },
+  {
+    "id": "vino_bianco",
+    "nameIt": "Vino bianco",
+    "nameEn": "White Wine",
+    "aliases": [
+      "calice di vino bianco",
+      "prosecco"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 72.0,
+    "proteinPer100g": 0.1,
+    "carbsPer100g": 1.8,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 150.0,
+    "servingLabelIt": "1 calice (150ml)",
+    "servingLabelEn": "1 glass (150ml)",
+    "healthScore": 40
+  },
+  {
+    "id": "birra_chiara",
+    "nameIt": "Birra chiara",
+    "nameEn": "Lager Beer",
+    "aliases": [
+      "birra",
+      "birra lager"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 43.0,
+    "proteinPer100g": 0.4,
+    "carbsPer100g": 3.5,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 330.0,
+    "servingLabelIt": "1 bottiglia (330ml)",
+    "servingLabelEn": "1 bottle (330ml)",
+    "healthScore": 35
+  },
+  {
+    "id": "aperol_spritz",
+    "nameIt": "Aperol Spritz",
+    "nameEn": "Aperol Spritz",
+    "aliases": [
+      "spritz",
+      "spritz aperol"
+    ],
+    "category": "Bevande",
+    "kcalPer100g": 85.0,
+    "proteinPer100g": 0.1,
+    "carbsPer100g": 7.5,
+    "fatPer100g": 0.0,
+    "defaultServingGrams": 200.0,
+    "servingLabelIt": "1 bicchiere (200ml)",
+    "servingLabelEn": "1 glass (200ml)",
+    "healthScore": 25
+  }
+]
