@@ -7,8 +7,8 @@
 [![minSdk](https://img.shields.io/badge/minSdk-26-green)](https://developer.android.com/)
 [![Offline first](https://img.shields.io/badge/data-offline%20first-2ea44f)](#privacy--data)
 
-**Progress 1 Percent (v2.1.0)** is a compact (~92 MB), *offline-first* Android personal growth app — available in **English and Italian**.
-Start with a focused preset (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) and track habits, nutrition, training, physique progress, sleep, smartwatch recovery, study, PDF reading, finance, wardrobe, and social screen time in one transparent daily score.
+**Progress 1 Percent (v2.2.0)** is a compact (~92 MB), *offline-first* Android personal growth app — available in **English and Italian**.
+Start with a focused preset (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) and track habits, nutrition, training, physique progress, **Care & Look**, sleep, smartwatch recovery, study, PDF reading, finance, wardrobe, and social screen time from one calm, live Home hub.
 
 No account is required. All core features and bundled AI models run **100% offline** in private on-device storage, with an **optional** OpenAI-compatible external AI Coach turned **OFF by default**.
 
@@ -16,17 +16,23 @@ No account is required. All core features and bundled AI models run **100% offli
 
 ## Screenshots
 
-| Home (4 blocks + Editorial UI) | Food & On-Device AI | Gym, Plans & Physique | Settings & Optional AI |
+| Home (Live Module Hub) | Care & Look Routine | Gym, Plans & Physique | Settings & Optional AI |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/screen_home.png" alt="Home" width="210" /> | <img src="docs/screenshots/screen_food.png" alt="Food AI & catalog" width="210" /> | <img src="docs/screenshots/screen_gym.png" alt="Gym, plans & physique" width="210" /> | <img src="docs/screenshots/screen_settings.png" alt="Settings & optional AI" width="210" /> |
+| <img src="docs/screenshots/screen_home.png" alt="Home live module hub" width="210" /> | <img src="docs/screenshots/screen_lookmax.png" alt="Care and Look routine" width="210" /> | <img src="docs/screenshots/screen_gym.png" alt="Gym, plans & physique" width="210" /> | <img src="docs/screenshots/screen_settings.png" alt="Settings & optional AI" width="210" /> |
 
-| Focus Onboarding | Social Monitor | Calendar & Streak | Sleep & Watch Sync |
+| Food & On-Device AI | Focus Onboarding | Social Monitor | Calendar & Streak |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/screen_onboarding.png" alt="Focus presets onboarding" width="210" /> | <img src="docs/screenshots/screen_socialblocker.png" alt="Social monitor" width="210" /> | <img src="docs/screenshots/screen_calendar.png" alt="Calendar & streak" width="210" /> | <img src="docs/screenshots/screen_sleep.png" alt="Sleep" width="210" /> |
+| <img src="docs/screenshots/screen_food.png" alt="Food AI & catalog" width="210" /> | <img src="docs/screenshots/screen_onboarding.png" alt="Focus presets onboarding" width="210" /> | <img src="docs/screenshots/screen_socialblocker.png" alt="Social monitor" width="210" /> | <img src="docs/screenshots/screen_calendar.png" alt="Calendar & streak" width="210" /> |
 
 ---
 
-## What's New in v2.1.0
+## What's New in v2.2.0
+
+- **Unified Home Live Module Hub**: Slim single-numeral `76 dp` Hero ring + flat 2-column live grid exposing every enabled module in 1 tap above the fold (`DAILY` / `BODY & CARE` / `MIND & LIFE`, adaptive flat layout for ≤ 4 modules, full-width promotion for odd counts so there are zero orphan cells, disabled modules absent). Followed by the Coach card, max 2 urgent-only priorities, daily quote colophon, and quick *Customize modules* link.
+- **Balanced Bottom Bar (`Today` / `Progress` / `Settings`) + Quick-Add FAB**: Direct Settings tab replacing the redundant Modules list, consistent `Back` navigation returning to the originating tab, unified today-due task counts, and live Culture PDF progress from `AppSnapshot`.
+- **Care & Look (`lookmax`) Module**: Grounded, non-toxic, non-medical daily routine (11 editable AM/PM/Weekly defaults, ISO-week tracking, streaks), live synergy strip linking Sleep/Gym/Food/Wardrobe, 7-day consistency analytics + `LocalCoachEngine.lookmax()`, optional consent-gated private Front/Side/Posture check-in photos excluded from ZIP backups by default (zero facial scores or AI uploads), and balanced `SmartScoreEngine` weights (no morning penalty when 0 steps are logged).
+
+## Previous Highlights (v2.1.0)
 
 - **Editorial Design System (`ui/Design.kt`)**: Neutral OLED dark & refined light themes, single cobalt accent, flat surfaces without decorative glass/gradients/spring-press clutter, AA contrast, minimum `48 dp` touch targets, Material Rounded icons, zero hardcoded `Color(0x...)` outside `Design.kt`.
 - **Typed Navigation & 4-Block Home (`ui/AppRoute.kt`)**: 3-tab bottom bar (**Today**, **Progress** hub with Calendar/Summary/Challenges, **Modules**) + central `+` quick-add FAB. Home shows strictly 4 blocks: **hero score + streak**, **daily quote**, **Coach card**, and **max 3 contextual next actions**. Legacy route strings (widget, notifications, Coach) remain fully supported.

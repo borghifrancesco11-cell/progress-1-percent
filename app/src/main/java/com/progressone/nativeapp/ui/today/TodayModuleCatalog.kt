@@ -234,7 +234,7 @@ fun buildHomeModuleTiles(
             id = "lookmax",
             domain = HomeDomain.BODY_CARE,
             titleKey = "Care & Look",
-            kpiText = if (lm.dailyTotal > 0 && lm.dailyDone == 0 && lm.completedTodayCount == 0) {
+            kpiText = if (lm.dailyDone == 0 && lm.completedTodayCount == 0) {
                 translate("Start AM")
             } else {
                 "${lm.dailyDone}/${lm.dailyTotal}"

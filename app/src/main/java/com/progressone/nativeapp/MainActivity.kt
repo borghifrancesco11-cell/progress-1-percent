@@ -229,7 +229,7 @@ fun NativeRoot(
             }
         },
         floatingActionButton = {
-            if (showBottomBar) {
+            if (showBottomBar && currentRoute !is AppRoute.Settings) {
                 FloatingActionButton(
                     onClick = { showQuickAdd = true },
                     containerColor = Ice,

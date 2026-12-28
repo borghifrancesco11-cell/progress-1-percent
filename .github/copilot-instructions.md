@@ -54,17 +54,17 @@ pipeline; `MacroModelFeatureTest` enforces that. If a model cannot be loaded, fa
 
 ## Structure
 
-* `MainActivity.kt` — app shell, 3-tab bottom bar (`Today`, `Progress`, `Modules`) + central `+` quick-add FAB
+* `MainActivity.kt` — app shell, 3-tab bottom bar (`Today`, `Progress`, `Settings`) + central `+` quick-add FAB (`lastTopLevelTab` preserves Back target)
 * `ai/` — optional OpenAI-compatible client (`AiClient`), minimized context builder (`AiContextBuilder`), `AiSettings`
-* `data/` — `LocalStore` (SQLite), validation, streaming ZIP backup (opt-in physique photos), `HealthConnectSync`, `WorkoutPlanModels`, `WorkoutPlanOcrParser`, `DailyQuotesCatalog`, `ProgressIntelligence`
+* `data/` — `LocalStore` (SQLite), validation, streaming ZIP backup (opt-in physique & care photos), `HealthConnectSync`, `WorkoutPlanModels`, `WorkoutPlanOcrParser`, `LookmaxDefaults`, `LookmaxEngine`, `DailyQuotesCatalog`, `ProgressIntelligence`
 * `foodvision/` — ONNX models, `FoodDatabase`, `ItalianFoodCatalog` (269 foods)
 * `media/`, `reminders/`, `weather/`, `culture/`, `widget/` — platform integrations
-* `ui/` — Compose screens, editorial design system (`Design.kt`), typed routes (`AppRoute.kt`), `TranslationsIt.kt`
+* `ui/` — Compose screens (including `LookmaxScreen`), editorial design system (`Design.kt`), typed routes (`AppRoute.kt`), Home live module hub (`ui/today/`), `TranslationsIt.kt`
 
 ## Conventions
 
 * **Design system**: never write hardcoded `Color(0x...)` outside `ui/Design.kt`; use tokens (`Background`/`Surface`/`Raised`/`Ice`/`Mint`/`Mist`/`Danger`, `Space*`, `Radius*`), flat cards without decorative glass/gradients/spring press animations, AA contrast, `>= 48.dp` touch targets, Material Rounded icons (no emoji icons).
 * **Typed navigation**: use `AppRoute` (`ui/AppRoute.kt`) with `fromLegacyRoute()` so widget, notifications, and Coach routes remain compatible.
-* **Home screen**: keep strictly 4 blocks (Hero score + streak, Daily quote, Coach card, max 3 contextual Next actions).
+* **Home screen**: keep Home as the calm, scannable live hub for all enabled modules (Date, slim 76dp single-numeral Hero ring, adaptive 2-column live module grid with zero orphans, Coach card, max 2 urgent-only priorities, daily quote colophon + Customize link).
 * **Localization**: UI source strings are English; every new user-facing `tr()`/`trf()` literal must have a matching Italian entry in `ui/TranslationsIt.kt` (`LocalizationTest` enforces placeholder parity).
 * **Large binaries**: never commit `app/src/main/assets/swin_food101_q4.onnx`; download it via `scripts/download_food_model.sh`.

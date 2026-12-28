@@ -1,6 +1,6 @@
 # Privacy e trattamento dei dati
 
-**Ultima revisione:** 28 dicembre 2026 (v2.1.0)
+**Ultima revisione:** 29 dicembre 2026 (v2.2.0)
 
 Questo documento descrive il comportamento di Progress 1 Percent osservabile nel codice dell'applicazione. Si riferisce all'app Android e non ai servizi esterni eventualmente configurati o interrogati dall'utente.
 
@@ -26,6 +26,7 @@ Progress 1 Percent è progettata come applicazione *offline-first*:
 | Alimentazione | pasti, porzioni, calorie, macronutrienti, note, foto | diario alimentare, punteggio e catalogo italiano (269 alimenti) |
 | Allenamento e schede | workout, serie, ripetizioni, carico, `startTime`, `workout_plan` | progressi, OCR display/schede e deduplica orologio |
 | Foto fisico (`physique_photo`) | scatti fronte/lato/retro e data | timeline visiva privata e confronto prima/dopo (nessuna stima massa grassa) |
+| Cura e Look (`lookmax_item`, `lookmax_photo`) | checklist AM/PM/settimanale e foto check-in opzionali fronte/lato/postura | routine personale di cura, senza valutazioni estetiche o consigli medici |
 | Sonno e biometria orologio | ore, qualità, FC a riposo (`rhr`), HRV (`hrv`), kcal, distanza | punteggio recupero e storico Health Connect |
 | Scuola, Finanze, Tracker, Impegni, Guardaroba, Cultura, Social | voti, esami, budget, abitudini, PDF letti offline, tempo d'uso social | gestione personale locale |
 | Preferenze e AI opzionale | tema, moduli, lingua, endpoint AI, modello, chiave API locale | configurazione (`ai_api_key` esclusa dai backup) |
@@ -87,7 +88,7 @@ I modelli ONNX `swin_food101_q4.onnx` (~58 MB) e `macro_estimator.onnx` (~7 MB) 
 I backup ZIP streamabili (`manifest.json`, `data.json`, `photos/`) includono checksum SHA-256 e supportano export manuale e automatico periodico in una cartella SAF scelta dall'utente (`JobScheduler`).
 
 - **`workout_plan`** e **`biometric`**: inclusi nei backup e ripristinati integralmente.
-- **`physique_photo`**: **esclusi di default**, inclusi solo con opt-in `backup_include_physique_photos = true`.
+- **`physique_photo`** e **`lookmax_photo`**: **escluse di default**, incluse solo con opt-in esplicito (`backup_include_physique_photos = true` / `backup_include_lookmax_photos = true`). La pulizia locale (`cleanupOrphanedPhotos`) preserva sempre i file locali anche quando esclusi dal backup. Le foto `lookmax_photo` non vengono mai valutate, classificate né inviate ad AI esterne.
 - **`ai_api_key`**: **mai esportata né importata** nei backup ZIP o JSON.
 
 ## Sicurezza e rilascio

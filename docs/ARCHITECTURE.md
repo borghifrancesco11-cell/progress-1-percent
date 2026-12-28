@@ -2,22 +2,22 @@
 
 Progress 1 Percent è un'applicazione Android Kotlin a modulo singolo basata su Jetpack Compose e Material 3. Tutti i dati strutturati sono salvati localmente in SQLite; foto, modelli ONNX e file binari risiedono nello spazio privato dell'app.
 
-## Navigazione tipizzata e shell (v2.1.0)
+## Navigazione tipizzata e shell (v2.2.0)
 
 ```text
-MainActivity (NavigationBar 3 tab + FAB "+" quick-add)
-├── TodayScreen (4 blocchi: Hero score+streak, Quote, Coach, max 3 Next Actions)
+MainActivity (NavigationBar 3 tab: Today · Progress · Settings + FAB "+" quick-add)
+├── TodayScreen (slim 76dp Hero ring, Live Module Hub 2 colonne raggruppato per dominio, Coach, max 2 urgenze, Quote colophon)
 ├── ProgressHubScreen (tab: Calendar/Heatmap · Summary · Challenges)
-├── ModulesScreen (lista moduli attivi + accesso Settings)
+├── SettingsScreen (lingua, tema, moduli/preset, AI opzionale, Health Connect, backup opt-in)
 ├── QuickAddSheet (bottom sheet unificato per i form dei moduli attivi)
-└── AppRoute (sealed class tipizzata + mapper da vecchie stringhe route)
+└── AppRoute (sealed class tipizzata + mapper da vecchie stringhe route; lastTopLevelTab coerente)
     ├── FoodScreen            foto AI Q4, macro AI, catalogo italiano 269, barcode LRU
     ├── GymScreen             Train (OCR scheda + schede salvate), History, Stats, Physique
     ├── SleepScreen           recupero, biometria orologio (RHR/HRV), badge "From watch"
+    ├── LookmaxScreen         Care & Look: routine AM/PM/Weekly, sinergie live, costanza 7g, check-in privati
     ├── CultureScreen         lettore PDF offline con Android TTS
     ├── SocialScreen          monitor Digital Wellbeing + blocker opt-in senza AccessibilityService
-    ├── SchoolScreen / FinanceScreen / TrackScreen / TasksScreen / WardrobeScreen
-    └── SettingsScreen        lingua, tema, moduli, AI opzionale, Health Connect, backup opt-in
+    └── SchoolScreen / FinanceScreen / TrackScreen / TasksScreen / WardrobeScreen
 ```
 
 ## Livelli
@@ -39,7 +39,7 @@ entries(owner_id, date, value, status, notes)
 settings(key, value)
 ```
 
-Tipi principali in `LocalStore.TYPES`: `tracker`, `task`, `challenge`, `garment`, `outfit`, `wear`, `subject`, `grade`, `exam`, `transaction`, `packing`, `wishlist`, `journal`, `plan`, `focus_session`, `food`, `sleep`, `gym_template`, `gym_workout`, `pdf_book`, **`biometric`**, **`physique_photo`**, **`workout_plan`**.
+Tipi principali in `LocalStore.TYPES`: `tracker`, `task`, `challenge`, `garment`, `outfit`, `wear`, `subject`, `grade`, `exam`, `transaction`, `packing`, `wishlist`, `journal`, `plan`, `focus_session`, `food`, `sleep`, `gym_template`, `gym_workout`, `pdf_book`, `biometric`, `physique_photo`, `workout_plan`, **`lookmax_item`**, **`lookmax_photo`**.
 
 ## Health Connect e recovery score
 
