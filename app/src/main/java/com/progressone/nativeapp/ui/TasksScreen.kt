@@ -283,22 +283,19 @@ fun TaskEditorModal(store: LocalStore, original: JSONObject?, onDismiss: () -> U
     var reminder by remember(original) { mutableStateOf(original?.optString("reminder", "09:00") ?: "09:00") }
     var confirmDelete by remember { mutableStateOf(false) }
 
-    val today = LocalDate.now().toString()
     val validDue = due.isBlank() || InputValidation.isValidDate(due)
     val validReminder = due.isBlank() || InputValidation.isValidTime(reminder)
 
     BottomSheetFrame(if (original == null) "Add task" else "Edit task", onDismiss) {
         FormField("Task description", name, { name = it.take(120) })
-        
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FormField("Due date YYYY-MM-DD", due, { due = it.take(10) }, modifier = Modifier.weight(1f))
-            Button(onClick = { due = today }) {
-                Text("Today")
-            }
-            Button(onClick = { due = "" }) {
-                Text("Clear")
-            }
-        }
+
+        DatePickerField(
+            label = "Due date",
+            value = due,
+            onValueChange = { due = it },
+            allowClear = true,
+            showTodayButton = true,
+        )
         
         Text(
             if (due.isBlank()) "No due date"
@@ -314,7 +311,7 @@ fun TaskEditorModal(store: LocalStore, original: JSONObject?, onDismiss: () -> U
         )
 
         if (due.isNotBlank()) {
-            FormField("Local reminder time (HH:mm)", reminder, { reminder = it.take(5) })
+            TimePickerField("Local reminder time", reminder, { reminder = it })
             if (!validReminder) {
                 Text("Enter a valid reminder time in HH:mm format.",
                     color = MaterialTheme.colorScheme.error,

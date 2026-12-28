@@ -42,7 +42,7 @@ internal fun FoodSummaryCard(
     onManualEntry: () -> Unit,
 ) {
     FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
-        FormField("Date (YYYY-MM-DD)", date, { onDateChange(it.take(10)) })
+        DatePickerField("Date", date, onDateChange)
         if (!InputValidation.isValidDate(date)) {
             Text(
                 "Enter a real date between ${InputValidation.MIN_VALID_YEAR} and ${InputValidation.MAX_VALID_YEAR}.",

@@ -233,7 +233,7 @@ private fun GoalEditor(store: LocalStore, original: JSONObject?, onDismiss: () -
             TextButton(onClick = { more = !more }) { Text(if (more) "Hide options" else "More options") }
             if (more) {
                 FormField("Category", category, { category = it.take(30) })
-                FormField("Reminder (HH:mm)", reminder, { reminder = it.take(5) })
+                TimePickerField("Reminder", reminder, { reminder = it }, allowClear = true)
                 if (existingType == "project") FormField("Milestones (one per line)", milestones,
                     { milestones = it }, singleLine = false)
             }
@@ -292,7 +292,7 @@ private fun GoalDetail(store: LocalStore, goal: JSONObject, logs: List<LocalStor
         Column(Modifier.heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Recorded progress · ${ProgressScore.forGoal(goal, logs).toInt()} / 100", color = Ice)
-            FormField("Date (YYYY-MM-DD)", date, { date = it.take(10) })
+            DatePickerField("Date", date, { date = it })
             FormField(if (goal.optBoolean("bad")) "Slips" else "Value", value, { value = it.take(15) })
             FormField("Note", note, { note = it.take(250) }, singleLine = false)
             if (goal.optString("type") == "project") {
