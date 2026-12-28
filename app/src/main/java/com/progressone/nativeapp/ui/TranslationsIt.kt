@@ -1072,5 +1072,10 @@ internal object TranslationsIt {
         "Thinking…" to "Elaborazione…",
         "AI" to "AI",
         "ON-DEVICE" to "SUL DISPOSITIVO",
+        "HOME OPTIONS" to "OPZIONI HOME",
+        "Customize optional Home blocks such as the daily motivational quote." to "Personalizza i blocchi opzionali della Home come la frase del giorno.",
+        "Daily quotes" to "Frasi del giorno",
+        "Short daily quotes" to "Brevi citazioni quotidiane",
+        "%d left today" to "%d rimaste oggi",
     )
 }

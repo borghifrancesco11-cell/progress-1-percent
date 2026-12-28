@@ -136,7 +136,8 @@ fun TodayScreen(
             TodayQuoteSlot(
                 visible = isEnabled("quotes"),
                 streak = dailyStreak,
-                dailyScore = dailyBreakdown.score
+                dailyScore = dailyBreakdown.score,
+                store = store
             )
         }
 

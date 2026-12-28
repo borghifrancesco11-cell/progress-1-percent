@@ -458,6 +458,17 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         }
         item {
             FrostCard(Modifier.fillMaxWidth()) {
+                Eyebrow("HOME OPTIONS")
+                Text(
+                    tr("Customize optional Home blocks such as the daily motivational quote."),
+                    color = Mist,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                ModuleToggleGroup(store, ModulePreferences.home.filter { it.id == "quotes" })
+            }
+        }
+        item {
+            FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("HEALTH CONNECT", Mint)
                 Text(
                     tr("Optionally import sleep nights, workouts and today's steps from Health Connect."),
