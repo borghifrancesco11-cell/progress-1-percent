@@ -60,8 +60,13 @@ internal fun TodayQuoteSlot(
     ) {
         Text(
             text = "“$quoteText”",
-            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.88f)
+            style = editorialSerifStyle(
+                fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp),
+                lineHeight = androidx.compose.ui.unit.TextUnit(22f, androidx.compose.ui.unit.TextUnitType.Sp),
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                fontStyle = FontStyle.Italic
+            ),
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.9f)
         )
         Text(
             text = buildString {

@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.progressone.nativeapp.data.InputValidation
 import com.progressone.nativeapp.data.LocalStore
+import com.progressone.nativeapp.data.TaskActions
 import com.progressone.nativeapp.data.TaskHistory
 import org.json.JSONObject
 import java.time.LocalDate
@@ -123,10 +124,7 @@ fun TasksScreen(
                 }
                 items(pendingTasks, key = { "pending_${it.optString("id")}" }) { task ->
                     TaskCard(task, todayIso, onToggle = { checked ->
-                        persistTask(store, task) { updated ->
-                            if (checked) TaskHistory.markCompleted(updated, todayIso)
-                            else TaskHistory.markPending(updated, todayIso)
-                        }
+                        TaskActions.toggleDone(store, task, checked, todayIso)
                     }, onSetDueToday = {
                         persistTask(store, task) { updated ->
                             if (updated.optBoolean("done")) TaskHistory.markPending(updated, todayIso)
@@ -145,10 +143,7 @@ fun TasksScreen(
                 }
                 items(completedTasks, key = { "done_${it.optString("id")}" }) { task ->
                     TaskCard(task, todayIso, onToggle = { checked ->
-                        persistTask(store, task) { updated ->
-                            if (checked) TaskHistory.markCompleted(updated, todayIso)
-                            else TaskHistory.markPending(updated, todayIso)
-                        }
+                        TaskActions.toggleDone(store, task, checked, todayIso)
                     }, onSetDueToday = {
                         persistTask(store, task) { updated ->
                             if (updated.optBoolean("done")) TaskHistory.markPending(updated, todayIso)

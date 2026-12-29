@@ -34,28 +34,8 @@ fun TrackScreen(store: LocalStore, snapshot: AppSnapshot, onChallenges: () -> Un
     var showArchive by remember { mutableStateOf(false) }
 
     fun action(goal: JSONObject, which: String) {
-        val id = goal.optString("id")
-        // Read fresh indexed history to avoid losing fast consecutive taps while UI refreshes.
-        val currentHistory = store.entries(id)
-        val entry = currentHistory.firstOrNull { it.date == today }
-        val value = entry?.value ?: 0.0
-        val type = goal.optString("type", "habit")
-        when {
-            goal.optBoolean("bad") -> when (which) {
-                "confirm" -> store.saveEntry(id, today, value, "done", entry?.notes.orEmpty())
-                "plus" -> store.saveEntry(id, today, SmartCounter.corrected(value, 1.0), "pending", entry?.notes.orEmpty())
-                "minus" -> if (value > 0.0) store.saveEntry(id, today,
-                    SmartCounter.corrected(value, -1.0), "pending", entry?.notes.orEmpty())
-            }
-            type == "habit" -> {
-                if (Metrics.completion(goal, currentHistory)) store.deleteEntry(id, today)
-                else store.saveEntry(id, today, goal.optDouble("target", 1.0).coerceAtLeast(1.0), "done")
-            }
-            type in listOf("counter", "duration", "target") -> {
-                val next = SmartCounter.next(goal, currentHistory, today, if (which == "minus") -1 else 1)
-                store.saveEntry(id, today, next, "done", entry?.notes.orEmpty())
-            }
-            else -> selected = goal
+        if (!TrackActions.quickToggleOrStep(store, goal, today, which)) {
+            selected = goal
         }
     }
 

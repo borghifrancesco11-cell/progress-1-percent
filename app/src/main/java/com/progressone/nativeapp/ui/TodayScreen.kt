@@ -1,38 +1,29 @@
 package com.progressone.nativeapp.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.progressone.nativeapp.ai.AiClient
 import com.progressone.nativeapp.ai.AiContextBuilder
 import com.progressone.nativeapp.ai.AiSettings
 import com.progressone.nativeapp.culture.CultureTtsService
-import com.progressone.nativeapp.data.HomeProgressEngine
-import com.progressone.nativeapp.data.HomeProgressModel
-import com.progressone.nativeapp.data.LocalCoachEngine
-import com.progressone.nativeapp.data.LocalStore
-import com.progressone.nativeapp.data.Metrics
-import com.progressone.nativeapp.data.ProgressBreakdown
-import com.progressone.nativeapp.data.SocialUtils
-import com.progressone.nativeapp.data.TaskHistory
-import com.progressone.nativeapp.data.enabledModuleIds
-import com.progressone.nativeapp.ui.today.CultureTileState
-import com.progressone.nativeapp.ui.today.TodayCoachSection
-import com.progressone.nativeapp.ui.today.TodayHeroCard
-import com.progressone.nativeapp.ui.today.TodayModuleSection
-import com.progressone.nativeapp.ui.today.TodayQuoteSlot
-import com.progressone.nativeapp.ui.today.buildHomeModuleTiles
-import com.progressone.nativeapp.ui.today.buildNextActions
-import com.progressone.nativeapp.ui.today.groupHomeModuleTiles
+import com.progressone.nativeapp.data.*
+import com.progressone.nativeapp.ui.today.*
 import com.progressone.nativeapp.weather.WeatherService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -40,15 +31,23 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
+
+private data class GlanceChip(
+    val id: String,
+    val label: String,
+    val icon: ImageVector,
+    val routeKey: String
+)
 
 /**
- * Unified Home Hub:
- * 0. Date line
- * 1. Slim Hero score + streak ring (single numeral, tap to expand weights)
- * 2. Live Enabled Module Grid (1-tap access to every active module above the fold)
- * 3. Compact Coach card (deterministic local + optional explicit AI request)
- * 4. Urgent-only priorities (0–2 items, hidden when calm)
- * 5. Editorial daily quote colophon + Customize modules link
+ * Unified Daily Cockpit (v3.0):
+ * 1. Signature 1% Hero Band (270° split-arc, streak pill, synthesis, expandable weights)
+ * 2. Interactive Daily Rhythm Card (live 1-tap habits & tasks + Day-1 starter chips)
+ * 3. Unified Body Pulse Strip (Nutrition · Training · Recovery)
+ * 4. Sophia Daily Knowledge + Quote + active PDF resume pill
+ * 5. Compact Coach + Urgent-only alerts (0–2) + quiet glance chips for remaining optional modules
  */
 @Composable
 fun TodayScreen(
@@ -57,7 +56,8 @@ fun TodayScreen(
     isEnabled: (String) -> Boolean,
     onOpen: (String) -> Unit
 ) {
-    val todayIso = LocalDate.now().toString()
+    val today = LocalDate.now()
+    val todayIso = today.toString()
     val currentHour = LocalTime.now().hour
     val context = LocalContext.current
     val activeGoals = snapshot.trackers.filterNot { it.optBoolean("archived") }
@@ -67,7 +67,7 @@ fun TodayScreen(
     }
     val (goalsTodayDone, goalsTodayTotal) = Metrics.daySummary(activeGoals, snapshot.logs, todayIso)
     val todayTasksLeft = snapshot.tasks.count {
-        !it.optBoolean("done") && TaskHistory.dueDate(it)?.toString() == todayIso
+        !it.optBoolean("done") && (TaskHistory.dueDate(it)?.toString() == todayIso || TaskHistory.isOverdue(it, todayIso))
     }
 
     val sleepTarget by produceState(8.0, store.revision, enabledIds) {
@@ -79,9 +79,6 @@ fun TodayScreen(
     }
     val foodTargetKcal = remember(store.revision) {
         store.setting("food_target_kcal", "2200").toDoubleOrNull() ?: 2200.0
-    }
-    val socialMasterOn = remember(store.revision) {
-        store.setting("social_monitor_enabled", "true") == "true"
     }
     val socialHasPermission by produceState(false, store.revision, isEnabled("social")) {
         value = if (isEnabled("social")) {
@@ -96,15 +93,26 @@ fun TodayScreen(
     val cachedTempC = remember(store.revision) {
         WeatherService.saved(store)?.temp
     }
+
     val culturePlayback by CultureTtsService.state.collectAsState()
-    val cultureTileState = remember(culturePlayback) {
-        CultureTileState(
-            title = culturePlayback.title,
-            pageIndex = culturePlayback.pageIndex,
-            totalPages = culturePlayback.totalPages,
-            isPlaying = culturePlayback.isPlaying,
-        )
+    val cultureResume = remember(culturePlayback, isEnabled("culture")) {
+        if (isEnabled("culture") && culturePlayback.title.isNotBlank()) {
+            CultureResumeState(
+                title = culturePlayback.title,
+                pageIndex = culturePlayback.pageIndex,
+                totalPages = culturePlayback.totalPages,
+                isPlaying = culturePlayback.isPlaying
+            )
+        } else null
     }
+
+    val knowledgeSummary = remember(snapshot.knowledgeProgress, todayIso) {
+        KnowledgeEngine.summary(snapshot, todayIso)
+    }
+    val knowledgeMap = remember(snapshot.knowledgeProgress) {
+        KnowledgeEngine.progressByLessonId(snapshot.knowledgeProgress)
+    }
+    val todayLesson = remember(today) { KnowledgeEngine.todayLesson(today) }
 
     val homeProgress by produceState<HomeProgressModel?>(
         initialValue = null,
@@ -117,7 +125,7 @@ fun TodayScreen(
                     enabledModules = enabledIds,
                     socialScore = socialScore,
                     date = todayIso,
-                    today = LocalDate.parse(todayIso),
+                    today = today,
                     sleepTargetHours = sleepTarget,
                     lookbackDays = 365
                 )
@@ -131,6 +139,21 @@ fun TodayScreen(
     }
     val dailyBreakdown = currentHomeProgress?.dailyBreakdown ?: ProgressBreakdown()
     val dailyStreak = currentHomeProgress?.streak ?: 0
+    val bodyPulse = remember(snapshot, enabledIds, todayIso, foodTargetKcal, sleepTarget) {
+        buildBodyPulseModel(snapshot, enabledIds, todayIso, foodTargetKcal, sleepTarget)
+    }
+    val synthesisLine = remember(goalsTodayDone, goalsTodayTotal, bodyPulse, knowledgeSummary.todayCompletedCount, AppLocalization.currentLanguage) {
+        buildList {
+            if (goalsTodayTotal > 0) add("$goalsTodayDone/$goalsTodayTotal ${tr("habits")}")
+            if (bodyPulse.showNutrition && bodyPulse.todayKcal > 0) add("${bodyPulse.todayKcal} kcal")
+            if (bodyPulse.showRecovery && bodyPulse.sleepMinutes != null) {
+                add("${bodyPulse.sleepMinutes / 60}h ${bodyPulse.sleepMinutes % 60}m")
+            }
+            if (bodyPulse.showTraining && bodyPulse.trainedToday) add("${bodyPulse.workoutMinutes}m")
+            if (knowledgeSummary.todayCompletedCount > 0) add(tr("Lesson ✓"))
+        }.joinToString(" · ")
+    }
+
     val coachInsight = remember(snapshot, enabledIds, dailyBreakdown.score, sleepTarget, todayIso) {
         LocalCoachEngine.home(
             snapshot = snapshot,
@@ -140,25 +163,6 @@ fun TodayScreen(
             date = todayIso
         )
     }
-    val moduleGroups = remember(
-        snapshot, enabledIds, todayIso, sleepTarget, foodTargetKcal,
-        socialScore, socialHasPermission, socialMasterOn, cultureTileState, cachedTempC,
-        AppLocalization.currentLanguage,
-    ) {
-        val tiles = buildHomeModuleTiles(
-            snapshot = snapshot,
-            enabledModules = enabledIds,
-            date = todayIso,
-            sleepTargetHours = sleepTarget,
-            foodTargetKcal = foodTargetKcal,
-            socialScore = socialScore,
-            socialHasPermission = socialHasPermission,
-            socialMasterOn = socialMasterOn,
-            cultureState = cultureTileState,
-            cachedWeatherTempC = cachedTempC,
-        )
-        groupHomeModuleTiles(tiles)
-    }
     val urgentActions = remember(snapshot, enabledIds, todayIso, sleepTarget, currentHour) {
         buildNextActions(
             snapshot = snapshot,
@@ -167,9 +171,47 @@ fun TodayScreen(
             maxItems = 2,
             urgentOnly = true,
             sleepTargetHours = sleepTarget,
-            hourOfDay = currentHour,
+            hourOfDay = currentHour
         )
     }
+    val glanceChips = remember(snapshot, enabledIds, todayIso, socialScore, cachedTempC, AppLocalization.currentLanguage) {
+        buildList {
+            if ("money" in enabledIds) {
+                val month = todayIso.take(7)
+                val spent = snapshot.transactions
+                    .filter { it.optString("type") != "income" && it.optString("date").startsWith(month) }
+                    .sumOf { it.optDouble("amount", 0.0) }
+                val budget = snapshot.budgetsByMonth[month] ?: snapshot.monthBudget
+                val text = if (budget > 0.0) "${tr("Money")} €${spent.roundToInt()}/€${budget.roundToInt()}"
+                else "${tr("Money")} €${spent.roundToInt()}"
+                add(GlanceChip("money", text, Icons.Rounded.AccountBalanceWallet, "money"))
+            }
+            if ("school" in enabledIds) {
+                val nextExamDays = snapshot.exams.mapNotNull { exam ->
+                    val d = runCatching { LocalDate.parse(exam.optString("date")) }.getOrNull() ?: return@mapNotNull null
+                    val diff = ChronoUnit.DAYS.between(today, d).toInt()
+                    if (diff >= 0) diff else null
+                }.minOrNull()
+                val text = if (nextExamDays != null) trf("Exam %dd", nextExamDays) else tr("School")
+                add(GlanceChip("school", text, Icons.Rounded.School, "school"))
+            }
+            if ("social" in enabledIds) {
+                val text = socialScore?.let { "${tr("Focus")} $it%" } ?: tr("Focus")
+                add(GlanceChip("social", text, Icons.Rounded.PhonelinkLock, "social"))
+            }
+            if ("wardrobe" in enabledIds) {
+                val temp = cachedTempC?.takeIf { it.isFinite() }?.let { " · ${it.roundToInt()}°" }.orEmpty()
+                val text = if (snapshot.garments.isNotEmpty()) "${tr("Wardrobe")} ${snapshot.garments.size}$temp" else tr("Wardrobe")
+                add(GlanceChip("wardrobe", text, Icons.Rounded.Checkroom, "wardrobe"))
+            }
+            if ("challenges" in enabledIds) {
+                val active = snapshot.challenges.count { !it.optBoolean("finished") }
+                val text = if (active > 0) "$active ${tr("Challenges")}" else tr("Challenges")
+                add(GlanceChip("challenges", text, Icons.Rounded.Flag, "challenges"))
+            }
+        }
+    }
+
     val scope = rememberCoroutineScope()
     val aiSettings = remember(store.revision) { AiSettings.load(store) }
     var aiBusy by remember { mutableStateOf(false) }
@@ -178,44 +220,74 @@ fun TodayScreen(
     val aiHost = remember(aiSettings.endpoint) {
         AiClient.validateEndpoint(aiSettings.endpoint).getOrNull()?.host.orEmpty()
     }
+    val dateLabel = remember(todayIso, AppLocalization.currentLanguage) {
+        today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", AppLocalization.locale))
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = SpaceSm),
         verticalArrangement = Arrangement.spacedBy(SpaceMd)
     ) {
-        // 0. Date line
-        item {
-            Text(
-                LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", AppLocalization.locale)),
-                color = Mist,
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-
-        // 1. Slim Hero score + streak
+        // 1. Signature 1% Hero Band
         item {
             TodayHeroCard(
+                dateLabel = dateLabel,
                 dailyBreakdown = dailyBreakdown,
                 dailyStreak = dailyStreak,
                 goalsTodayDone = goalsTodayDone,
                 goalsTodayTotal = goalsTodayTotal,
                 todayTasksLeft = todayTasksLeft,
-                reduceMotion = reduceMotion
+                knowledgeDoneToday = knowledgeSummary.todayCompletedCount,
+                synthesisLine = synthesisLine,
+                reduceMotion = reduceMotion,
+                onOpenCalendar = { onOpen(AppRoute.Life(LifeTab.CALENDAR).key) }
             )
         }
 
-        // 2. Live enabled module hub (1-tap access above the fold)
-        if (moduleGroups.isNotEmpty()) {
+        // 2. Interactive Daily Rhythm (1-tap habits & tasks + Day-1 starter chips)
+        item {
+            TodayRhythmCard(
+                store = store,
+                habits = snapshot.trackers,
+                logs = snapshot.logs,
+                tasks = snapshot.tasks,
+                todayIso = todayIso,
+                onManageHabits = { onOpen(AppRoute.Life(LifeTab.HABITS).key) },
+                onOpenTasks = { onOpen(AppRoute.Life(LifeTab.TASKS).key) }
+            )
+        }
+
+        // 3. Unified Body Pulse Strip
+        if (bodyPulse.isVisible) {
             item {
-                TodayModuleSection(
-                    groups = moduleGroups,
-                    onOpen = { route -> onOpen(route.key) }
+                TodayBodyStrip(
+                    model = bodyPulse,
+                    onOpenTab = { tab -> onOpen(AppRoute.Body(tab).key) }
                 )
             }
         }
 
-        // 3. Compact Coach card (deterministic local + optional explicit AI)
+        // 4. Sophia Daily Knowledge + Quote + PDF Resume Pill
+        if (isEnabled("knowledge") || isEnabled("quotes") || cultureResume != null) {
+            item {
+                TodayKnowledgeCard(
+                    showKnowledge = isEnabled("knowledge"),
+                    showQuote = isEnabled("quotes"),
+                    lesson = todayLesson,
+                    lessonProgress = knowledgeMap[todayLesson.id],
+                    knowledgeStreak = knowledgeSummary.streakDays,
+                    dailyScore = dailyBreakdown.score,
+                    store = store,
+                    cultureResume = cultureResume,
+                    onReadLesson = { id -> onOpen(AppRoute.KnowledgeReader(id).key) },
+                    onOpenMind = { onOpen(AppRoute.Mind(MindTab.KNOWLEDGE).key) },
+                    onOpenLibrary = { onOpen(AppRoute.Mind(MindTab.LIBRARY).key) }
+                )
+            }
+        }
+
+        // 5a. Compact Coach Card
         item {
             TodayCoachSection(
                 insight = coachInsight,
@@ -257,7 +329,7 @@ fun TodayScreen(
             )
         }
 
-        // 4. Urgent-only priorities (0–2 items, completely hidden when calm)
+        // 5b. Urgent-only Alerts (0–2, completely hidden when calm)
         if (urgentActions.isNotEmpty()) {
             item {
                 Eyebrow("URGENT PRIORITIES", Warning)
@@ -278,25 +350,32 @@ fun TodayScreen(
             }
         }
 
-        // 5. Editorial quote colophon + Customize modules link
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(SpaceSm)) {
-                if (isEnabled("quotes")) {
-                    SectionDivider()
-                    TodayQuoteSlot(
-                        visible = true,
-                        streak = dailyStreak,
-                        dailyScore = dailyBreakdown.score,
-                        store = store
-                    )
-                }
-                TextButton(
-                    onClick = { onOpen(AppRoute.Settings.key) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                ) {
-                    Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp), tint = Mist)
-                    Spacer(Modifier.width(SpaceSm))
-                    Text(tr("Customize modules"), color = Mist, style = MaterialTheme.typography.labelMedium)
+        // 5c. Quiet Glance Chips for remaining optional modules
+        if (glanceChips.isNotEmpty()) {
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(SpaceSm)) {
+                    items(glanceChips, key = { it.id }) { chip ->
+                        val shape = RoundedCornerShape(RadiusLg)
+                        Row(
+                            modifier = Modifier
+                                .heightIn(min = 42.dp)
+                                .clip(shape)
+                                .background(Glass)
+                                .border(1.dp, OutlineSubtle, shape)
+                                .clickable { onOpen(chip.routeKey) }
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(chip.icon, contentDescription = null, tint = Mist, modifier = Modifier.size(15.dp))
+                            Text(
+                                chip.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
             }
         }

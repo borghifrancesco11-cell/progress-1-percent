@@ -2,13 +2,18 @@ package com.progressone.nativeapp.ui.today
 
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.progressone.nativeapp.data.ProgressBreakdown
@@ -16,26 +21,31 @@ import com.progressone.nativeapp.ui.*
 import kotlin.math.roundToInt
 
 private val moduleDisplayNames = mapOf(
-    "track" to "Tracker",
+    "track" to "Habits",
     "tasks" to "Tasks",
-    "food" to "Food",
-    "gym" to "Gym",
+    "food" to "Nutrition",
+    "gym" to "Training",
     "sleep" to "Sleep",
+    "knowledge" to "Knowledge",
     "challenges" to "Challenges",
-    "social" to "Social",
+    "social" to "Focus",
     "school" to "School",
     "money" to "Money",
 )
 
-/** Slim Block 1 of Home: single-numeral 76dp score ring, inline summary & tap-to-expand weights. */
+/** Signature Block 1 of Today Cockpit: 270-degree 1% split-arc gauge, streak pill & expandable weights. */
 @Composable
 internal fun TodayHeroCard(
+    dateLabel: String,
     dailyBreakdown: ProgressBreakdown,
     dailyStreak: Int,
     goalsTodayDone: Int,
     goalsTodayTotal: Int,
     todayTasksLeft: Int,
+    knowledgeDoneToday: Int,
+    synthesisLine: String,
     reduceMotion: Boolean,
+    onOpenCalendar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showBreakdown by remember { mutableStateOf(false) }
@@ -44,59 +54,97 @@ internal fun TodayHeroCard(
         animationSpec = tween(durationMillis = if (reduceMotion) 0 else 450),
         label = "daily-score"
     )
-    val contributions = remember(dailyBreakdown) {
-        dailyBreakdown.moduleScores.entries.map { (id, score) ->
-            (moduleDisplayNames[id] ?: id.replaceFirstChar { it.uppercase() }) to score
-        }
-    }
 
-    FrostCard(
+    HeroSurface(
         modifier = modifier.fillMaxWidth(),
-        highlighted = true,
         onClick = if (dailyBreakdown.moduleScores.isNotEmpty()) {
             { showBreakdown = !showBreakdown }
         } else null
     ) {
+        // Top row: uppercase date + logo-mint streak pill
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SpaceMd),
-            modifier = Modifier.fillMaxWidth()
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            ProgressRing(animatedScore / 100f, Modifier.size(76.dp), sizeDp = 76.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Eyebrow(
-                    if (dailyBreakdown.moduleScores.isEmpty()) "TODAY'S SCORE"
-                    else if (showBreakdown) "TODAY'S SCORE · HIDE WEIGHTS"
-                    else "TODAY'S SCORE · TAP FOR WEIGHTS",
-                    Ice
-                )
-                Text(
-                    if (contributions.isEmpty()) tr("Log one action to start today's score")
-                    else contributions.joinToString(" · ") { "${tr(it.first)} ${it.second}" },
-                    color = Mist,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            Text(
+                dateLabel.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = Mist,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Surface(
+                color = AccentWash,
+                shape = RoundedCornerShape(RadiusLg)
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(SpaceMd),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    InlineStat(
-                        label = tr("GOALS"),
-                        value = if (goalsTodayTotal == 0) "—" else "$goalsTodayDone/$goalsTodayTotal"
+                    Icon(
+                        Icons.Rounded.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = Ice,
+                        modifier = Modifier.size(14.dp)
                     )
-                    InlineStat(label = tr("TASKS"), value = "$todayTasksLeft")
-                    InlineStat(label = tr("STREAK"), value = "${dailyStreak}${tr("d")}")
+                    Text(
+                        "${dailyStreak}${tr("d")} ${tr("streak")}",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = Ice,
+                        maxLines = 1
+                    )
                 }
             }
         }
+
+        // Main row: 88dp 270° split-arc ring + synthesis + inline tabular stats
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SpaceMd),
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
+        ) {
+            ProgressRing(animatedScore / 100f, Modifier.size(88.dp), sizeDp = 88.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    if (dailyBreakdown.moduleScores.isEmpty()) tr("One percent starts with a single check-in")
+                    else synthesisLine,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    InlineHeroStat(
+                        label = tr("HABITS"),
+                        value = if (goalsTodayTotal == 0) "—" else "$goalsTodayDone/$goalsTodayTotal"
+                    )
+                    InlineHeroStat(label = tr("TASKS"), value = "$todayTasksLeft")
+                    InlineHeroStat(
+                        label = tr("MIND"),
+                        value = if (knowledgeDoneToday > 0) "✓ $knowledgeDoneToday" else "0"
+                    )
+                }
+                if (dailyBreakdown.moduleScores.isNotEmpty()) {
+                    Text(
+                        if (showBreakdown) tr("Tap to hide weights") else tr("Tap for score weights"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Ice
+                    )
+                }
+            }
+        }
+
         if (showBreakdown && dailyBreakdown.moduleScores.isNotEmpty()) {
-            Spacer(Modifier.height(SpaceSm))
-            HorizontalDivider(color = OutlineSubtle)
-            Spacer(Modifier.height(SpaceSm))
-            Column(verticalArrangement = Arrangement.spacedBy(SpaceXs)) {
+            Spacer(Modifier.height(SpaceXs))
+            SectionDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = SpaceXs)) {
                 dailyBreakdown.moduleScores.entries
                     .sortedByDescending { dailyBreakdown.normalizedWeights[it.key] ?: 0f }
                     .forEach { (id, score) ->
@@ -112,24 +160,35 @@ internal fun TodayHeroCard(
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                "$score/100 · $weightPct% ${tr("weight")}",
+                                "$score/100 · $weightPct%",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Mist
                             )
                         }
                     }
+                TextButton(
+                    onClick = onOpenCalendar,
+                    contentPadding = PaddingValues(horizontal = 0.dp),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(tr("Open annual calendar"), color = Ice)
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Ice, modifier = Modifier.size(16.dp))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun InlineStat(label: String, value: String) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Mist)
-        Text(value, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onBackground)
+private fun InlineHeroStat(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1)
+        Text(
+            value,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1
+        )
     }
 }
