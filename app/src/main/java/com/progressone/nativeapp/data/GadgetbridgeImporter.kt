@@ -412,9 +412,11 @@ object GadgetbridgeImporter {
             sqlite.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null).use { c ->
                 while (c.moveToNext()) tables += c.getString(0)
             }
+            val safeIdent = Regex("^[A-Za-z0-9_]+$")
             fun tableColumns(name: String): Map<String, String> {
+                if (!safeIdent.matches(name)) return emptyMap()
                 val cols = mutableMapOf<String, String>()
-                sqlite.rawQuery("PRAGMA table_info(`$name`)", null).use { c ->
+                sqlite.rawQuery("PRAGMA table_info($name)", null).use { c ->
                     val nameIdx = c.getColumnIndex("name")
                     while (c.moveToNext()) {
                         val col = if (nameIdx >= 0) c.getString(nameIdx) else c.getString(1)
@@ -536,6 +538,7 @@ object GadgetbridgeImporter {
             var latestRhrDate = ""
 
             for (tableName in sampleTables) {
+                if (!safeIdent.matches(tableName)) continue
                 val cols = tableColumns(tableName)
                 val tsCol = cols["TIMESTAMP"] ?: continue
                 val stepsCol = cols["STEPS"]
@@ -548,9 +551,9 @@ object GadgetbridgeImporter {
 
                 val proj = listOfNotNull(tsCol, stepsCol, hrCol, kindCol, devCol).distinct().toTypedArray()
                 val samplesByDevice = linkedMapOf<Long, MutableList<GbRawSample>>()
-                val sel = "$tsCol >= ? OR $tsCol >= ?"
+                val sel = "$tsCol >= ?"
                 runCatching {
-                    sqlite.query("`$tableName`", proj, sel, arrayOf(cutoffEpochSec.toString(), cutoffEpochMs.toString()), null, null, "$tsCol ASC").use { c ->
+                    sqlite.query(tableName, proj, sel, arrayOf(cutoffEpochSec.toString()), null, null, "$tsCol ASC").use { c ->
                         val tsIdx = c.getColumnIndexOrThrow(tsCol)
                         val stepsIdx = stepsCol?.let { c.getColumnIndex(it) } ?: -1
                         val hrIdx = hrCol?.let { c.getColumnIndex(it) } ?: -1
@@ -566,6 +569,8 @@ object GadgetbridgeImporter {
                             samplesByDevice.getOrPut(devId) { mutableListOf() }.add(GbRawSample(sec, steps, hr, kind))
                         }
                     }
+                }.onFailure { e ->
+                    android.util.Log.w("GadgetbridgeImporter", "Failed reading $tableName: ${e.message}")
                 }
 
                 for ((devId, samples) in samplesByDevice) {

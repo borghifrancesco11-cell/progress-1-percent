@@ -141,6 +141,8 @@ internal object LocalStoreValidation {
             key == "ai_api_key" -> value.takeIf { it.length <= 512 }
             key == "hc_auto_sync_enabled" -> value.trim().lowercase(Locale.ROOT)
                 .takeIf { it in setOf("true", "false") }
+            key == "gb_auto_sync_enabled" -> value.trim().lowercase(Locale.ROOT)
+                .takeIf { it in setOf("true", "false") }
             key == "backup_include_physique_photos" -> value.trim().lowercase(Locale.ROOT)
                 .takeIf { it in setOf("true", "false") }
             key == "physique_consent_accepted" -> value.trim().lowercase(Locale.ROOT)
