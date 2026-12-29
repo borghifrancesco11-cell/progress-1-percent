@@ -192,4 +192,53 @@ object AiClient {
             extractAssistantContent(raw) ?: error("Empty response from vision endpoint.")
         }
     }
+
+    /** Optional Socratic deep-dive sending ONLY lesson title & discipline (zero personal data). */
+    suspend fun askSocraticDeepDive(
+        settings: AiSettings,
+        lessonTitle: String,
+        discipline: String,
+        language: String,
+        transport: (URL, String, JSONObject, Int) -> Result<String> = ::executePost
+    ): AiCoachReply = withContext(Dispatchers.IO) {
+        val nowLabel = LocalTime.now().format(hhmmFmt)
+        if (!settings.isConfigured) {
+            return@withContext AiCoachReply("", isAi = false, timestampHHmm = nowLabel, host = "")
+        }
+        val url = validateEndpoint(settings.endpoint).getOrElse {
+            return@withContext AiCoachReply("", isAi = false, timestampHHmm = nowLabel, host = "")
+        }
+        val langInstruction = if (language == "it") {
+            "Reply in crisp, thoughtful Italian (max 2 short sentences, no emojis, end with one Socratic question)."
+        } else {
+            "Reply in crisp, thoughtful English (max 2 short sentences, no emojis, end with one Socratic question)."
+        }
+        val payload = JSONObject()
+            .put("model", settings.model.trim())
+            .put("max_tokens", 180)
+            .put("temperature", 0.5)
+            .put(
+                "messages",
+                JSONArray()
+                    .put(
+                        JSONObject().put("role", "system").put(
+                            "content",
+                            "You are a concise Socratic tutor. Offer one modern everyday example of the concept and ask one sharp question to test understanding. $langInstruction"
+                        )
+                    )
+                    .put(
+                        JSONObject().put("role", "user").put(
+                            "content",
+                            "Discipline: ${discipline.take(40)}\nConcept: ${lessonTitle.take(80)}"
+                        )
+                    )
+            )
+        val content = transport(url, settings.apiKey, payload, settings.timeoutSeconds)
+            .getOrNull()?.let(::extractAssistantContent)
+        if (content != null) {
+            AiCoachReply(text = content.take(450), isAi = true, timestampHHmm = nowLabel, host = url.host)
+        } else {
+            AiCoachReply(text = "", isAi = false, timestampHHmm = nowLabel, host = url.host)
+        }
+    }
 }

@@ -331,4 +331,38 @@ class LocalStoreBackupInstrumentedTest {
             store.close()
         }
     }
+
+    @Test
+    fun knowledgeProgressRoundTripPreservesBookmarkAndQuiz() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val store = LocalStore(context)
+        val completedId = "phil_control"
+        val bookmarkOnlyId = "sci_entropy"
+        try {
+            KnowledgeEngine.saveLessonResult(store, completedId, "2026-12-29", quizScore = 3, quizTotal = 3, bookmarked = true, note = "Focus on what is in my control")
+            KnowledgeEngine.toggleBookmark(store, bookmarkOnlyId)
+
+            val archiveBytes = ByteArrayOutputStream().also { store.exportArchive(it) }.toByteArray()
+            store.remove("knowledge_progress", completedId)
+            store.remove("knowledge_progress", bookmarkOnlyId)
+
+            store.importArchive(ByteArrayInputStream(archiveBytes))
+
+            val restoredDone = store.find("knowledge_progress", completedId)
+            assertNotNull(restoredDone)
+            assertTrue(restoredDone!!.optBoolean("completed"))
+            assertEquals(3, restoredDone.optInt("quizScore"))
+            assertEquals(3, restoredDone.optInt("quizTotal"))
+            assertTrue(restoredDone.optBoolean("bookmarked"))
+            assertEquals("Focus on what is in my control", restoredDone.optString("note"))
+
+            val restoredSaved = store.find("knowledge_progress", bookmarkOnlyId)
+            assertNotNull(restoredSaved)
+            assertTrue(restoredSaved!!.optBoolean("bookmarked"))
+        } finally {
+            store.remove("knowledge_progress", completedId)
+            store.remove("knowledge_progress", bookmarkOnlyId)
+            store.close()
+        }
+    }
 }

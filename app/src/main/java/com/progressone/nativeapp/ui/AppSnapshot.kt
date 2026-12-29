@@ -33,6 +33,8 @@ data class AppSnapshot(
     val workoutPlans: List<JSONObject> = emptyList(),
     /** Saved PDF library items for the Culture audio reader. */
     val pdfBooks: List<JSONObject> = emptyList(),
+    /** Offline Daily Knowledge Studio lesson completion, quiz scores, bookmarks & notes. */
+    val knowledgeProgress: List<JSONObject> = emptyList(),
 ) {
     companion object {
         fun load(store: LocalStore): AppSnapshot {
@@ -63,6 +65,7 @@ data class AppSnapshot(
                 physiquePhotos = store.all("physique_photo"),
                 workoutPlans = store.all("workout_plan"),
                 pdfBooks = store.all("pdf_book"),
+                knowledgeProgress = store.all("knowledge_progress"),
             )
         }
 

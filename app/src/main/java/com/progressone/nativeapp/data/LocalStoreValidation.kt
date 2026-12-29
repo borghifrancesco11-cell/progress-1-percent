@@ -274,6 +274,23 @@ internal object LocalStoreValidation {
             "workout_plan" -> {
                 if (WorkoutPlanValidator.fromJson(obj) == null) return null
             }
+            "knowledge_progress" -> {
+                val date = obj.optString("date").trim()
+                if (date.isBlank()) obj.remove("date")
+                else if (!InputValidation.isValidDate(date)) return null
+                if (obj.has("quizScore") && !obj.isNull("quizScore")) {
+                    val s = readFiniteNumber(obj, "quizScore") ?: return null
+                    if (s !in 0.0..10.0) return null
+                    obj.put("quizScore", s.toInt())
+                }
+                if (obj.has("quizTotal") && !obj.isNull("quizTotal")) {
+                    val t = readFiniteNumber(obj, "quizTotal") ?: return null
+                    if (t !in 0.0..10.0) return null
+                    obj.put("quizTotal", t.toInt())
+                }
+                val note = obj.optString("note").trim()
+                if (note.isNotEmpty()) obj.put("note", note.take(500)) else obj.remove("note")
+            }
         }
 
         // Dates in all other record kinds are optional, but if present they

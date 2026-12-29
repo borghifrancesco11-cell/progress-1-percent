@@ -75,6 +75,7 @@ private val CalendarModuleLabels = mapOf(
     "food" to "Food",
     "gym" to "Gym",
     "sleep" to "Sleep",
+    "knowledge" to "Knowledge",
     "challenges" to "Challenges",
     "social" to "Social monitor",
     "school" to "School",

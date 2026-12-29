@@ -34,6 +34,7 @@ object SmartScoreEngine {
         "food" to 0.15f,
         "gym" to 0.15f,
         "sleep" to 0.14f,
+        "knowledge" to 0.06f,
         "challenges" to 0.05f,
         "social" to 0.02f,
         "school" to 0.01f,
@@ -146,6 +147,18 @@ object DailyProgressEngine {
                 val recoveryFactor = sleepScore?.let { 0.70f + 0.30f * (it / 100f) } ?: 1f
                 scores["gym"] = (100f * recoveryFactor).roundToInt().coerceIn(0, 100)
                 actions += workouts.size
+            }
+        }
+
+        if ("knowledge" in enabledModules) {
+            val doneToday = snapshot.knowledgeProgress.count {
+                it.optBoolean("completed") && it.optString("date") == date
+            }
+            if (doneToday > 0) {
+                KnowledgeEngine.dailyScoreForRecords(snapshot.knowledgeProgress, date)?.let {
+                    scores["knowledge"] = it
+                }
+                actions += doneToday
             }
         }
 
