@@ -71,7 +71,6 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
     val wardrobe = snapshot.garments.filter { filter == "All" || it.str("category") == filter }
 
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { PageHeading("YOUR STYLE · YOUR DEVICE", "Wardrobe", "Clothes, outfits and lists. No uploads.") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SmallStat("GARMENTS", snapshot.garments.size.toString(), Modifier.weight(1f))
@@ -125,7 +124,7 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
         item { Chips(sections, section) { section = it } }
         when (section) {
             "Garments" -> {
-                item { SectionHeading("My clothes", "Tap a piece to log a wear") {
+                item { SectionHeading("My clothes") {
                     Button(onClick = { garmentEditor = null; createGarment = true }) {
                         Icon(Icons.Rounded.Add, null); Text(tr("Add"))
                     }
@@ -244,12 +243,12 @@ fun WardrobeScreen(store: LocalStore, snapshot: AppSnapshot) {
                 }
             }
             "Lists" -> if (showLists) {
-                item { SectionHeading("Wish list", "Items you may want to buy") {
+                item { SectionHeading("Wish list") {
                     TextButton(onClick = { listEditor = "wishlist" }) { Text(tr("Add")) }
                 } }
                 if (snapshot.wishlist.isEmpty()) item { EmptyPanel("No wishlist items", "Keep links or notes privately.") }
                 items(snapshot.wishlist) { entry -> ListEntry(store, "wishlist", entry) }
-                item { SectionHeading("Packing list", "Remember what to bring") {
+                item { SectionHeading("Packing list") {
                     TextButton(onClick = { listEditor = "packing" }) { Text(tr("Add")) }
                 } }
                 if (snapshot.packing.isEmpty()) item { EmptyPanel("No packing items", "Build a travel checklist.") }
@@ -399,7 +398,7 @@ private fun GarmentEditor(store: LocalStore, previous: JSONObject?, onDismiss: (
             }
             if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
             Text(if (busy) tr("Processing cutout on-device…") else
-                tr("Photo backgrounds are removed automatically using ML Kit. First use may need a model download."),
+                tr("Backgrounds removed on-device with ML Kit."),
                 color = Mist, style = MaterialTheme.typography.bodySmall)
             Button(onClick = {
                 scope.launch {

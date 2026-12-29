@@ -98,7 +98,7 @@ internal fun TodayRhythmCard(
 
         if (isEmptyDayOne) {
             Text(
-                tr("Tap a starter habit to build your daily rhythm immediately."),
+                tr("Tap a habit to start today."),
                 style = MaterialTheme.typography.bodySmall,
                 color = Mist
             )

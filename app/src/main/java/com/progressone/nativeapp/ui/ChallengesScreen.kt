@@ -61,10 +61,6 @@ fun ChallengesScreen(store: LocalStore, snapshot: AppSnapshot, onBack: () -> Uni
     LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp)) {
         item {
-            PageHeading("PERSONAL · OFFLINE", "Challenges",
-                "No public rankings. No likes. No comparison. Just commitments you choose.")
-        }
-        item {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 SmallStat("ACTIVE", active.size.toString(), Modifier.weight(1f), Mint)
                 SmallStat("FINISHED", finished.size.toString(), Modifier.weight(1f), Ice)
@@ -87,7 +83,7 @@ fun ChallengesScreen(store: LocalStore, snapshot: AppSnapshot, onBack: () -> Uni
             }
             "Discover" -> {
                 item {
-                    SectionHeading("Ideas to try", "You decide what success looks like") {
+                    SectionHeading("Ideas to try") {
                         TextButton(onClick = { custom = true }) {
                             Icon(Icons.Rounded.Add, null); Text(tr("Custom"))
                         }
@@ -133,12 +129,6 @@ fun ChallengesScreen(store: LocalStore, snapshot: AppSnapshot, onBack: () -> Uni
                 items(finished, key = { it.str("id") }) { challenge ->
                     ChallengeCard(challenge, snapshot.logs, store, onOpen = { selected = challenge })
                 }
-            }
-        }
-        item {
-            FrostCard(Modifier.fillMaxWidth()) {
-                Eyebrow("NO TOXIC COMPETITION", Mint)
-                Text(tr("You are never ranked against other people. You can skip a day and start again."), color = Mist)
             }
         }
     }

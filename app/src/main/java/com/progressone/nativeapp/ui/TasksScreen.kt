@@ -66,10 +66,6 @@ fun TasksScreen(
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            PageHeading("DAILY TO-DOS", "Tasks", "Organize, track and complete your daily goals")
-        }
-
         // Summary Card
         item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {

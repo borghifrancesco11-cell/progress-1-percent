@@ -63,7 +63,7 @@ fun WeatherCard(store: LocalStore) {
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (error.isNotBlank()) Text(error, color = Mist, style = MaterialTheme.typography.bodySmall)
-        Text(tr("No location permission. Weather requests go to Open-Meteo; other data stays local."),
+        Text(tr("Uses Open-Meteo only. No location permission."),
             color = Mist, style = MaterialTheme.typography.labelSmall)
     }
     if (search) {

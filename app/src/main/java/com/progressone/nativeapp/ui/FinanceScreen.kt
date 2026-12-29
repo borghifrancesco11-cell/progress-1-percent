@@ -34,7 +34,6 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
     var editingBudget by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
-        item { PageHeading("PRIVATE · ON DEVICE", "Finances", "") }
         item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 Eyebrow("MONTHLY BALANCE · $month")
@@ -52,7 +51,7 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
         item { Chips(listOf("Entries", "Categories", "Budget"), page) { page = it } }
         when (page) {
             "Entries" -> {
-                item { SectionHeading("Transactions", "Most recent first") {
+                item { SectionHeading("Transactions") {
                     Button(onClick = { adding = true }) { Icon(Icons.Rounded.Add, null); Text(tr("Add")) }
                 } }
                 if (snapshot.transactions.isEmpty()) item {
@@ -80,7 +79,7 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
                 val spent = snapshot.transactions.filter { it.str("type") == "expense" &&
                     it.str("date").startsWith(month) }.groupBy { it.str("category", "Other") }
                     .mapValues { (_, xs) -> xs.sumOf { it.num("amount") } }
-                item { SectionHeading("Where it goes", "Expenses this month") }
+                item { SectionHeading("Where it goes") }
                 if (spent.isEmpty()) item { EmptyPanel("No spending to chart", "Log an expense to see categories.") }
                 items(spent.entries.sortedByDescending { it.value }) { group ->
                     FrostCard(Modifier.fillMaxWidth()) {
@@ -97,7 +96,7 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
             "Budget" -> {
                 item {
                     FrostCard(Modifier.fillMaxWidth()) {
-                        SectionHeading("Spending budget", "A limit you choose")
+                        SectionHeading("Spending budget")
                         Text(if (budget > 0) euro(budget) else tr("Not set"),
                             style = MaterialTheme.typography.headlineMedium)
                         if (budget > 0) {
@@ -107,12 +106,6 @@ fun FinanceScreen(store: LocalStore, snapshot: AppSnapshot) {
                                 else "${euro(budget-expenses)} ${tr("remaining")}", color = Mist)
                         }
                         Button(onClick = { editingBudget = true }, Modifier.fillMaxWidth()) { Text(tr("Edit monthly budget")) }
-                    }
-                }
-                item {
-                    FrostCard(Modifier.fillMaxWidth()) {
-                        Eyebrow("A HEALTHIER RELATIONSHIP WITH NUMBERS", Mint)
-                        Text(tr("This budget is private and descriptive—not a score. It reflects your own goals."), color = Mist)
                     }
                 }
             }

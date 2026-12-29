@@ -99,10 +99,6 @@ fun SleepScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            PageHeading("SLEEP & RECOVERY", "Sleep", "Track nights, quality and physical recovery")
-        }
-
-        item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -210,7 +206,7 @@ fun SleepScreen(
 
         item {
             FrostCard(Modifier.fillMaxWidth()) {
-                SectionHeading("Last 7 days", "Sleep duration against your target")
+                SectionHeading("Last 7 days")
                 Spacer(Modifier.height(6.dp))
                 val week = remember(entries, AppLocalization.currentLanguage) { buildSleepWeek(entries) }
                 Row(

@@ -2,7 +2,6 @@ package com.progressone.nativeapp.ui.today
 
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -12,10 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.progressone.nativeapp.data.ProgressBreakdown
 import com.progressone.nativeapp.ui.*
 import kotlin.math.roundToInt
@@ -33,7 +32,7 @@ private val moduleDisplayNames = mapOf(
     "money" to "Money",
 )
 
-/** Signature Block 1 of Today Cockpit: 270-degree 1% split-arc gauge, streak pill & expandable weights. */
+/** Clean dominant Hero Card: centered 156dp 270° split-arc ring, bold 44sp %, streak pill & compact footer. */
 @Composable
 internal fun TodayHeroCard(
     dateLabel: String,
@@ -42,7 +41,6 @@ internal fun TodayHeroCard(
     goalsTodayDone: Int,
     goalsTodayTotal: Int,
     todayTasksLeft: Int,
-    knowledgeDoneToday: Int,
     synthesisLine: String,
     reduceMotion: Boolean,
     onOpenCalendar: () -> Unit,
@@ -61,7 +59,7 @@ internal fun TodayHeroCard(
             { showBreakdown = !showBreakdown }
         } else null
     ) {
-        // Top row: uppercase date + logo-mint streak pill
+        // Top row: uppercase date + mint streak pill
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -91,7 +89,7 @@ internal fun TodayHeroCard(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        "${dailyStreak}${tr("d")} ${tr("streak")}",
+                        "${dailyStreak}${tr("d")}",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = Ice,
                         maxLines = 1
@@ -100,44 +98,48 @@ internal fun TodayHeroCard(
             }
         }
 
-        // Main row: 88dp 270° split-arc ring + synthesis + inline tabular stats
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SpaceMd),
-            modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
+        // Dominant centered 1% split-arc gauge
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(top = SpaceXs, bottom = SpaceXs),
+            contentAlignment = Alignment.Center
         ) {
-            ProgressRing(animatedScore / 100f, Modifier.size(88.dp), sizeDp = 88.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ProgressRing(
+                progress = animatedScore / 100f,
+                caption = "TODAY",
+                sizeDp = 156.dp,
+                valueTextStyle = MaterialTheme.typography.displaySmall.copy(
+                    fontFamily = AppFontFamily,
+                    fontSize = 44.sp,
+                    lineHeight = 48.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1.4).sp,
+                    fontFeatureSettings = "tnum"
+                )
+            )
+        }
+
+        // Compact single-row stat footer
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            InlineHeroStat(
+                label = tr("HABITS"),
+                value = if (goalsTodayTotal == 0) "—" else "$goalsTodayDone/$goalsTodayTotal"
+            )
+            InlineHeroStat(
+                label = tr("TASKS"),
+                value = "$todayTasksLeft"
+            )
+            if (synthesisLine.isNotBlank()) {
                 Text(
-                    if (dailyBreakdown.moduleScores.isEmpty()) tr("One percent starts with a single check-in")
-                    else synthesisLine,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
+                    synthesisLine,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Mist,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    InlineHeroStat(
-                        label = tr("HABITS"),
-                        value = if (goalsTodayTotal == 0) "—" else "$goalsTodayDone/$goalsTodayTotal"
-                    )
-                    InlineHeroStat(label = tr("TASKS"), value = "$todayTasksLeft")
-                    InlineHeroStat(
-                        label = tr("MIND"),
-                        value = if (knowledgeDoneToday > 0) "✓ $knowledgeDoneToday" else "0"
-                    )
-                }
-                if (dailyBreakdown.moduleScores.isNotEmpty()) {
-                    Text(
-                        if (showBreakdown) tr("Tap to hide weights") else tr("Tap for score weights"),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Ice
-                    )
-                }
             }
         }
 
@@ -182,7 +184,10 @@ internal fun TodayHeroCard(
 
 @Composable
 private fun InlineHeroStat(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1)
         Text(
             value,

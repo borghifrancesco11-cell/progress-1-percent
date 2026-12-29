@@ -74,14 +74,6 @@ fun SocialScreen(store: LocalStore) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            PageHeading(
-                "DIGITAL WELLBEING",
-                "Social monitor",
-                "Track daily screen-time limits on this device (monitoring only, does not block apps)"
-            )
-        }
-
-        item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -98,7 +90,7 @@ fun SocialScreen(store: LocalStore) {
                             color = Ice
                         )
                         Text(
-                            text = tr("Usage is read on this device only. Uninstalled apps are excluded from your score."),
+                            text = tr("Read locally. Uninstalled apps are excluded."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -125,7 +117,7 @@ fun SocialScreen(store: LocalStore) {
                     Column(Modifier.weight(1f)) {
                         Text(tr("Real-time blocker"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            tr("Shows a cooldown shield when a tracked app hits its daily limit (no Accessibility Service)."),
+                            tr("Shows a cooldown shield at the daily limit."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -165,7 +157,7 @@ fun SocialScreen(store: LocalStore) {
                     Eyebrow("ONE-TIME SETUP", Mint)
                     Text(tr("Allow usage access"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        tr("Android needs Digital Wellbeing access to show how long each app has been used today. The app only reads totals."),
+                        tr("Required to read daily app totals locally."),
                         style = MaterialTheme.typography.bodySmall,
                         color = Mist
                     )
@@ -186,7 +178,7 @@ fun SocialScreen(store: LocalStore) {
         }
 
         item {
-            SectionHeading("Daily limits", "Tap + or − to adjust by five minutes")
+            SectionHeading("Daily limits")
         }
 
         items(apps, key = { it.packageName }) { app ->
@@ -248,17 +240,6 @@ fun SocialScreen(store: LocalStore) {
                         modifier = Modifier.weight(1f)
                     ) { Text(tr("+ 5 min")) }
                 }
-            }
-        }
-
-        item {
-            FrostCard(Modifier.fillMaxWidth()) {
-                Eyebrow("HOW IT WORKS")
-                Text(
-                    tr("Progress 1% compares today's foreground time with your limit. Stay under it and the module keeps the weekly score high; exceed it and the score drops proportionally."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Mist
-                )
             }
         }
 

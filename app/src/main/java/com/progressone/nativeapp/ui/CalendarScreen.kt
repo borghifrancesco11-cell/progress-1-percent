@@ -182,14 +182,6 @@ fun CalendarScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            PageHeading(
-                "HISTORY",
-                "Calendar",
-                "",
-            )
-        }
-
-        item {
             CalendarYearNavigator(
                 year = displayedYear,
                 currentYear = today.year,

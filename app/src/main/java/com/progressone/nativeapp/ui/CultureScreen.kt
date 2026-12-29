@@ -73,19 +73,11 @@ fun CultureScreen(store: LocalStore) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            PageHeading(
-                "CULTURE · AUDIO READER",
-                "Culture",
-                "Read PDF documents aloud offline using Android Text-to-Speech"
-            )
-        }
-
-        item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 Eyebrow(if (playback.isPlaying) "READING ALOUD" else "AUDIO PLAYER", Mint)
                 if (playback.bookId.isBlank()) {
                     Text(
-                        tr("Select a PDF from your library to start listening in the background."),
+                        tr("Pick a PDF to listen in the background."),
                         style = MaterialTheme.typography.bodySmall,
                         color = Mist
                     )

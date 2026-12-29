@@ -230,10 +230,6 @@ internal fun GymOverview(
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            PageHeading("TRAIN & PROGRESS", "Gym", "Quick photo check-in, templates or free session")
-        }
-
         // Compact Hero Summary
         item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
@@ -334,7 +330,7 @@ internal fun GymOverview(
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            tr("Snap a machine screen, workout sheet, gym whiteboard or post-workout photo to record today's session in seconds."),
+                            tr("Snap a machine screen or workout photo to log fast."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -390,7 +386,7 @@ internal fun GymOverview(
                         Eyebrow("OCR · OFFLINE", Mint)
                         Text(tr("Import paper plan (OCR)"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            tr("Snap or pick a photo of a printed workout sheet to parse exercises offline."),
+                            tr("Scan a printed sheet to parse exercises offline."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist,
                         )
@@ -466,7 +462,7 @@ internal fun GymOverview(
 
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionHeading("Guided templates", "Switch style anytime")
+                        SectionHeading("Guided templates")
                         Chips(listOf("gym", "calisthenics", "hybrid"), discipline) { chosen ->
                             if (chosen != discipline) confirmDiscipline = chosen
                         }
@@ -643,7 +639,7 @@ internal fun GymOverview(
                         FrostCard(Modifier.fillMaxWidth()) {
                             Eyebrow("PHYSICAL PROFILE", Mist)
                             Text(
-                                tr("Add weight and height in Settings → Profile to see BMI and recovery calibration."),
+                                tr("Add weight and height in Settings for BMI."),
                                 color = Mist,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -651,11 +647,11 @@ internal fun GymOverview(
                     }
                 }
 
-                item { SectionHeading("Personal records", "Best completed weight per exercise") }
+                item { SectionHeading("Personal records") }
                 if (records.isEmpty()) {
                     item {
                         FrostCard(Modifier.fillMaxWidth()) {
-                            Text(tr("Complete weighted sets in a session to record your personal bests."), color = Mist, style = MaterialTheme.typography.bodySmall)
+                            Text(tr("Log weighted sets to track personal bests."), color = Mist, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 } else {

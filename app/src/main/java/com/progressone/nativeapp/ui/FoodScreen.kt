@@ -798,10 +798,6 @@ fun FoodScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
-                PageHeading("NUTRITION", "Food", "")
-            }
-
-            item {
                 CoachCard(
                     insight = coachInsight,
                     onAction = { route ->
@@ -827,7 +823,7 @@ fun FoodScreen(
                     FrostCard(Modifier.fillMaxWidth()) {
                         Eyebrow("ON-DEVICE VISION AI · 58 MB", Ice)
                         Text(
-                            tr("Install the compact Food-101 vision model for offline photo dish recognition."),
+                            tr("Install Food-101 for offline dish recognition."),
                             color = Mist,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -893,7 +889,7 @@ fun FoodScreen(
                             Column(Modifier.weight(1f)) {
                                 Eyebrow("ON-DEVICE VISION AI READY", Mint)
                                 Text(
-                                    tr("Food-101 model installed (336 MB). Remove anytime to free storage."),
+                                    tr("Food-101 installed. Remove to free storage."),
                                     color = Mist,
                                     style = MaterialTheme.typography.bodySmall
                                 )

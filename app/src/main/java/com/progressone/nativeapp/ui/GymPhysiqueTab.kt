@@ -161,7 +161,7 @@ internal fun GymPhysiqueSection(
             ) {
                 Icon(Icons.Rounded.Info, contentDescription = null, tint = Mist, modifier = Modifier.size(18.dp))
                 Text(
-                    tr("For personal visual tracking and training structure only — not medical advice or body-fat estimation."),
+                    tr("Personal tracking only — not medical advice."),
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist,
                 )
@@ -173,7 +173,7 @@ internal fun GymPhysiqueSection(
                 Eyebrow("PROGRESS PHOTOS", Ice)
                 Text(tr("Privacy consent required"), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    tr("Physique photos stay in private app storage, are excluded from backups by default, and are never sent to any AI endpoint without per-action confirmation."),
+                    tr("Stored privately; excluded from backups by default."),
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist,
                 )
@@ -231,7 +231,7 @@ internal fun GymPhysiqueSection(
                 val afterBmp = gymPhotoAsync(store.photoFile(afterRecord.optString("photo")), 520)
 
                 FrostCard(Modifier.fillMaxWidth()) {
-                    SectionHeading(tr("Before / After"), tr("Select two dates to compare"))
+                    SectionHeading(tr("Before / After"))
                     Row(horizontalArrangement = Arrangement.spacedBy(SpaceSm), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(tr("Before"), style = MaterialTheme.typography.labelSmall, color = Mist)
@@ -349,7 +349,7 @@ internal fun GymPhysiqueSection(
                 Eyebrow("WORKOUT PLAN GENERATOR", Ice)
                 if (aiSettings.isConfigured && aiHost.isNotBlank()) {
                     Text(
-                        tr("Generate an editable weekly split from a selected photo using your configured OpenAI-compatible vision endpoint."),
+                        tr("Build an editable weekly split with your AI endpoint."),
                         style = MaterialTheme.typography.bodySmall,
                         color = Mist,
                     )
@@ -371,7 +371,7 @@ internal fun GymPhysiqueSection(
                     }
                 } else {
                     Text(
-                        tr("AI is not configured. Configure an OpenAI-compatible vision endpoint in Settings, or build an honest offline template from your profile."),
+                        tr("Set up AI in Settings, or create an offline template."),
                         style = MaterialTheme.typography.bodySmall,
                         color = Mist,
                     )

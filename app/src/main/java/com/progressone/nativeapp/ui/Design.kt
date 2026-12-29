@@ -29,12 +29,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONObject
+
+/** Single unified typeface used across every surface and text style in the app. */
+val AppFontFamily: FontFamily = FontFamily.SansSerif
 
 /** Spacing & corner radius scales shared across the editorial design system. */
 val SpaceXs: Dp = 4.dp
@@ -189,7 +194,16 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
         outlineVariant = style.border
     )
     val typography = Typography(
+        displayLarge = MaterialTheme.typography.displayLarge.copy(
+            fontFamily = AppFontFamily,
+            fontFeatureSettings = "tnum"
+        ),
+        displayMedium = MaterialTheme.typography.displayMedium.copy(
+            fontFamily = AppFontFamily,
+            fontFeatureSettings = "tnum"
+        ),
         displaySmall = MaterialTheme.typography.displaySmall.copy(
+            fontFamily = AppFontFamily,
             fontSize = 36.sp,
             lineHeight = 42.sp,
             fontWeight = FontWeight.Bold,
@@ -197,6 +211,7 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
             fontFeatureSettings = "tnum"
         ),
         headlineLarge = MaterialTheme.typography.headlineLarge.copy(
+            fontFamily = AppFontFamily,
             fontSize = 28.sp,
             lineHeight = 34.sp,
             fontWeight = FontWeight.Bold,
@@ -204,6 +219,7 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
             fontFeatureSettings = "tnum"
         ),
         headlineMedium = MaterialTheme.typography.headlineMedium.copy(
+            fontFamily = AppFontFamily,
             fontSize = 24.sp,
             lineHeight = 30.sp,
             fontWeight = FontWeight.Bold,
@@ -211,49 +227,63 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
             fontFeatureSettings = "tnum"
         ),
         headlineSmall = MaterialTheme.typography.headlineSmall.copy(
+            fontFamily = AppFontFamily,
             fontSize = 20.sp,
             lineHeight = 26.sp,
             fontWeight = FontWeight.SemiBold,
             fontFeatureSettings = "tnum"
         ),
         titleLarge = MaterialTheme.typography.titleLarge.copy(
+            fontFamily = AppFontFamily,
             fontSize = 18.sp,
             lineHeight = 24.sp,
             fontWeight = FontWeight.SemiBold,
             fontFeatureSettings = "tnum"
         ),
         titleMedium = MaterialTheme.typography.titleMedium.copy(
+            fontFamily = AppFontFamily,
             fontSize = 16.sp,
             lineHeight = 22.sp,
             fontWeight = FontWeight.Medium
         ),
         titleSmall = MaterialTheme.typography.titleSmall.copy(
+            fontFamily = AppFontFamily,
             fontSize = 14.sp,
             lineHeight = 20.sp,
             fontWeight = FontWeight.Medium
         ),
         bodyLarge = MaterialTheme.typography.bodyLarge.copy(
+            fontFamily = AppFontFamily,
             fontSize = 15.sp,
             lineHeight = 22.sp,
             fontWeight = FontWeight.Normal
         ),
         bodyMedium = MaterialTheme.typography.bodyMedium.copy(
+            fontFamily = AppFontFamily,
             fontSize = 14.sp,
             lineHeight = 21.sp,
             fontWeight = FontWeight.Normal
         ),
         bodySmall = MaterialTheme.typography.bodySmall.copy(
+            fontFamily = AppFontFamily,
             fontSize = 13.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Normal
         ),
+        labelLarge = MaterialTheme.typography.labelLarge.copy(
+            fontFamily = AppFontFamily,
+            fontWeight = FontWeight.Medium,
+            fontFeatureSettings = "tnum"
+        ),
         labelMedium = MaterialTheme.typography.labelMedium.copy(
+            fontFamily = AppFontFamily,
             fontSize = 12.sp,
             lineHeight = 16.sp,
             fontWeight = FontWeight.Medium,
             fontFeatureSettings = "tnum"
         ),
         labelSmall = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = AppFontFamily,
             fontSize = 11.sp,
             lineHeight = 14.sp,
             fontWeight = FontWeight.Medium,
@@ -266,7 +296,7 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
     }
 }
 
-/** Editorial serif style for Knowledge lesson titles and quote headlines (zero external fonts). */
+/** Unified editorial style for Knowledge lesson titles and quotes sharing AppFontFamily. */
 @Composable
 fun editorialSerifStyle(
     fontSize: androidx.compose.ui.unit.TextUnit = 20.sp,
@@ -274,7 +304,7 @@ fun editorialSerifStyle(
     fontWeight: FontWeight = FontWeight.SemiBold,
     fontStyle: androidx.compose.ui.text.font.FontStyle = androidx.compose.ui.text.font.FontStyle.Normal
 ) = MaterialTheme.typography.headlineSmall.copy(
-    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+    fontFamily = AppFontFamily,
     fontSize = fontSize,
     lineHeight = lineHeight,
     fontWeight = fontWeight,
@@ -453,7 +483,8 @@ fun ProgressRing(
     progress: Float,
     modifier: Modifier = Modifier,
     caption: String = "",
-    sizeDp: Dp = 124.dp
+    sizeDp: Dp = 124.dp,
+    valueTextStyle: TextStyle? = null
 ) {
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
@@ -466,9 +497,29 @@ fun ProgressRing(
     val highlight = style.highlight
     val totalSweep = 270f
     val startAngle = 135f
+    val defaultNumeralStyle = if (sizeDp >= 140.dp) {
+        MaterialTheme.typography.displaySmall.copy(
+            fontFamily = AppFontFamily,
+            fontSize = 42.sp,
+            lineHeight = 46.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1.2).sp,
+            fontFeatureSettings = "tnum"
+        )
+    } else {
+        MaterialTheme.typography.headlineSmall.copy(
+            fontFamily = AppFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontFeatureSettings = "tnum"
+        )
+    }
     Box(modifier = modifier.size(sizeDp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val stroke = (sizeDp.value * 0.082f).coerceIn(5.5f, 10f).dp.toPx()
+            val stroke = (if (sizeDp >= 140.dp) {
+                (sizeDp.value * 0.085f).coerceIn(6f, 13f)
+            } else {
+                (sizeDp.value * 0.082f).coerceIn(5.5f, 10f)
+            }).dp.toPx()
             val inset = stroke / 2f
             val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
             val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
@@ -497,10 +548,7 @@ fun ProgressRing(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 "${(animated * 100).toInt()}%",
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontFeatureSettings = "tnum"
-                ),
+                style = valueTextStyle ?: defaultNumeralStyle,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1
             )

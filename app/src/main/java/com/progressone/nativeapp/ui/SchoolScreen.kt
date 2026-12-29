@@ -30,7 +30,6 @@ fun SchoolScreen(store: LocalStore, snapshot: AppSnapshot) {
     val average = Metrics.weightedAverage(snapshot.grades)
     val goal = snapshot.goalGrade
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
-        item { PageHeading("STUDY · RESULTS", "School", "") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 SmallStat("GRADE AVERAGE", average?.let { "%.2f".format(Locale.US, it) } ?: "—",
@@ -42,7 +41,7 @@ fun SchoolScreen(store: LocalStore, snapshot: AppSnapshot) {
         when (page) {
             "Grades" -> {
                 item {
-                    SectionHeading("Subjects", "Weighted averages per subject") {
+                    SectionHeading("Subjects") {
                         TextButton(onClick = { addSubject = true }) { Icon(Icons.Rounded.Add, null); Text(tr("Subject")) }
                     }
                 }
@@ -100,7 +99,7 @@ fun SchoolScreen(store: LocalStore, snapshot: AppSnapshot) {
                 }
             }
             "Simulator" -> {
-                item { SectionHeading("What grade do I need?", "Calculate the next grade's impact") }
+                item { SectionHeading("What grade do I need?") }
                 item {
                     var selected by remember { mutableStateOf(snapshot.subjects.firstOrNull()?.str("id") ?: "") }
                     var nextWeight by remember { mutableStateOf("1") }
@@ -140,7 +139,7 @@ fun SchoolScreen(store: LocalStore, snapshot: AppSnapshot) {
                     ) else null
                     FrostCard(Modifier.fillMaxWidth()) {
                         Eyebrow("GRADE SIMULATOR", Mint)
-                        Text(tr("Enter a hypothetical grade to see its impact on your subject and overall average."),
+                        Text(tr("Preview how the next grade shifts your average."),
                             color = Mist, style = MaterialTheme.typography.bodySmall)
                         Chips(snapshot.subjects.map { it.str("name") },
                             snapshot.subjects.firstOrNull { it.str("id") == simSubject }?.str("name") ?: "") { value ->

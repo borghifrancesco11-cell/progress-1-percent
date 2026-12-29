@@ -48,10 +48,6 @@ fun SummaryScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            PageHeading("ANALYTICS", "Summary", "Comprehensive progress analytics & scores")
-        }
-
-        item {
             FrostCard(Modifier.fillMaxWidth(), highlighted = true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -111,7 +107,7 @@ fun SummaryScreen(
 
         if (active.isNotEmpty()) {
             item {
-                SectionHeading("Active Goals Status", "Current progress on your regular commitments")
+                SectionHeading("Active Goals Status")
             }
             items(active, key = { "sum_goal_${it.optString("id")}" }) { goal ->
                 val points = ProgressScore.forGoal(goal, snapshot.logs, todayIso).roundToInt()
@@ -171,7 +167,7 @@ fun SummaryScreen(
 
         if (showSchool && snapshot.subjects.isNotEmpty()) {
             item {
-                SectionHeading("Academic Overview", "Weighted grades & target status")
+                SectionHeading("Academic Overview")
             }
             item {
                 FrostCard(Modifier.fillMaxWidth()) {

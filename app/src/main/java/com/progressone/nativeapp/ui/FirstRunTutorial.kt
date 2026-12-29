@@ -51,7 +51,7 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                 1 -> {
                     Text(tr("Choose your focus"), style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold)
-                    Text(tr("Start with a focused preset or customize individual modules. Your records are never deleted."), color = Mist)
+                    Text(tr("Pick a preset or toggle modules. Data is never deleted."), color = Mist)
                     val presetRevision = store.revision
                     val currentSelected = remember(presetRevision) {
                         ModulePreferences.main
@@ -117,7 +117,7 @@ fun FirstRunTutorial(store: LocalStore, onFinish: () -> Unit) {
                 else -> {
                     Text(tr("Tell us about yourself"), style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold)
-                    Text(tr("Your height and weight help estimate BMI, workout templates and food portions."), color = Mist)
+                    Text(tr("Used for BMI, templates and portions."), color = Mist)
                     FormField("Height (cm)", heightCm, { heightCm = it.take(4) },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                     FormField("Weight (kg)", weightKg, { weightKg = it.take(5) },

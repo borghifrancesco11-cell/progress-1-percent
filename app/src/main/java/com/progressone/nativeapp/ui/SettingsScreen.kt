@@ -165,11 +165,10 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         }
     }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
-        item { PageHeading("CONTROL · TRANSPARENCY", "Settings", "") }
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("PROFILE & PHYSICAL DATA", Ice)
-                Text(tr("Name, weight and height are used to estimate portions, calculate BMI and personalise suggestions."),
+                Text(tr("Used for portions, BMI and workout templates."),
                     color = Mist, style = MaterialTheme.typography.bodySmall)
                 FormField("Name", profileName, {
                     profileName = it.take(40); profileError = ""
@@ -226,8 +225,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("DATA & PRIVACY", Mint)
-                Text(tr("Local database and photos, no account, no ads. ML Kit may send diagnostic telemetry; photos and AI inference stay on your device."), color = Mist)
-                Text(tr("You are responsible for exporting a backup before uninstalling or changing devices."), color = Mist)
+                Text(tr("Local storage, no account, no ads."), color = Mist)
                 Button(onClick = { saveBackup.launch("progress1-native-backup.zip") },
                     modifier = Modifier.fillMaxWidth(), enabled = !busy) {
                     Icon(Icons.Rounded.FileDownload, null); Spacer(Modifier.width(8.dp)); Text(tr("Export ZIP backup"))
@@ -236,7 +234,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                     modifier = Modifier.fillMaxWidth(), enabled = !busy) {
                     Icon(Icons.Rounded.FileUpload, null); Spacer(Modifier.width(8.dp)); Text(tr("Import backup / migrate"))
                 }
-                Text(tr("Imports Progress 1% v5 {progressiOne, progressiLocal}, standalone tracker exports, native JSON backups, and streaming ZIP archives."),
+                Text(tr("Supports ZIP, JSON and legacy v5 exports."),
                     style = MaterialTheme.typography.bodySmall, color = Mist)
                 val includePhysiqueInBackup = remember(uiRevision) {
                     store.setting("backup_include_physique_photos", "false") == "true"
@@ -245,7 +243,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                     Column(Modifier.weight(1f)) {
                         Text(tr("Include physique photos in backups"), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            tr("Off by default to keep sensitive progress photos off exported ZIP archives."),
+                            tr("Off by default for privacy."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist,
                         )
@@ -263,7 +261,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                     Column(Modifier.weight(1f)) {
                         Text(tr("Automatic backup"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            tr("Automatically saves a ZIP backup to your chosen folder and keeps the latest 5 backups."),
+                            tr("Keeps the latest 5 ZIP backups in your folder."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist,
                         )
@@ -393,7 +391,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("APPEARANCE")
-                SectionHeading("Theme", "Obsidian Pine dark or Botanical Paper light — logo green at the center.")
+                SectionHeading("Theme")
                 ThemeCatalog.themes.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { item ->
@@ -447,7 +445,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
             val currentLangSetting = remember(uiRevision) { store.setting("app_language", "system") }
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("LANGUAGE", Ice)
-                SectionHeading("App language", "Choose the interface language. System default follows your Android device language.")
+                SectionHeading("App language")
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppLanguages.values.forEach { (key, label) ->
                         item(key = key) {
@@ -465,7 +463,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("YOUR MODULES · FREE", Mint)
                 SectionHeading("Modules", "Show only what you need")
-                Text(tr("Turning a module off hides it from the app and Home. It never deletes saved data or photos."),
+                Text(tr("Hidden modules keep all saved data."),
                     color = Mist, style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
@@ -483,19 +481,12 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("WARDROBE OPTIONS")
-                Text(tr("These options are available whenever Wardrobe is on. You can keep only clothes, only lists, or both."),
-                    color = Mist, style = MaterialTheme.typography.bodySmall)
                 ModuleToggleGroup(store, ModulePreferences.wardrobe)
             }
         }
         item {
             FrostCard(Modifier.fillMaxWidth()) {
-                Eyebrow("HOME OPTIONS")
-                Text(
-                    tr("Customize optional Home blocks such as the daily motivational quote."),
-                    color = Mist,
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Eyebrow("MIND OPTIONS")
                 ModuleToggleGroup(store, ModulePreferences.home.filter { it.id == "knowledge" || it.id == "quotes" })
             }
         }
@@ -516,7 +507,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                     Column(Modifier.weight(1f)) {
                         Text(tr("External AI Coach"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            tr("Off by default. Works with any OpenAI-compatible HTTPS API or local LAN endpoint (Ollama/LM Studio)."),
+                            tr("Optional OpenAI-compatible or LAN endpoint."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist
                         )
@@ -530,7 +521,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                     )
                 }
                 Text(
-                    tr("Only compact daily scores and macros leave the device when you tap Ask AI. API keys are never included in ZIP backups."),
+                    tr("API keys are never included in ZIP backups."),
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist
                 )
@@ -599,7 +590,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("HEALTH CONNECT", Mint)
                 Text(
-                    tr("Read-only smartwatch bridge (Pixel Watch, Galaxy Watch, Garmin, Amazfit, Fitbit via Health Connect)."),
+                    tr("Read-only watch sync via Health Connect."),
                     style = MaterialTheme.typography.bodySmall,
                     color = Mist
                 )
@@ -725,7 +716,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(tr("Tracker and task notifications"), style = MaterialTheme.typography.titleMedium)
-                        Text(tr("Local Android reminders for trackers and tasks with a scheduled time."),
+                        Text(tr("Local reminders for scheduled habits and tasks."),
                             color = Mist, style = MaterialTheme.typography.bodySmall)
                     }
                     Switch(checked = notificationsEnabled, onCheckedChange = {
@@ -740,7 +731,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                         Text(tr("Allow notifications"))
                     }
                 } else if (notificationsEnabled) {
-                    Text(tr("Reminders can arrive while the app is closed. Android may delay delivery; exact times are not guaranteed."),
+                    Text(tr("Android battery limits may delay delivery."),
                         color = Mist, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -748,7 +739,6 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("GETTING STARTED")
-                Text(tr("Review the welcome tutorial and learn how to customize your modules."), color = Mist)
                 OutlinedButton(onClick = onReplayTutorial, Modifier.fillMaxWidth()) { Text(tr("Replay first-run tutorial")) }
             }
         }
@@ -757,9 +747,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                 Eyebrow("ABOUT PROGRESS 1%")
                 Text("Progress 1%", style = MaterialTheme.typography.titleMedium)
                 Text(tr("Created by Francesco Borghi"), color = Mint)
-                Text(tr("Built with Kotlin, Jetpack Compose and SQLite. No HTML UI, JavaScript or embedded WebView."), color = Mist)
-                Text(tr("Garment backgrounds are automatically removed on-device using Google Play services ML Kit. An initial model download may be needed."), color = Mist)
-                Text(tr("Challenges work offline. Evidence-backed insights are stored locally; links open in your browser only if you tap them."), color = Mist)
+                Text(tr("Native Kotlin, Jetpack Compose & SQLite."), color = Mist, style = MaterialTheme.typography.bodySmall)
             }
         }
         if (message.isNotBlank()) item {
