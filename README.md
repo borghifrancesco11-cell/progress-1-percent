@@ -1,74 +1,93 @@
-# Progress 1 Percent
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Progress 1 Percent — Body, Mind & Life, offline-first" width="100%" />
+</p>
 
-[![Latest release](https://img.shields.io/github/v/release/borghifrancesco11-cell/progress-1-percent?label=release)](https://github.com/borghifrancesco11-cell/progress-1-percent/releases)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-0098D1?logo=kotlin)](https://kotlinlang.org/)
-[![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=android)](https://developer.android.com/jetpack/compose)
-[![Material 3](https://img.shields.io/badge/Design-Material%203-6200EE?logo=material-design)](https://m3.material.io/)
-[![minSdk](https://img.shields.io/badge/minSdk-26-green)](https://developer.android.com/)
-[![Offline first](https://img.shields.io/badge/data-offline%20first-2ea44f)](#privacy--data)
+<p align="center">
+  <a href="https://github.com/borghifrancesco11-cell/progress-1-percent/releases"><img src="https://img.shields.io/github/v/release/borghifrancesco11-cell/progress-1-percent?label=release&color=165C4F&labelColor=0E1312" alt="Latest release" /></a>
+  <img src="https://img.shields.io/badge/Kotlin-2.2.21-165C4F?labelColor=0E1312" alt="Kotlin 2.2.21" />
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-165C4F?labelColor=0E1312" alt="Jetpack Compose Material 3" />
+  <img src="https://img.shields.io/badge/minSdk-26-165C4F?labelColor=0E1312" alt="minSdk 26" />
+  <img src="https://img.shields.io/badge/EN%20%2F%20IT-offline--first-165C4F?labelColor=0E1312" alt="Bilingual offline-first" />
+  <a href="#privacy--data"><img src="https://img.shields.io/badge/account-none-165C4F?labelColor=0E1312" alt="No account required" /></a>
+</p>
 
-**Progress 1 Percent (v2.2.0)** is a compact (~92 MB), *offline-first* Android personal growth app — available in **English and Italian**.
-Start with a focused preset (*Essential*, *Fitness & Health*, *Student*, or *Full Suite*) and track habits, nutrition, training, physique progress, **Care & Look**, sleep, smartwatch recovery, study, PDF reading, finance, wardrobe, and social screen time from one calm, live Home hub.
-
-No account is required. All core features and bundled AI models run **100% offline** in private on-device storage, with an **optional** OpenAI-compatible external AI Coach turned **OFF by default**.
-
----
-
-## Screenshots
-
-| Home (Live Module Hub) | Care & Look Routine | Gym, Plans & Physique | Settings & Optional AI |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/screen_home.png" alt="Home live module hub" width="210" /> | <img src="docs/screenshots/screen_lookmax.png" alt="Care and Look routine" width="210" /> | <img src="docs/screenshots/screen_gym.png" alt="Gym, plans & physique" width="210" /> | <img src="docs/screenshots/screen_settings.png" alt="Settings & optional AI" width="210" /> |
-
-| Food & On-Device AI | Focus Onboarding | Social Monitor | Calendar & Streak |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/screen_food.png" alt="Food AI & catalog" width="210" /> | <img src="docs/screenshots/screen_onboarding.png" alt="Focus presets onboarding" width="210" /> | <img src="docs/screenshots/screen_socialblocker.png" alt="Social monitor" width="210" /> | <img src="docs/screenshots/screen_calendar.png" alt="Calendar & streak" width="210" /> |
+<p align="center">
+  <strong>Progress 1 Percent (v3.0.0)</strong> is a compact, <em>offline-first</em> Android personal growth OS built in Kotlin &amp; Jetpack Compose — available in <strong>English and Italian</strong>.<br />
+  Instead of disconnected mini-apps, it unites habits, tasks, nutrition AI, training, sleep recovery, 35 daily micro-lessons with quizzes, PDF audio reading, finance, and wardrobe around a single logo-green <strong>Today</strong> cockpit.
+</p>
 
 ---
 
-## What's New in v2.2.0
+## Visual Tour
 
-- **Unified Home Live Module Hub**: Slim single-numeral `76 dp` Hero ring + flat 2-column live grid exposing every enabled module in 1 tap above the fold (`DAILY` / `BODY & CARE` / `MIND & LIFE`, adaptive flat layout for ≤ 4 modules, full-width promotion for odd counts so there are zero orphan cells, disabled modules absent). Followed by the Coach card, max 2 urgent-only priorities, daily quote colophon, and quick *Customize modules* link.
-- **Balanced Bottom Bar (`Today` / `Progress` / `Settings`) + Quick-Add FAB**: Direct Settings tab replacing the redundant Modules list, consistent `Back` navigation returning to the originating tab, unified today-due task counts, and live Culture PDF progress from `AppSnapshot`.
-- **Care & Look (`lookmax`) Module**: Grounded, non-toxic, non-medical daily routine (11 editable AM/PM/Weekly defaults, ISO-week tracking, streaks), live synergy strip linking Sleep/Gym/Food/Wardrobe, 7-day consistency analytics + `LocalCoachEngine.lookmax()`, optional consent-gated private Front/Side/Posture check-in photos excluded from ZIP backups by default (zero facial scores or AI uploads), and balanced `SmartScoreEngine` weights (no morning penalty when 0 steps are logged).
+| Today Cockpit (Obsidian Pine) | Daily Knowledge Studio | Editorial Reader &amp; Quiz |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/screen_today.png" alt="Today daily cockpit dark" width="240" /> | <img src="docs/screenshots/screen_knowledge.png" alt="Daily Knowledge Studio" width="240" /> | <img src="docs/screenshots/screen_lesson_reader.png" alt="Editorial lesson reader and quiz" width="240" /> |
 
-## Previous Highlights (v2.1.0)
-
-- **Editorial Design System (`ui/Design.kt`)**: Neutral OLED dark & refined light themes, single cobalt accent, flat surfaces without decorative glass/gradients/spring-press clutter, AA contrast, minimum `48 dp` touch targets, Material Rounded icons, zero hardcoded `Color(0x...)` outside `Design.kt`.
-- **Typed Navigation & 4-Block Home (`ui/AppRoute.kt`)**: 3-tab bottom bar (**Today**, **Progress** hub with Calendar/Summary/Challenges, **Modules**) + central `+` quick-add FAB. Home shows strictly 4 blocks: **hero score + streak**, **daily quote**, **Coach card**, and **max 3 contextual next actions**. Legacy route strings (widget, notifications, Coach) remain fully supported.
-- **120 Curated Daily Quotes (EN + IT)**: Offline library with deterministic date + context seed (consistency/restart), max 3 views per day, and a Settings toggle.
-- **Optional External AI Coach (`ai/`)**: OFF by default. Supports any OpenAI-compatible HTTPS API or private LAN endpoint (Ollama / LM Studio). Sends only a minimized JSON summary on explicit tap with visible destination indicator and silent fallback to `LocalCoachEngine`. API keys are never committed or exported in ZIP backups.
-- **Smartwatch Bridge via Health Connect**: Read-only sync for Sleep, Steps, Workouts, Resting HR, HRV, Active/Total kcal, and Distance. Cross-source overlap deduplication (±45 min), watch badges, adjusted recovery score, per-type permission chips, and opt-in 6h periodic `JobScheduler` sync. *(Wear OS companion app listed in backlog.)*
-- **Physique Photos & Workout Plan Generator**: Private Front/Side/Back timeline with explicit consent, Before/After comparison, opt-in backup exclusion (default OFF), and non-medical disclaimer. Import printed workout sheets offline via ML Kit OCR, generate editable plans via AI vision (with per-action confirmation naming target host), or create an offline template plan when AI is off.
-
-## Core Capabilities
-
-- **Bilingual UI (English & Italiano)**: Reactive `tr()` dictionary (1,150+ entries) with placeholder parity tests.
-- **Food & Nutrition**: Bundled **Swin Transformer Food-101 Q4** (`60,448,784` bytes, ~58 MB) + **Macro Estimator MLP** (~7 MB), **269 Italian foods** offline catalog, and LRU offline barcode cache.
-- **Gym & OCR**: 4 tabs (**Train**, **History**, **Stats**, **Physique**), live workout timer, saved multi-day plans, machine display OCR, and paper plan OCR import.
-- **Culture (PDF Audio Reader)**: Offline PDF import with Android Text-to-Speech background playback.
-- **Social Monitor & Opt-In Blocker**: Local Digital Wellbeing stats plus optional cooldown shield (no `AccessibilityService`).
-- **Manual & Automatic SAF Backup**: Streamable ZIP archive with SHA-256 manifest checksums and optional daily/weekly auto-backup to a user-chosen SAF folder.
-- **Home Widget & Notification Quick-Actions**: Editorial palette widget + `Done +1` / `Mark done` notification actions.
+| Body Hub (Pulse + Nutrition) | Life · Annual Heatmap | Today Cockpit (Botanical Paper) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/screen_body.png" alt="Unified Body Hub" width="240" /> | <img src="docs/screenshots/screen_calendar.png" alt="Botanical green annual heatmap" width="240" /> | <img src="docs/screenshots/screen_today_light.png" alt="Today daily cockpit light" width="240" /> |
 
 ---
 
-## AI Architecture
+## One Unified OS — Four Cohesive Hubs
 
-| # | Component | Runtime | Purpose |
-|---|-----------|---------|---------|
-| 1 | **Swin Transformer Food-101 Q4** | ONNX Runtime (bundled, ~58 MB, offline) | Classifies meal photos across 101 categories |
-| 2 | **Macro Estimator MLP** | ONNX Runtime (bundled, ~7 MB, offline) | Estimates calories, macros, and portion size |
+Every screen shares the **Obsidian Pine & Logo Mint** visual system (`#07090C` / `#92F8D5` / `#206055` dark and **Botanical Paper** `#F4F7F5` / `#165C4F` light), the signature **270° 1% split-arc gauge**, and a TopBar gear icon for Settings.
+
+| Hub | What Lives Inside | How It Connects |
+| --- | --- | --- |
+| **Today** | 1% Hero arc, interactive **Daily Rhythm** (1-tap habits & tasks), **Body Pulse Strip**, **Daily Knowledge + Quote** card, local Coach, urgent-only alerts, and subtle optional module chips | Complete cockpit on open — no launcher drawer. Tap Day-1 starter chips to begin in one second |
+| **Body** | **Nutrition** (Food-101 Q4 AI, 269 Italian foods, barcode cache) · **Training** (live timer, OCR workout sheets, Physique timeline) · **Sleep** (recovery score + Health Connect watch biometrics) | Shared 1-line **Body Pulse Strip** (`kcal · workout · recovery`) links all three tabs |
+| **Mind** | **Knowledge** (35 bilingual Sophia-inspired micro-lessons & quizzes) · **Library** (offline PDF TTS audiobook reader) · **School** (weighted averages & exams) · **Focus** (Digital Wellbeing screen-time limits) | Daily learning streak + distraction-free editorial Serif reader + optional AI Socratic follow-up |
+| **Life** | **Calendar** (botanical green annual heatmap) · **Summary** · **Habits** · **Tasks** (reminders & quick actions) · **Challenges** · **Money** (budgets & cashflow) · **Wardrobe** (outfits & weather) | One continuous record feeding Today's score, Coach insights, and ZIP backups |
+
+**Focus Presets** adapt the bottom bar (2–4 tabs, zero empty hubs) without ever deleting saved data: **Essential**, **Fitness & Health**, **Student**, and **Full Suite**. Legacy routes from widgets, notifications, and Coach links continue to resolve seamlessly.
+
+---
+
+## Daily Knowledge Studio (Sophia-Inspired, 100% Offline)
+
+A slow, high-density alternative to noisy feeds — inspired by daily general-knowledge micro-learning and built directly into **Mind**:
+
+- **35 curated bilingual lessons (EN + IT)** across **7 disciplines**: *Philosophy*, *History*, *Science*, *Economics*, *Geopolitics*, *Psychology*, and *Literature & Art*.
+- **Structured 4-minute reading flow**: vivid opening hook → 3 crisp insight cards → cross-discipline connection with clickable link to a related lesson → attributed quote → **3-question interactive retention quiz** with instant explanations.
+- **Persistent mastery & streak**: completion dates, best quiz scores, discipline mastery bars, bookmarks, and personal takeaway notes saved in SQLite and included in ZIP backups.
+- **Integrated quotes**: deterministic selector over 120 curated bilingual quotes (max 3/day).
+- **Optional Socratic Deep-Dive**: when external AI is configured by the user (OFF by default), sends *only* the lesson title and discipline to request a modern example and Socratic question.
+
+---
+
+## On-Device AI & Optional External Coach
+
+| # | Component | Runtime | Role |
+| - | --------- | ------- | ---- |
+| 1 | **Swin Transformer Food-101 Q4** | ONNX Runtime (bundled, ~58 MB, offline) | Meal photo classification across 101 categories |
+| 2 | **Macro Estimator MLP** | ONNX Runtime (bundled, ~7 MB, offline) | Calories, macros, and portion estimation |
 | 3 | **Local Coach Engine** | Deterministic Kotlin (`ProgressIntelligence`) | Always-available on-device guidance & fallback |
-| 4 | **Optional External AI Client** | User-configured OpenAI-compatible API (`ai/`) | OFF by default; opt-in Coach & vision workout-plan drafts |
+| 4 | **Optional External AI Client** | User-configured OpenAI-compatible API (`ai/`) | **OFF by default**; Coach summaries, Socratic prompts, and consent-gated workout-plan vision drafts |
+
+---
+
+## What's New in v3.0.0
+
+- **Restored Brand Identity (`ui/Design.kt`)**: Replaced generic cobalt blue with **Obsidian Pine** & **Botanical Paper** anchored on the launcher logo (`#92F8D5`, `#206055`, `#E3FFF7`), wired full Material 3 container tokens (eliminating default purple pills app-wide), added `HeroSurface`, `BrandArcMark`, `HubTabBar`, and upgraded `ProgressRing` to the **270° open-bottom 1% split-arc**. Home widget palette synced.
+- **Unified Non-Silo Architecture**: Consolidated 11 disconnected screens into **Today**, **Body**, **Mind**, and **Life** hubs with adaptive bottom navigation and Settings moved to the TopBar gear icon.
+- **Interactive Today Cockpit**: Live 1-tap habits & tasks directly on Today, Day-1 starter chips, horizontal Body Pulse Strip, integrated Daily Knowledge + Quote + PDF resume card, and quiet optional glance chips.
+- **Daily Knowledge Studio**: 35 offline EN+IT micro-lessons across 7 disciplines, interactive 3-question quizzes, streak & mastery bars, bookmarks, notes, and SmartScore integration (`knowledge` 6%, sum `1.00f`).
+- **Removed `Care & Look` (`lookmax`)**: Completely removed from UI, routes, scoring, Coach, Settings, and docs — with crash-safe legacy backup import so older v2.2.0 archives (even with opted-in photos) restore cleanly without orphaned files.
+- **GitHub Overhaul**: Custom SVG brand banner and 6 populated showcase screenshots (generated via a debug-only `ShowcaseSeeder` excluded from release builds).
+
+See [docs/RELEASE.md](docs/RELEASE.md) for v2.x history.
 
 ---
 
 ## Privacy & Data
 
-- Local-first storage (`SQLite` + private app files); `android:allowBackup="false"`.
-- No account, no ads, no proprietary telemetry, no `CAMERA` permission.
-- See [docs/PRIVACY.md](docs/PRIVACY.md), [docs/AI_MODELS.md](docs/AI_MODELS.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/RELEASE.md](docs/RELEASE.md).
+- Local-first `SQLite` + private app files (`android:allowBackup="false"`).
+- No account, no ads, no proprietary telemetry, no `android.permission.CAMERA` permission.
+- API keys are never committed or exported in ZIP backups.
+- Streamable ZIP backups with SHA-256 manifest checksums and optional SAF daily/weekly auto-backup.
+- Full details: [docs/PRIVACY.md](docs/PRIVACY.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/AI_MODELS.md](docs/AI_MODELS.md).
 
 ---
 

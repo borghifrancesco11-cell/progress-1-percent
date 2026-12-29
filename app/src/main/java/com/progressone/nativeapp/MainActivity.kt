@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val store = remember {
                 LocalStore(applicationContext).also { s ->
+                    com.progressone.nativeapp.debug.ShowcaseSeeder.maybeSeed(applicationContext, intent, s)
                     AppLocalization.currentLanguage = AppLocalization.resolveLanguage(
                         s.setting("app_language", "system")
                     )

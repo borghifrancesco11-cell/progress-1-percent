@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Progress 1 Percent — Body, Mind & Life, offline-first">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090C"/>
+      <stop offset="65%" stop-color="#0C1311"/>
+      <stop offset="100%" stop-color="#11221E"/>
+    </linearGradient>
+    <linearGradient id="mintArc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#58D8B0"/>
+      <stop offset="100%" stop-color="#92F8D5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Obsidian Pine Canvas -->
+  <rect x="0" y="0" width="1200" height="320" rx="24" fill="url(#bgGrad)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="23" fill="none" stroke="#22302C" stroke-width="2"/>
+
+  <!-- Subtle architectural grid lines -->
+  <line x1="880" y1="0" x2="880" y2="320" stroke="#15211E" stroke-width="1"/>
+  <line x1="1040" y1="0" x2="1040" y2="320" stroke="#15211E" stroke-width="1"/>
+  <line x1="0" y1="160" x2="1200" y2="160" stroke="#111A18" stroke-width="1"/>
+
+  <!-- Signature 1% Open Split-Arc Emblem -->
+  <g transform="translate(152, 160)">
+    <!-- Background pine track (270 deg open bottom) -->
+    <path d="M -56.6 56.6 A 80 80 0 1 1 56.6 56.6" fill="none" stroke="#206055" stroke-width="16" stroke-linecap="round"/>
+    <!-- Mint progress arc -->
+    <path d="M -56.6 56.6 A 80 80 0 0 1 42 -68" fill="none" stroke="url(#mintArc)" stroke-width="16" stroke-linecap="round"/>
+    <!-- Leading +1% highlight notch -->
+    <path d="M 48 -63.8 A 80 80 0 0 1 63.8 -48" fill="none" stroke="#E3FFF7" stroke-width="16" stroke-linecap="butt"/>
+    <!-- 1% Center Wordmark -->
+    <text x="0" y="18" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="52" font-weight="800" fill="#F1F5F3" letter-spacing="-2">1%</text>
+  </g>
+
+  <!-- Primary Wordmark & Tagline -->
+  <g transform="translate(274, 134)">
+    <text x="0" y="0" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#92F8D5" letter-spacing="3.5">OFFLINE-FIRST · ANDROID · EN / IT</text>
+    <text x="0" y="54" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="54" font-weight="800" fill="#F1F5F3" letter-spacing="-1.5">Progress <tspan fill="#92F8D5">1%</tspan></text>
+    <text x="0" y="92" font-family="ui-serif, Georgia, 'Times New Roman', serif" font-size="22" font-style="italic" fill="#8FA39C">Body · Mind · Life — compound quietly, every single day.</text>
+  </g>
+
+  <!-- Quiet Right-Side Pillar Pills -->
+  <g transform="translate(918, 86)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">
+    <rect x="0" y="0" width="224" height="40" rx="12" fill="#0E1312" stroke="#22302C"/>
+    <circle cx="22" cy="20" r="4" fill="#92F8D5"/>
+    <text x="38" y="25" fill="#F1F5F3">Unified Daily Cockpit</text>
+
+    <rect x="0" y="54" width="224" height="40" rx="12" fill="#0E1312" stroke="#22302C"/>
+    <circle cx="22" cy="74" r="4" fill="#3DD69E"/>
+    <text x="38" y="79" fill="#F1F5F3">35 Lessons &amp; Quizzes</text>
+
+    <rect x="0" y="108" width="224" height="40" rx="12" fill="#0E1312" stroke="#22302C"/>
+    <circle cx="22" cy="128" r="4" fill="#E0A446"/>
+    <text x="38" y="133" fill="#F1F5F3">On-Device Food-101 AI</text>
+  </g>
+</svg>

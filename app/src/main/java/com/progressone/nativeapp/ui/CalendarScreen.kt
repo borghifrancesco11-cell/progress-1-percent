@@ -431,10 +431,10 @@ private fun CalendarHeatmap(
     val language = AppLocalization.currentLanguage
     val weeks = remember(year, language) { calendarHeatmapWeeks(year, AppLocalization.locale) }
     val horizontalScroll = rememberScrollState()
-    val cellSize = 11.dp
+    val cellSize = 13.dp
     val cellGap = 2.dp
-    val weekWidth = 13.dp
-    val monthHeaderHeight = 18.dp
+    val weekWidth = 15.dp
+    val monthHeaderHeight = 20.dp
     val density = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.runtime.LaunchedEffect(year, today) {
         if (year == today.year) {
@@ -452,14 +452,22 @@ private fun CalendarHeatmap(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
     ) {
-        Column(Modifier.width(30.dp)) {
+        Column(Modifier.width(34.dp)) {
             Spacer(Modifier.height(monthHeaderHeight))
             CalendarWeekdayLabels.forEachIndexed { index, label ->
                 Box(
                     modifier = Modifier.height(if (index == CalendarWeekdayLabels.lastIndex) cellSize else weekWidth),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    Text(tr(label), fontSize = 8.sp, color = Mist, maxLines = 1)
+                    Text(
+                        tr(label),
+                        fontSize = 9.sp,
+                        lineHeight = 10.sp,
+                        color = Mist,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip
+                    )
                 }
             }
         }
@@ -479,8 +487,11 @@ private fun CalendarHeatmap(
                             Text(
                                 week.monthLabel,
                                 fontSize = 9.sp,
+                                lineHeight = 11.sp,
                                 color = Mist,
                                 maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Visible
                             )
                         }
                     }

@@ -1,6 +1,6 @@
 # Privacy e trattamento dei dati
 
-**Ultima revisione:** 29 dicembre 2026 (v2.2.0)
+**Ultima revisione:** 29 dicembre 2026 (v3.0.0)
 
 Questo documento descrive il comportamento di Progress 1 Percent osservabile nel codice dell'applicazione. Si riferisce all'app Android e non ai servizi esterni eventualmente configurati o interrogati dall'utente.
 
@@ -10,7 +10,7 @@ Progress 1 Percent è progettata come applicazione *offline-first*:
 
 - non richiede registrazione o account;
 - non contiene telemetria proprietaria, advertising o tracciamento cross-app;
-- tutti i moduli principali, il riconoscimento del cibo (`Swin Food-101 Q4` + `Macro Estimator`), la stima macro, l'OCR delle schede cartacee, il Coach deterministico (`LocalCoachEngine`) e la libreria di 120 frasi quotidiane funzionano **100% offline**;
+- tutti i moduli principali, il riconoscimento del cibo (`Swin Food-101 Q4` + `Macro Estimator`), la stima macro, l'OCR delle schede cartacee, il Coach deterministico (`LocalCoachEngine`), la libreria di 120 frasi quotidiane e il **Daily Knowledge Studio** (35 micro-lezioni EN+IT con quiz) funzionano **100% offline**;
 - conserva database, foto e preferenze nello spazio privato dell'app (`android:allowBackup="false"`);
 - l'eventuale **Assistente AI esterno** (`ai/`) è **spento di default** (`ai_enabled = false`), non usa SDK Gemini/Firebase AI, non invia mai dati senza tap esplicito dell'utente ed esclude sempre la chiave API dai backup ZIP/JSON;
 - le **foto dei progressi fisici** restano nello storage privato, richiedono consenso esplicito al primo utilizzo, sono **escluse di default dai backup** (opt-in) e non vengono mai inviate a un endpoint AI senza conferma per ogni singola azione;
@@ -26,7 +26,7 @@ Progress 1 Percent è progettata come applicazione *offline-first*:
 | Alimentazione | pasti, porzioni, calorie, macronutrienti, note, foto | diario alimentare, punteggio e catalogo italiano (269 alimenti) |
 | Allenamento e schede | workout, serie, ripetizioni, carico, `startTime`, `workout_plan` | progressi, OCR display/schede e deduplica orologio |
 | Foto fisico (`physique_photo`) | scatti fronte/lato/retro e data | timeline visiva privata e confronto prima/dopo (nessuna stima massa grassa) |
-| Cura e Look (`lookmax_item`, `lookmax_photo`) | checklist AM/PM/settimanale e foto check-in opzionali fronte/lato/postura | routine personale di cura, senza valutazioni estetiche o consigli medici |
+| Sapere quotidiano (`knowledge_progress`) | ID lezione, data completamento, punteggio quiz, segnalibro e nota personale | progresso di apprendimento locale e serie nel Daily Knowledge Studio |
 | Sonno e biometria orologio | ore, qualità, FC a riposo (`rhr`), HRV (`hrv`), kcal, distanza | punteggio recupero e storico Health Connect |
 | Scuola, Finanze, Tracker, Impegni, Guardaroba, Cultura, Social | voti, esami, budget, abitudini, PDF letti offline, tempo d'uso social | gestione personale locale |
 | Preferenze e AI opzionale | tema, moduli, lingua, endpoint AI, modello, chiave API locale | configurazione (`ai_api_key` esclusa dai backup) |
@@ -58,6 +58,7 @@ Se l'utente abilita manualmente `AI ASSISTANT (OPTIONAL)` nelle Impostazioni:
 | Previsioni meteo | `api.open-meteo.com` (HTTPS) | latitudine/longitudine | cache scaduta o refresh manuale |
 | lookup barcode | `world.openfoodfacts.org` (HTTPS) | codice a barre numerico | su scansione/ricerca utente |
 | Coach AI esterno | host configurato dall'utente (HTTPS o LAN HTTP) | JSON compatto punteggi/macro/workout | solo su tap *Ask AI* |
+| Approfondimento socratico AI | host configurato dall'utente (HTTPS o LAN HTTP) | solo titolo e disciplina della lezione | solo su tap *Ask a Socratic question* |
 | Scheda da foto AI | host configurato dall'utente (HTTPS o LAN HTTP) | singola foto selezionata + prompt JSON | solo dopo conferma esplicita per singola azione |
 | Diagnostica ML Kit | endpoint Google ML Kit (HTTPS) | metriche tecniche descritte sotto | inizializzazione/uso funzioni ML Kit |
 
@@ -87,8 +88,9 @@ I modelli ONNX `swin_food101_q4.onnx` (~58 MB) e `macro_estimator.onnx` (~7 MB) 
 
 I backup ZIP streamabili (`manifest.json`, `data.json`, `photos/`) includono checksum SHA-256 e supportano export manuale e automatico periodico in una cartella SAF scelta dall'utente (`JobScheduler`).
 
-- **`workout_plan`** e **`biometric`**: inclusi nei backup e ripristinati integralmente.
-- **`physique_photo`** e **`lookmax_photo`**: **escluse di default**, incluse solo con opt-in esplicito (`backup_include_physique_photos = true` / `backup_include_lookmax_photos = true`). La pulizia locale (`cleanupOrphanedPhotos`) preserva sempre i file locali anche quando esclusi dal backup. Le foto `lookmax_photo` non vengono mai valutate, classificate né inviate ad AI esterne.
+- **`workout_plan`**, **`biometric`** e **`knowledge_progress`**: inclusi nei backup e ripristinati integralmente.
+- **`physique_photo`**: **escluse di default**, incluse solo con opt-in esplicito (`backup_include_physique_photos = true`). La pulizia locale (`cleanupOrphanedPhotos`) preserva sempre i file locali anche quando esclusi dal backup.
+- **Retrocompatibilità v2.2.0 (`lookmax_item`, `lookmax_photo`)**: il modulo è stato rimosso in v3.0.0; eventuali backup precedenti contenenti questi record (e relative foto) vengono importati senza crash scartando in sicurezza i tipi rimossi e non copiando le foto obsolete nello storage locale.
 - **`ai_api_key`**: **mai esportata né importata** nei backup ZIP o JSON.
 
 ## Sicurezza e rilascio

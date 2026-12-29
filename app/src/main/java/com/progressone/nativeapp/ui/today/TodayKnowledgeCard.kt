@@ -73,7 +73,7 @@ internal fun TodayKnowledgeCard(
                             "${tr("DAILY KNOWLEDGE")} · ${lesson.discipline.label(lang).uppercase()} · ${lesson.readMinutes} ${tr("MIN")}",
                             Ice
                         )
-                        if (done && lessonProgress != null) {
+                        if (done) {
                             Surface(color = AccentWash, shape = RoundedCornerShape(RadiusSm)) {
                                 Text(
                                     "✓ ${lessonProgress.quizScore}/${lessonProgress.quizTotal}",

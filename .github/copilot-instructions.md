@@ -54,17 +54,18 @@ pipeline; `MacroModelFeatureTest` enforces that. If a model cannot be loaded, fa
 
 ## Structure
 
-* `MainActivity.kt` — app shell, 3-tab bottom bar (`Today`, `Progress`, `Settings`) + central `+` quick-add FAB (`lastTopLevelTab` preserves Back target)
-* `ai/` — optional OpenAI-compatible client (`AiClient`), minimized context builder (`AiContextBuilder`), `AiSettings`
-* `data/` — `LocalStore` (SQLite), validation, streaming ZIP backup (opt-in physique & care photos), `HealthConnectSync`, `WorkoutPlanModels`, `WorkoutPlanOcrParser`, `LookmaxDefaults`, `LookmaxEngine`, `DailyQuotesCatalog`, `ProgressIntelligence`
+* `MainActivity.kt` — app shell, adaptive 2–4 tab bottom bar (`Today`, `Body`, `Mind`, `Life`), TopBar Settings gear + central `+` quick-add FAB (`lastTopLevelTab` preserves Back target)
+* `ai/` — optional OpenAI-compatible client (`AiClient`: Coach, Socratic deep-dive, vision workout plans), minimized context builder (`AiContextBuilder`), `AiSettings`
+* `data/` — `LocalStore` (SQLite), validation, streaming ZIP backup (opt-in physique photos, crash-safe legacy `lookmax_*` import tolerance), `DailyActions`, `KnowledgeCatalog`/`KnowledgeEngine` (35 EN+IT lessons across 7 disciplines), `HealthConnectSync`, `WorkoutPlanModels`, `WorkoutPlanOcrParser`, `DailyQuotesCatalog` (120 quotes), `ProgressIntelligence`
 * `foodvision/` — ONNX models, `FoodDatabase`, `ItalianFoodCatalog` (269 foods)
 * `media/`, `reminders/`, `weather/`, `culture/`, `widget/` — platform integrations
-* `ui/` — Compose screens (including `LookmaxScreen`), editorial design system (`Design.kt`), typed routes (`AppRoute.kt`), Home live module hub (`ui/today/`), `TranslationsIt.kt`
+* `ui/` — Compose screens, unified hubs (`BodyHubScreen`, `MindHubScreen`, `LifeHubScreen`), Daily Knowledge Studio (`KnowledgeScreen`, `KnowledgeReaderScreen`), Obsidian Pine & Botanical Paper design system (`Design.kt`), typed routes (`AppRoute.kt`), Today cockpit (`ui/today/`), `TranslationsIt.kt`
+* `src/debug/.../debug/ShowcaseSeeder.kt` — debug-only populated demo dataset (release sourceSet is an empty no-op)
 
 ## Conventions
 
-* **Design system**: never write hardcoded `Color(0x...)` outside `ui/Design.kt`; use tokens (`Background`/`Surface`/`Raised`/`Ice`/`Mint`/`Mist`/`Danger`, `Space*`, `Radius*`), flat cards without decorative glass/gradients/spring press animations, AA contrast, `>= 48.dp` touch targets, Material Rounded icons (no emoji icons).
+* **Design system**: never write hardcoded `Color(0x...)` outside `ui/Design.kt`; anchor dark/light palettes on the launcher logo green (`#92F8D5`, `#206055`, `#E3FFF7` on `#07090C`; light `#165C4F` on `#F4F7F5`), wire explicit M3 container tokens (`AccentWash`), use `HeroSurface`, `BrandArcMark`, `HubTabBar`, and the 270° split-arc `ProgressRing`, AA contrast, `>= 48.dp` touch targets, Material Rounded icons (no emoji icons).
 * **Typed navigation**: use `AppRoute` (`ui/AppRoute.kt`) with `fromLegacyRoute()` so widget, notifications, and Coach routes remain compatible.
-* **Home screen**: keep Home as the calm, scannable live hub for all enabled modules (Date, slim 76dp single-numeral Hero ring, adaptive 2-column live module grid with zero orphans, Coach card, max 2 urgent-only priorities, daily quote colophon + Customize link).
+* **Today cockpit**: unified live flow (1% Hero arc, interactive Daily Rhythm card with Day-1 starter chips, horizontal Body Pulse Strip, Sophia Daily Knowledge + Quote + PDF resume card, Coach card, max 2 urgent alerts, quiet optional glance chips).
 * **Localization**: UI source strings are English; every new user-facing `tr()`/`trf()` literal must have a matching Italian entry in `ui/TranslationsIt.kt` (`LocalizationTest` enforces placeholder parity).
 * **Large binaries**: never commit `app/src/main/assets/swin_food101_q4.onnx`; download it via `scripts/download_food_model.sh`.

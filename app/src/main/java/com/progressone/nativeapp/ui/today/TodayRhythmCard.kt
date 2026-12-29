@@ -139,106 +139,108 @@ internal fun TodayRhythmCard(
                 Text(tr("Add task"), color = Mist, style = MaterialTheme.typography.labelMedium)
             }
         } else {
-            activeDueHabits.forEachIndexed { idx, habit ->
-                if (idx > 0) SectionDivider()
-                val done = Metrics.completion(habit, logs, todayIso)
-                val type = habit.optString("type", "habit")
-                val current = logs.firstOrNull {
-                    it.ownerId == habit.optString("id") && it.date == todayIso
-                }?.value ?: 0.0
-                val target = habit.optDouble("target", 1.0).coerceAtLeast(1.0)
-                val isCounter = type in listOf("counter", "duration", "target")
-                val progressText = if (isCounter) {
-                    val unit = habit.optString("unit").trim()
-                    val fmtVal = if (current % 1.0 == 0.0) current.toInt().toString() else "%.1f".format(current)
-                    val fmtTgt = if (target % 1.0 == 0.0) target.toInt().toString() else "%.1f".format(target)
-                    "$fmtVal/$fmtTgt${if (unit.isNotEmpty()) " $unit" else ""}"
-                } else ""
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                activeDueHabits.forEachIndexed { idx, habit ->
+                    if (idx > 0) SectionDivider()
+                    val done = Metrics.completion(habit, logs, todayIso)
+                    val type = habit.optString("type", "habit")
+                    val current = logs.firstOrNull {
+                        it.ownerId == habit.optString("id") && it.date == todayIso
+                    }?.value ?: 0.0
+                    val target = habit.optDouble("target", 1.0).coerceAtLeast(1.0)
+                    val isCounter = type in listOf("counter", "duration", "target")
+                    val progressText = if (isCounter) {
+                        val unit = habit.optString("unit").trim()
+                        val fmtVal = if (current % 1.0 == 0.0) current.toInt().toString() else "%.1f".format(current)
+                        val fmtTgt = if (target % 1.0 == 0.0) target.toInt().toString() else "%.1f".format(target)
+                        "$fmtVal/$fmtTgt${if (unit.isNotEmpty()) " $unit" else ""}"
+                    } else ""
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(RadiusSm))
-                        .clickable {
-                            val handled = TrackActions.quickToggleOrStep(store, habit, todayIso, which = "plus")
-                            if (!handled) onManageHabits()
-                        }
-                        .padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
+                    Row(
                         modifier = Modifier
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(if (done) Mint else GlassLight)
-                            .border(1.dp, if (done) Mint else OutlineSubtle, CircleShape),
-                        contentAlignment = Alignment.Center
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(RadiusSm))
+                            .clickable {
+                                val handled = TrackActions.quickToggleOrStep(store, habit, todayIso, which = "plus")
+                                if (!handled) onManageHabits()
+                            }
+                            .padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        if (done) {
-                            Icon(Icons.Rounded.Check, contentDescription = tr("Done"), tint = Night, modifier = Modifier.size(16.dp))
-                        } else if (isCounter) {
-                            Icon(Icons.Rounded.Add, contentDescription = tr("Add"), tint = Ice, modifier = Modifier.size(15.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(if (done) Mint else GlassLight)
+                                .border(1.dp, if (done) Mint else OutlineSubtle, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (done) {
+                                Icon(Icons.Rounded.Check, contentDescription = tr("Done"), tint = Night, modifier = Modifier.size(15.dp))
+                            } else if (isCounter) {
+                                Icon(Icons.Rounded.Add, contentDescription = tr("Add"), tint = Ice, modifier = Modifier.size(14.dp))
+                            }
                         }
-                    }
-                    Text(
-                        tr(habit.optString("name")),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None
-                        ),
-                        color = if (done) Mist else MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (progressText.isNotEmpty()) {
                         Text(
-                            progressText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (done) Mint else Mist
+                            tr(habit.optString("name")),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None
+                            ),
+                            color = if (done) Mist else MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
+                        if (progressText.isNotEmpty()) {
+                            Text(
+                                progressText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (done) Mint else Mist
+                            )
+                        }
                     }
                 }
-            }
 
-            if (activeDueHabits.isNotEmpty() && actionTasks.isNotEmpty()) {
-                SectionDivider()
-            }
+                if (activeDueHabits.isNotEmpty() && actionTasks.isNotEmpty()) {
+                    SectionDivider()
+                }
 
-            actionTasks.forEachIndexed { idx, task ->
-                if (idx > 0) SectionDivider()
-                val done = task.optBoolean("done")
-                val overdue = TaskHistory.isOverdue(task, todayIso)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(RadiusSm))
-                        .clickable { TaskActions.toggleDone(store, task, !done, todayIso) }
-                        .padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Icon(
-                        if (done) Icons.Rounded.Check else Icons.Rounded.RadioButtonUnchecked,
-                        contentDescription = if (done) tr("Completed") else tr("Mark done"),
-                        tint = if (done) Mint else if (overdue) Warning else Mist,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Text(
-                        task.optString("name"),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = if (overdue && !done) FontWeight.Medium else FontWeight.Normal,
-                            textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None
-                        ),
-                        color = if (done) Mist else MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (overdue && !done) {
-                        Text(tr("OVERDUE"), style = MaterialTheme.typography.labelSmall, color = Warning)
+                actionTasks.forEachIndexed { idx, task ->
+                    if (idx > 0) SectionDivider()
+                    val done = task.optBoolean("done")
+                    val overdue = TaskHistory.isOverdue(task, todayIso)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(RadiusSm))
+                            .clickable { TaskActions.toggleDone(store, task, !done, todayIso) }
+                            .padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            if (done) Icons.Rounded.Check else Icons.Rounded.RadioButtonUnchecked,
+                            contentDescription = if (done) tr("Completed") else tr("Mark done"),
+                            tint = if (done) Mint else if (overdue) Warning else Mist,
+                            modifier = Modifier.size(21.dp)
+                        )
+                        Text(
+                            task.optString("name"),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = if (overdue && !done) FontWeight.Medium else FontWeight.Normal,
+                                textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None
+                            ),
+                            color = if (done) Mist else MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (overdue && !done) {
+                            Text(tr("OVERDUE"), style = MaterialTheme.typography.labelSmall, color = Warning)
+                        }
                     }
                 }
             }

@@ -1,47 +1,36 @@
-# Procedura di rilascio — v2.2.0
+# Procedura di rilascio — v3.0.0
 
-La release Android `v2.2.0` (`versionCode = 2200`, `versionName = "2.2.0"`) è pubblicata da [`.github/workflows/android.yml`](../.github/workflows/android.yml). Il workflow costruisce e verifica le varianti debug e release, esegue i test su emulatore e, per i tag annotati `v*` inclusi in `main`, firma la variante production (`com.progressone.nativeapp`) e crea la GitHub Release con SHA-256, `provenance.txt` e attestazione GitHub firmata.
+La release Android `v3.0.0` (`versionCode = 3000`, `versionName = "3.0.0"`) è pubblicata da [`.github/workflows/android.yml`](../.github/workflows/android.yml). Il workflow costruisce e verifica le varianti debug e release, esegue i test su emulatore e, per i tag annotati `v*` inclusi in `main`, firma la variante production (`com.progressone.nativeapp`) e crea la GitHub Release con SHA-256, `provenance.txt` e attestazione GitHub firmata.
 
 ## Highlights (EN)
 
-- **Unified Home Live Module Hub** above the fold: slim 76 dp single-numeral Hero ring, live 2-column grid of all enabled modules grouped into Daily / Body & Care / Mind & Life (adaptive flat layout when ≤ 4 modules, odd-count wide strip promotion = zero orphan rows, disabled modules absent), compact Coach card, urgent-only priorities (max 2), editorial daily quote colophon with Customize link.
-- **Balanced 3-tab bottom bar** (`Today` / `Progress` / `Settings`) with unified quick-add FAB; consistent `Back` navigation returning to the originating tab; unified today-due task counts; `pdf_book` loaded into `AppSnapshot` for live Culture progress.
-- **New Care & Look (`lookmax`) module**: non-toxic, non-medical daily routine with AM/PM/Weekly checklist (11 defaults, custom steps, ISO-week tracking, streaks), live synergy strip linking Sleep/Gym/Food/Wardrobe, 7-day consistency analytics, and `LocalCoachEngine.lookmax()`.
-- **Optional consent-gated private check-in photos** (Front/Side/Posture) excluded from ZIP backups by default (preserved locally on orphan cleanup); zero facial scores, zero external AI uploads.
-- **Rebalanced `SmartScoreEngine` weights**: 6% allocated to `lookmax` (exact sum `1.00f`); returns `null` when 0 care steps are logged today so morning scores are never penalized.
+- **Obsidian Pine & Logo Mint visual identity (`ui/Design.kt`)**: anchored on the launcher logo (`#92F8D5`, `#206055`, `#E3FFF7` on `#07090C`) plus the paired **Botanical Paper** light theme (`#F4F7F5` / `#165C4F`). Complete Material 3 container tokens eliminate default purple pills across the entire app; upgraded `ProgressRing` to the **270° open-bottom 1% split-arc**; synced home widget palette.
+- **Unified non-silo navigation (Today · Body · Mind · Life)**: replaced 11 disconnected mini-app destinations with 4 cohesive hubs, adaptive 2–4 tab bottom bar, and Settings moved to the TopBar gear icon. Full backward compatibility via `AppRoute.fromLegacyRoute()`.
+- **Complete interactive Today Cockpit**: Hero 1% arc with streak pill and expandable weights, live 1-tap habits & tasks (`DailyActions`) with Day-1 starter chips, horizontal Body Pulse Strip, integrated Daily Knowledge + Quote + PDF resume card, local Coach, max 2 urgent alerts, and quiet optional glance chips.
+- **Sophia-inspired Daily Knowledge Studio**: 35 curated offline bilingual micro-lessons (EN + IT) across 7 disciplines (Philosophy, History, Science, Economics, Geopolitics, Psychology, Literature & Art), distraction-free Serif reader, 3-question interactive retention quizzes, streak & mastery bars, bookmarks, notes, `knowledge_progress` backup round-trip, SmartScore `knowledge` weight (`6%`, sum `1.00f`), and optional AI Socratic Deep-Dive (OFF by default).
+- **Removed `Care & Look` (`lookmax`)**: cleanly removed from UI, routes, scoring, Coach, Settings, and docs — with crash-safe legacy ZIP import ignoring `lookmax_item` / `lookmax_photo` and their photos without crashing or creating orphans.
+- **Overhauled GitHub showcase**: custom SVG brand banner (`docs/assets/banner.svg`) and 6 populated dark/light screenshots produced via a debug-only `ShowcaseSeeder` (no-op in release builds).
 
 ## Novità (IT)
 
-- **Hub Moduli Live unificato nella Home sopra la piega**: anello Hero compatto da 76 dp a numero singolo, griglia live a 2 colonne dei moduli attivi raggruppati in Oggi / Corpo e Cura / Mente e Vita (layout piatto adattivo con ≤ 4 moduli, promozione a striscia larga per conteggi dispari = zero righe orfane, moduli disattivati assenti), card Coach compatta, priorità solo urgenti (max 2), citazione editoriale giornaliera con link *Personalizza moduli*.
-- **Bottom bar a 3 schede bilanciate** (`Oggi` / `Progressi` / `Impostazioni`) con FAB `+` unificato; navigazione Indietro coerente che ritorna alla scheda di origine; conteggi unificati dei task in scadenza oggi; `pdf_book` caricato in `AppSnapshot` per progressi Cultura live.
-- **Nuovo modulo Cura e Look (`lookmax`)**: routine quotidiana non tossica e non medica con checklist AM/PM/Settimanale (11 predefiniti, passi personalizzati, settimana ISO lunedì–domenica, serie), striscia sinergie live collegata a Sonno/Palestra/Alimentazione/Guardaroba, analisi di costanza a 7 giorni e `LocalCoachEngine.lookmax()`.
-- **Foto check-in private opzionali con consenso esplicito** (Fronte/Lato/Postura) escluse di default dai backup ZIP (preservate localmente dalla pulizia file orfani); zero punteggi facciali, zero invii ad AI esterne.
-- **Pesi `SmartScoreEngine` riequilibrati**: 6% assegnato a `lookmax` (somma esatta `1.00f`); restituisce `null` con 0 passi registrati oggi per evitare penalità mattutine.
+- **Identità visiva Pino Ossidiana & verde del logo (`ui/Design.kt`)**: palette dark `#07090C` / `#92F8D5` / `#206055` / `#E3FFF7` e tema chiaro **Carta Botanica** `#F4F7F5` / `#165C4F`, container Material 3 completi (eliminate le pillole viola di default in tutta l'app), anello `ProgressRing` ad **arco spezzato 1% a 270°**, widget home sincronizzato.
+- **Navigazione unificata senza compartimenti stagni (Oggi · Corpo · Mente · Vita)**: 4 hub coerenti con bottom bar adattiva (2–4 tab) e Impostazioni spostate sull'icona ingranaggio nella TopBar. Piena retrocompatibilità tramite `AppRoute.fromLegacyRoute()`.
+- **Cockpit Oggi interattivo**: Hero 1% espandibile, check-in 1-tap di abitudini e attività con chip iniziali al giorno 1, striscia orizzontale Corpo, card Sapere + citazione + ripresa PDF, Coach locale, max 2 urgenze e chip discreti per i moduli opzionali.
+- **Daily Knowledge Studio (ispirato a Sophia)**: 35 micro-lezioni offline bilingue EN+IT su 7 discipline, reader editoriale Serif senza distrazioni, quiz interattivi da 3 domande con spiegazioni, streak e barre di padronanza, segnalibri, appunti, backup `knowledge_progress`, peso `knowledge` 6% in `SmartScoreEngine` e approfondimento socratico AI opzionale (spento di default).
+- **Rimozione di `Care & Look` (`lookmax`)**: rimosso completamente da UI, route, punteggio, Coach, Impostazioni e docs, con importazione retrocompatibile crash-safe dei backup v2.2.0.
+- **Restyling pagina GitHub**: banner SVG brand (`docs/assets/banner.svg`) e 6 screenshot popolati (dark + light) generati con `ShowcaseSeeder` solo debug (no-op in release).
 
-## Asset pubblicati per `v2.2.0`
+## Cronologia precedente (`v2.2.0` / `v2.1.0`)
+
+- `v2.2.0` (`versionCode = 2200`): hub moduli live in Home e primo modulo Care & Look (rimosso in `v3.0.0`).
+- `v2.1.0` (`versionCode = 2100`): design system editoriale, AI esterna opzionale OpenAI-compatible, bridge Health Connect smartwatch esteso (RHR/HRV/kcal/distanza + deduplica ±45 min), foto fisico + OCR schede cartacee, 120 citazioni offline EN+IT, Culture PDF TTS.
+
+## Asset pubblicati per `v3.0.0`
 
 | Asset | Contenuto |
 |-------|-----------|
-| `Progress1Percent_v2.2.0.apk` | APK production `com.progressone.nativeapp` (`arm64-v8a`) |
-| `Progress1Percent_v2.2.0.apk.sha256` | checksum SHA-256 nel formato `sha256sum` |
+| `Progress1Percent_v3.0.0.apk` | APK production `com.progressone.nativeapp` (`arm64-v8a`) |
+| `Progress1Percent_v3.0.0.apk.sha256` | checksum SHA-256 nel formato `sha256sum` |
 | `provenance.txt` | provenienza build, firma, modelli e gate 16 KiB |
 
 Il modello **Food-101 Q4** (`60.448.784` byte, ~58 MB, SHA-256 `acfbf2d19eed6c5ede07c8d50c08f53efbaf2808ca74c144c154b6ba50db2881`) è scaricato tramite `./scripts/download_food_model.sh` e non viene mai tracciato in Git.
-
-## Verifica locale
-
-```bash
-./scripts/download_food_model.sh
-./gradlew --no-daemon --dependency-verification strict \
-  testDebugUnitTest testReleaseUnitTest lintDebug lintRelease \
-  assembleDebug assembleRelease bundleRelease
-./gradlew --no-daemon --dependency-verification strict connectedDebugAndroidTest
-```
-
-## Checklist finale
-
-- [x] `versionName = "2.2.0"` e `versionCode = 2200` allineati tra `app/build.gradle.kts` e `.github/workflows/android.yml`
-- [x] Nessun file ONNX grande (`swin_food101_q4.onnx`), keystore o API key tracciato in Git
-- [x] `testDebugUnitTest`, `testReleaseUnitTest`, `lintDebug`, `lintRelease`, `assembleDebug`, `assembleRelease`, `bundleRelease` e `connectedDebugAndroidTest` eseguiti
-- [x] Gate 16 KiB (`zipalign`, `verify_elf_alignment.sh`) e assenza di `android.permission.CAMERA` verificati
-- [x] Documentazione e screenshot rigenerati (`screen_home.png`, `screen_lookmax.png`, `screen_settings.png`)

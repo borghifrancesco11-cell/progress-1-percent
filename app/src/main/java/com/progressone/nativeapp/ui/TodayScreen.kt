@@ -144,14 +144,14 @@ fun TodayScreen(
     }
     val synthesisLine = remember(goalsTodayDone, goalsTodayTotal, bodyPulse, knowledgeSummary.todayCompletedCount, AppLocalization.currentLanguage) {
         buildList {
-            if (goalsTodayTotal > 0) add("$goalsTodayDone/$goalsTodayTotal ${tr("habits")}")
             if (bodyPulse.showNutrition && bodyPulse.todayKcal > 0) add("${bodyPulse.todayKcal} kcal")
             if (bodyPulse.showRecovery && bodyPulse.sleepMinutes != null) {
                 add("${bodyPulse.sleepMinutes / 60}h ${bodyPulse.sleepMinutes % 60}m")
             }
             if (bodyPulse.showTraining && bodyPulse.trainedToday) add("${bodyPulse.workoutMinutes}m")
-            if (knowledgeSummary.todayCompletedCount > 0) add(tr("Lesson ✓"))
-        }.joinToString(" · ")
+        }.joinToString(" · ").ifBlank {
+            if (goalsTodayTotal > 0) "$goalsTodayDone/$goalsTodayTotal ${tr("habits")}" else ""
+        }
     }
 
     val coachInsight = remember(snapshot, enabledIds, dailyBreakdown.score, sleepTarget, todayIso) {
