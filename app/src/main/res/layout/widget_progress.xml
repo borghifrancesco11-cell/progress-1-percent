@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="14dp"
-    android:background="#FF0A0B0D">
+    android:background="#FF07090C">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Progress 1%"
-            android:textColor="#FFF2F4F7"
+            android:textColor="#FFF1F5F3"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="-- / 100"
-            android:textColor="#FF4F8EF7"
+            android:textColor="#FF92F8D5"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -39,7 +39,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="Streak 0 · Tasks 0"
-        android:textColor="#FF9AA3B0"
+        android:textColor="#FF8FA39C"
         android:textSize="12sp" />
 
     <LinearLayout
@@ -57,9 +57,9 @@
             android:gravity="center"
             android:minHeight="40dp"
             android:paddingVertical="8dp"
-            android:background="#FF1D2025"
+            android:background="#FF151D1B"
             android:text="Food"
-            android:textColor="#FFF2F4F7"
+            android:textColor="#FFF1F5F3"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -72,9 +72,9 @@
             android:gravity="center"
             android:minHeight="40dp"
             android:paddingVertical="8dp"
-            android:background="#FF1D2025"
+            android:background="#FF151D1B"
             android:text="Gym"
-            android:textColor="#FFF2F4F7"
+            android:textColor="#FFF1F5F3"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -87,9 +87,9 @@
             android:gravity="center"
             android:minHeight="40dp"
             android:paddingVertical="8dp"
-            android:background="#FF1D2025"
+            android:background="#FF151D1B"
             android:text="Tasks"
-            android:textColor="#FFF2F4F7"
+            android:textColor="#FFF1F5F3"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

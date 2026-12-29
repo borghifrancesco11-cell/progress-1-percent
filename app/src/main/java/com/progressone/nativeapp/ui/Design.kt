@@ -62,46 +62,55 @@ data class VisualStyle(
     val text: Color,
     val muted: Color,
     val roundness: Int,
-    val glass: Boolean = false
+    val glass: Boolean = false,
+    val pine: Color = Color(0xFF206055),
+    val highlight: Color = Color(0xFFE3FFF7),
+    val container: Color = Color(0xFF163B34)
 )
 
 object ThemeCatalog {
     val themes = listOf(
-        // Sober neutral dark + single cobalt accent (AA contrast >= 4.5:1 on surfaces)
+        // Obsidian Pine dark anchored on ic_launcher_foreground.png (#92F8D5 / #206055 / #E3FFF7 on #07090C)
         VisualStyle(
             key = "oled",
-            title = "OLED Dark",
+            title = "Obsidian Pine",
             dark = true,
-            background = Color(0xFF0A0B0D),
-            surface = Color(0xFF141619),
-            raised = Color(0xFF1D2025),
-            border = Color(0xFF282C33),
-            accent = Color(0xFF4F8EF7),
-            second = Color(0xFF34B37E),
-            third = Color(0xFFD99B38),
-            danger = Color(0xFFF26D6D),
-            text = Color(0xFFF2F4F7),
-            muted = Color(0xFF9AA3B0),
-            roundness = 12,
-            glass = false
+            background = Color(0xFF07090C),
+            surface = Color(0xFF0E1312),
+            raised = Color(0xFF151D1B),
+            border = Color(0xFF22302C),
+            accent = Color(0xFF92F8D5),
+            second = Color(0xFF3DD69E),
+            third = Color(0xFFE0A446),
+            danger = Color(0xFFF07171),
+            text = Color(0xFFF1F5F3),
+            muted = Color(0xFF8FA39C),
+            roundness = 14,
+            glass = false,
+            pine = Color(0xFF206055),
+            highlight = Color(0xFFE3FFF7),
+            container = Color(0xFF163B34)
         ),
-        // Equally refined neutral light theme (AA contrast >= 4.5:1)
+        // Botanical Paper light theme paired with deepened logo pine (AA contrast >= 4.5:1)
         VisualStyle(
             key = "light",
-            title = "Light",
+            title = "Botanical Paper",
             dark = false,
-            background = Color(0xFFF6F7F9),
+            background = Color(0xFFF4F7F5),
             surface = Color(0xFFFFFFFF),
-            raised = Color(0xFFECEFF3),
-            border = Color(0xFFDCE1E8),
-            accent = Color(0xFF1E56C5),
-            second = Color(0xFF1F7A52),
-            third = Color(0xFFA66310),
-            danger = Color(0xFFC22D2D),
-            text = Color(0xFF111418),
-            muted = Color(0xFF525C69),
-            roundness = 12,
-            glass = false
+            raised = Color(0xFFE8F0EC),
+            border = Color(0xFFD1DFD8),
+            accent = Color(0xFF165C4F),
+            second = Color(0xFF17724F),
+            third = Color(0xFF9E5E12),
+            danger = Color(0xFFB83232),
+            text = Color(0xFF0F1916),
+            muted = Color(0xFF4B5E57),
+            roundness = 14,
+            glass = false,
+            pine = Color(0xFF206055),
+            highlight = Color(0xFF58D8B0),
+            container = Color(0xFFD6F5EA)
         )
     )
 
@@ -114,6 +123,9 @@ val Night: Color @Composable get() = LocalVisualStyle.current.background
 val Glass: Color @Composable get() = LocalVisualStyle.current.surface
 val GlassLight: Color @Composable get() = LocalVisualStyle.current.raised
 val Ice: Color @Composable get() = LocalVisualStyle.current.accent
+val Pine: Color @Composable get() = LocalVisualStyle.current.pine
+val BrandHighlight: Color @Composable get() = LocalVisualStyle.current.highlight
+val AccentWash: Color @Composable get() = LocalVisualStyle.current.container
 val Mint: Color @Composable get() = LocalVisualStyle.current.second
 val Lavender: Color @Composable get() = LocalVisualStyle.current.third
 val Mist: Color @Composable get() = LocalVisualStyle.current.muted
@@ -128,8 +140,12 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
     val scheme = if (style.dark) darkColorScheme(
         primary = style.accent,
         onPrimary = style.background,
+        primaryContainer = style.container,
+        onPrimaryContainer = style.accent,
         secondary = style.second,
         onSecondary = style.background,
+        secondaryContainer = style.container,
+        onSecondaryContainer = style.accent,
         tertiary = style.third,
         error = style.danger,
         onError = style.background,
@@ -139,13 +155,22 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
         onSurface = style.text,
         surfaceVariant = style.raised,
         onSurfaceVariant = style.muted,
+        surfaceContainerLowest = style.background,
+        surfaceContainerLow = style.surface,
+        surfaceContainer = style.surface,
+        surfaceContainerHigh = style.raised,
+        surfaceContainerHighest = style.raised,
         outline = style.border,
         outlineVariant = style.border
     ) else lightColorScheme(
         primary = style.accent,
         onPrimary = Color.White,
+        primaryContainer = style.container,
+        onPrimaryContainer = style.text,
         secondary = style.second,
         onSecondary = Color.White,
+        secondaryContainer = style.container,
+        onSecondaryContainer = style.text,
         tertiary = style.third,
         error = style.danger,
         onError = Color.White,
@@ -155,6 +180,11 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
         onSurface = style.text,
         surfaceVariant = style.raised,
         onSurfaceVariant = style.muted,
+        surfaceContainerLowest = style.background,
+        surfaceContainerLow = style.surface,
+        surfaceContainer = style.surface,
+        surfaceContainerHigh = style.raised,
+        surfaceContainerHighest = style.raised,
         outline = style.border,
         outlineVariant = style.border
     )
@@ -163,29 +193,34 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
             fontSize = 36.sp,
             lineHeight = 42.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = (-1.0).sp
+            letterSpacing = (-1.0).sp,
+            fontFeatureSettings = "tnum"
         ),
         headlineLarge = MaterialTheme.typography.headlineLarge.copy(
             fontSize = 28.sp,
             lineHeight = 34.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.5).sp
+            letterSpacing = (-0.5).sp,
+            fontFeatureSettings = "tnum"
         ),
         headlineMedium = MaterialTheme.typography.headlineMedium.copy(
             fontSize = 24.sp,
             lineHeight = 30.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.3).sp
+            letterSpacing = (-0.3).sp,
+            fontFeatureSettings = "tnum"
         ),
         headlineSmall = MaterialTheme.typography.headlineSmall.copy(
             fontSize = 20.sp,
             lineHeight = 26.sp,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            fontFeatureSettings = "tnum"
         ),
         titleLarge = MaterialTheme.typography.titleLarge.copy(
             fontSize = 18.sp,
             lineHeight = 24.sp,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            fontFeatureSettings = "tnum"
         ),
         titleMedium = MaterialTheme.typography.titleMedium.copy(
             fontSize = 16.sp,
@@ -215,17 +250,121 @@ fun ProgressTheme(theme: String = "oled", language: String = "en", content: @Com
         labelMedium = MaterialTheme.typography.labelMedium.copy(
             fontSize = 12.sp,
             lineHeight = 16.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            fontFeatureSettings = "tnum"
         ),
         labelSmall = MaterialTheme.typography.labelSmall.copy(
             fontSize = 11.sp,
             lineHeight = 14.sp,
             fontWeight = FontWeight.Medium,
-            letterSpacing = 0.6.sp
+            letterSpacing = 0.6.sp,
+            fontFeatureSettings = "tnum"
         )
     )
     CompositionLocalProvider(LocalVisualStyle provides style, LocalAppLanguage provides language) {
         MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+    }
+}
+
+/** Editorial serif style for Knowledge lesson titles and quote headlines (zero external fonts). */
+@Composable
+fun editorialSerifStyle(
+    fontSize: androidx.compose.ui.unit.TextUnit = 20.sp,
+    lineHeight: androidx.compose.ui.unit.TextUnit = 27.sp,
+    fontWeight: FontWeight = FontWeight.SemiBold,
+    fontStyle: androidx.compose.ui.text.font.FontStyle = androidx.compose.ui.text.font.FontStyle.Normal
+) = MaterialTheme.typography.headlineSmall.copy(
+    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+    fontSize = fontSize,
+    lineHeight = lineHeight,
+    fontWeight = fontWeight,
+    fontStyle = fontStyle,
+    letterSpacing = (-0.2).sp
+)
+
+/** Hero / hub header surface with restrained logo-pine hairline border. */
+@Composable
+fun HeroSurface(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val style = LocalVisualStyle.current
+    val shape = RoundedCornerShape(RadiusLg)
+    val borderColor = style.pine.copy(alpha = if (style.dark) 0.65f else 0.35f)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(style.surface)
+            .border(1.dp, borderColor, shape)
+            .then(
+                if (onClick != null) Modifier
+                    .defaultMinSize(minHeight = 48.dp)
+                    .clickable(onClick = onClick)
+                else Modifier
+            )
+            .padding(SpaceMd),
+        verticalArrangement = Arrangement.spacedBy(SpaceSm),
+        content = content
+    )
+}
+
+/** Miniature 1% split-arc brand emblem echoing ic_launcher_foreground.png. */
+@Composable
+fun BrandArcMark(modifier: Modifier = Modifier, sizeDp: Dp = 22.dp) {
+    val style = LocalVisualStyle.current
+    Canvas(modifier = modifier.size(sizeDp)) {
+        val stroke = (sizeDp.value * 0.14f).coerceAtLeast(2.2f).dp.toPx()
+        val inset = stroke / 2f
+        val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+        val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+        val capStyle = Stroke(width = stroke, cap = StrokeCap.Round)
+        drawArc(style.pine, 135f, 270f, false, topLeft = topLeft, size = arcSize, style = capStyle)
+        drawArc(style.accent, 135f, 178f, false, topLeft = topLeft, size = arcSize, style = capStyle)
+        drawArc(style.highlight, 313f, 26f, false, topLeft = topLeft, size = arcSize, style = Stroke(width = stroke, cap = StrokeCap.Butt))
+    }
+}
+
+/** Scrollable tonal pill strip shared by merged Body, Mind and Life hubs. */
+@Composable
+fun <T> HubTabBar(
+    tabs: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = SpaceSm),
+        horizontalArrangement = Arrangement.spacedBy(SpaceSm)
+    ) {
+        items(tabs.size) { index ->
+            val (tab, label) = tabs[index]
+            val active = tab == selected
+            val shape = RoundedCornerShape(RadiusLg)
+            val bg = if (active) AccentWash else Glass
+            val borderColor = if (active) Ice.copy(alpha = 0.55f) else OutlineSubtle
+            val fg = if (active) Ice else Mist
+            Box(
+                modifier = Modifier
+                    .heightIn(min = 44.dp)
+                    .clip(shape)
+                    .background(bg)
+                    .border(1.dp, borderColor, shape)
+                    .clickable { onSelect(tab) }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    tr(label),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
+                    ),
+                    color = fg,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 
@@ -238,16 +377,14 @@ fun FrostCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val style = LocalVisualStyle.current
-    val shape = RoundedCornerShape(RadiusMd)
+    val shape = RoundedCornerShape(14.dp)
     val bg = if (highlighted) style.raised else style.surface
-    val needsBorder = highlighted || !style.dark
+    val borderColor = if (highlighted) style.pine.copy(alpha = if (style.dark) 0.55f else 0.30f) else style.border
     Column(
         modifier = modifier
             .clip(shape)
             .background(bg)
-            .then(
-                if (needsBorder) Modifier.border(1.dp, style.border, shape) else Modifier
-            )
+            .border(1.dp, borderColor, shape)
             .then(
                 if (onClick != null) Modifier
                     .defaultMinSize(minHeight = 48.dp)
@@ -310,7 +447,7 @@ fun SectionHeading(title: String, caption: String = "", trailing: (@Composable (
     }
 }
 
-/** Flat single-accent progress ring for the primary daily score metric. */
+/** Signature 270-degree open-bottom split-arc gauge echoing the Progress 1% emblem. */
 @Composable
 fun ProgressRing(
     progress: Float,
@@ -324,20 +461,46 @@ fun ProgressRing(
         label = "ring"
     )
     val style = LocalVisualStyle.current
-    val track = style.raised
+    val track = if (style.dark) style.pine else style.container
     val active = style.accent
+    val highlight = style.highlight
+    val totalSweep = 270f
+    val startAngle = 135f
     Box(modifier = modifier.size(sizeDp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val stroke = (sizeDp.value * 0.065f).coerceIn(5f, 10f).dp.toPx()
-            drawArc(track, 0f, 360f, false, style = Stroke(stroke, cap = StrokeCap.Round))
+            val stroke = (sizeDp.value * 0.082f).coerceIn(5.5f, 10f).dp.toPx()
+            val inset = stroke / 2f
+            val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+            val trackStroke = Stroke(stroke, cap = StrokeCap.Round)
+            drawArc(track, startAngle, totalSweep, false, topLeft = topLeft, size = arcSize, style = trackStroke)
             if (animated > 0f) {
-                drawArc(active, -90f, 360f * animated, false, style = Stroke(stroke, cap = StrokeCap.Round))
+                val activeSweep = (totalSweep * animated).coerceIn(0f, totalSweep)
+                val tipSweep = if (animated > 0.02f) 12f.coerceAtMost(activeSweep) else 0f
+                val mainSweep = (activeSweep - tipSweep).coerceAtLeast(0f)
+                if (mainSweep > 0f) {
+                    drawArc(active, startAngle, mainSweep, false, topLeft = topLeft, size = arcSize, style = trackStroke)
+                }
+                if (tipSweep > 0f) {
+                    drawArc(
+                        highlight,
+                        startAngle + mainSweep,
+                        tipSweep,
+                        false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(stroke, cap = StrokeCap.Round)
+                    )
+                }
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 "${(animated * 100).toInt()}%",
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum"
+                ),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1
             )
