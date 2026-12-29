@@ -1,6 +1,6 @@
 # Modelli AI locali
 
-Progress 1 Percent usa due reti ONNX indipendenti eseguite sul dispositivo: nessun account, nessuna chiave API obbligatoria e nessuna dipendenza da AI cloud per funzionare. L'eventuale assistente AI esterno compatibile OpenAI (`ai/`) è strettamente opzionale, spento di default e descritto in [PRIVACY.md](PRIVACY.md).
+Progress 1 Percent usa due reti ONNX indipendenti eseguite sul dispositivo: nessun account, nessuna chiave API e nessuna dipendenza da AI cloud per funzionare. Dalla `v3.1.0` la UI dell'assistente AI esterno è stata rimossa; tutti i dettagli su privacy e backup sono in [PRIVACY.md](PRIVACY.md).
 
 | Modello | File | Scopo | Distribuzione |
 |---------|------|-------|---------------|
@@ -108,7 +108,7 @@ Le 2.149 feature deterministiche (`unigrammi`, `bigrammi`, `trigrammi`, one-hot 
 
 - **Barcode scanning** (`com.google.mlkit:barcode-scanning:17.3.0`): scansione codici a barre alimentare in locale (con cache LRU offline).
 - **Subject segmentation** (`play-services-mlkit-subject-segmentation:16.0.0-beta1`): scontorno foto capi guardaroba.
-- **Text recognition OCR** (`play-services-mlkit-text-recognition:19.0.1`): lettura display macchine in Gym, import offline di schede cartacee (`WorkoutPlanOcrParser`) e fallback OCR per PDF.
+- **Text recognition OCR** (`play-services-mlkit-text-recognition:19.0.1`): lettura display macchine in Gym, import offline di schede PDF/cartacee (`WorkoutPlanOcrParser.extractFromPdf()`) e fallback OCR per PDF Cultura.
 
 ---
 
@@ -116,4 +116,4 @@ Le 2.149 feature deterministiche (`unigrammi`, `bigrammi`, `trigrammi`, one-hot 
 
 - Se un modello ONNX non può essere preparato, l'app mantiene l'inserimento manuale, la tabella locale `FoodDatabase.kt` e il catalogo italiano `ItalianFoodCatalog.kt` (269 alimenti).
 - I file del modello visivo restano in `noBackupFilesDir`.
-- Nessuna foto o record personale lascia il dispositivo per l'inferenza locale. Le funzioni esterne opzionali (meteo, lookup codice a barre ed eventuale endpoint AI configurato dall'utente) sono descritte in [PRIVACY.md](PRIVACY.md).
+- Nessuna foto o record personale lascia il dispositivo per l'inferenza locale. Le uniche richieste esterne attive (meteo Open-Meteo e lookup codice a barre Open Food Facts, solo HTTPS) sono descritte in [PRIVACY.md](PRIVACY.md).

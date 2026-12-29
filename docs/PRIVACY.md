@@ -1,21 +1,21 @@
 # Privacy e trattamento dei dati
 
-**Ultima revisione:** 29 dicembre 2026 (v3.0.0)
+**Ultima revisione:** 29 dicembre 2026 (v3.1.0)
 
-Questo documento descrive il comportamento di Progress 1 Percent osservabile nel codice dell'applicazione. Si riferisce all'app Android e non ai servizi esterni eventualmente configurati o interrogati dall'utente.
+Questo documento descrive il comportamento di Progress 1 Percent osservabile nel codice dell'applicazione. Si riferisce all'app Android e non ai servizi esterni eventualmente interrogati dall'utente (meteo e barcode alimentare).
 
 ## Sintesi
 
 Progress 1 Percent è progettata come applicazione *offline-first*:
 
-- non richiede registrazione o account;
+- non richiede registrazione, account o chiavi API esterne;
 - non contiene telemetria proprietaria, advertising o tracciamento cross-app;
-- tutti i moduli principali, il riconoscimento del cibo (`Swin Food-101 Q4` + `Macro Estimator`), la stima macro, l'OCR delle schede cartacee, il Coach deterministico (`LocalCoachEngine`), la libreria di 120 frasi quotidiane e il **Daily Knowledge Studio** (35 micro-lezioni EN+IT con quiz) funzionano **100% offline**;
+- tutti i moduli principali, il riconoscimento del cibo (`Swin Food-101 Q4` + `Macro Estimator`), la stima macro, l'**importazione di schede di allenamento PDF/cartacee** (`PdfRenderer` + ML Kit OCR locale), il Coach deterministico (`LocalCoachEngine`), la libreria di 120 frasi quotidiane e il **Daily Knowledge Studio** (35 micro-lezioni EN+IT con quiz) funzionano **100% offline**;
 - conserva database, foto e preferenze nello spazio privato dell'app (`android:allowBackup="false"`);
-- l'eventuale **Assistente AI esterno** (`ai/`) è **spento di default** (`ai_enabled = false`), non usa SDK Gemini/Firebase AI, non invia mai dati senza tap esplicito dell'utente ed esclude sempre la chiave API dai backup ZIP/JSON;
-- le **foto dei progressi fisici** restano nello storage privato, richiedono consenso esplicito al primo utilizzo, sono **escluse di default dai backup** (opt-in) e non vengono mai inviate a un endpoint AI senza conferma per ogni singola azione;
-- usa **Open-Meteo** e **Open Food Facts** soltanto per meteo e lookup codice a barre su azione esplicita dell'utente;
-- integra **Health Connect** in sola lettura con permessi granulari per tipo di dato (inclusi FC a riposo, HRV, calorie attive/totali e distanza);
+- la UI dell'**Assistente AI esterno è stata rimossa in v3.1.0** e `network_security_config.xml` impone esclusivamente HTTPS (`cleartextTrafficPermitted="false"`); eventuali chiavi legacy (`ai_api_key`) restano sempre escluse dai backup ZIP/JSON (`AiSettings.BACKUP_EXCLUDED_KEYS`);
+- le **foto dei progressi fisici** restano nello storage privato, richiedono consenso esplicito al primo utilizzo e sono **escluse di default dai backup** (opt-in);
+- usa **Open-Meteo** e **Open Food Facts** soltanto per meteo e lookup codice a barre su azione esplicita dell'utente (solo HTTPS);
+- integra **Health Connect** (sola lettura, permessi granulari) e **Gadgetbridge** (import locale offline `.db`/`.zip` o cartella SAF) con sincronizzazione periodica opt-in ogni **1 ora**;
 - può trasmettere a Google metriche tecniche anonime o pseudonime di diagnostica generate dalle librerie ML Kit, descritte nella sezione dedicata.
 
 ## Dati trattati sul dispositivo
@@ -24,24 +24,30 @@ Progress 1 Percent è progettata come applicazione *offline-first*:
 |-----------|--------|-----------|
 | Profilo | nome, peso, altezza, età | BMI, stime porzioni e modelli offline |
 | Alimentazione | pasti, porzioni, calorie, macronutrienti, note, foto | diario alimentare, punteggio e catalogo italiano (269 alimenti) |
-| Allenamento e schede | workout, serie, ripetizioni, carico, `startTime`, `workout_plan` | progressi, OCR display/schede e deduplica orologio |
+| Allenamento e schede | workout, serie, ripetizioni, carico, `startTime`, `workout_plan` | progressi, import offline PDF/OCR schede e deduplica orologio |
 | Foto fisico (`physique_photo`) | scatti fronte/lato/retro e data | timeline visiva privata e confronto prima/dopo (nessuna stima massa grassa) |
 | Sapere quotidiano (`knowledge_progress`) | ID lezione, data completamento, punteggio quiz, segnalibro e nota personale | progresso di apprendimento locale e serie nel Daily Knowledge Studio |
-| Sonno e biometria orologio | ore, qualità, FC a riposo (`rhr`), HRV (`hrv`), kcal, distanza | punteggio recupero e storico Health Connect |
+| Sonno e biometria orologio | ore, qualità, FC a riposo (`rhr`), HRV (`hrv`), kcal, distanza | punteggio recupero e storico da Health Connect / Gadgetbridge |
 | Scuola, Finanze, Tracker, Impegni, Guardaroba, Cultura, Social | voti, esami, budget, abitudini, PDF letti offline, tempo d'uso social | gestione personale locale |
-| Preferenze e AI opzionale | tema, moduli, lingua, endpoint AI, modello, chiave API locale | configurazione (`ai_api_key` esclusa dai backup) |
+| Preferenze locali | tema, moduli, lingua, cartella backup/Gadgetbridge SAF | configurazione (`ai_api_key` legacy sempre esclusa dai backup) |
 
 I dati strutturati sono memorizzati in `progress_one.db` (SQLite). Le foto sono salvate nella directory privata dell'app (`files/garments`). I modelli grandi vengono materializzati in `noBackupFilesDir`.
 
-## Assistente AI esterno (opzionale, spento di default)
+## Schede di allenamento PDF / OCR (100% offline)
 
-Se l'utente abilita manualmente `AI ASSISTANT (OPTIONAL)` nelle Impostazioni:
+L'importazione di schede di allenamento in **Corpo → Allenamento** avviene interamente sul dispositivo tramite `WorkoutPlanOcrParser.extractFromPdf()`:
 
-- **Endpoint**: qualsiasi API compatibile OpenAI (`/v1/chat/completions`), inclusi server LAN locali (es. Ollama o LM Studio su `http://192.168.x.x:11434/v1`).
-- **Sicurezza del trasporto**: `res/xml/network_security_config.xml` abilita il traffico cleartext a livello di piattaforma esclusivamente per consentire endpoint LAN privati scelti dall'utente; **a livello di codice**, `AiClient.validateEndpoint()` rifiuta qualsiasi URL `http://` verso host pubblici e accetta `http://` solo verso `localhost`, `127.0.0.1`, `10.0.2.2`, `.local`, `.lan` e reti private RFC 1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`). `WeatherService` e `FoodProductLookup` usano esclusivamente `https://`.
-- **Dati inviati dal Coach (`Ask AI`)**: solo quando l'utente tocca esplicitamente *Ask AI*, viene inviato un payload JSON compatto e minimizzato contenente punteggi del giorno, streak, macro aggregati e ultimo workout — **mai foto**, mai nomi di note/transazioni/voti, mai dati grezzi non necessari. Un indicatore visibile mostra l'host di destinazione durante la richiesta. In caso di errore o timeout, l'app ricade silenziosamente sul `LocalCoachEngine` deterministico.
-- **Generazione scheda da foto (vision)**: richiede AI attiva **e** una finestra di conferma esplicita per ogni singola azione che nomina l'host di destinazione. Viene inviata una sola volta la foto selezionata (ridimensionata e codificata JPEG) con un prompt che vieta stime di massa grassa o commenti sul corpo e chiede solo struttura JSON della scheda.
-- **Chiave API**: salvata solo in `settings` locali, mai stampata nei log, mai committata nel repo e sempre esclusa da export/import ZIP e JSON (`AiSettings.BACKUP_EXCLUDED_KEYS`).
+- usa `PdfRenderer` nativo (API 35+ per testo selezionabile) con fallback OCR locale **Google ML Kit Text Recognition** per PDF scansionati o fotografie;
+- **nessun PDF o immagine di scheda viene caricato su server esterni**;
+- i dati estratti restano modificabili prima del salvataggio e possono essere applicati come template riutilizzabili (`workout_plan` / `gym_template`).
+
+## Rimozione UI AI esterna e chiavi API
+
+A partire dalla **v3.1.0**, l'interfaccia dell'Assistente AI esterno è stata rimossa da Impostazioni, Knowledge Reader e tab Physique:
+
+- nessuna chiamata verso endpoint LLM esterni viene effettuata dall'app;
+- `res/xml/network_security_config.xml` impone `cleartextTrafficPermitted="false"` su tutta l'app;
+- la costante `AiSettings.BACKUP_EXCLUDED_KEYS` mantiene l'esclusione permanente di eventuali `ai_api_key` legacy da ogni export/import ZIP o JSON; nessuna chiave API è presente nel repository o nei log.
 
 ## Foto fisico (`physique_photo`)
 
@@ -56,27 +62,26 @@ Se l'utente abilita manualmente `AI ASSISTANT (OPTIONAL)` nelle Impostazioni:
 |----------|--------------|-----------------|----------------|
 | Ricerca città | `geocoding-api.open-meteo.com` (HTTPS) | testo città | su ricerca manuale |
 | Previsioni meteo | `api.open-meteo.com` (HTTPS) | latitudine/longitudine | cache scaduta o refresh manuale |
-| lookup barcode | `world.openfoodfacts.org` (HTTPS) | codice a barre numerico | su scansione/ricerca utente |
-| Coach AI esterno | host configurato dall'utente (HTTPS o LAN HTTP) | JSON compatto punteggi/macro/workout | solo su tap *Ask AI* |
-| Approfondimento socratico AI | host configurato dall'utente (HTTPS o LAN HTTP) | solo titolo e disciplina della lezione | solo su tap *Ask a Socratic question* |
-| Scheda da foto AI | host configurato dall'utente (HTTPS o LAN HTTP) | singola foto selezionata + prompt JSON | solo dopo conferma esplicita per singola azione |
+| Lookup barcode | `world.openfoodfacts.org` (HTTPS) | codice a barre numerico | su scansione/ricerca utente |
 | Diagnostica ML Kit | endpoint Google ML Kit (HTTPS) | metriche tecniche descritte sotto | inizializzazione/uso funzioni ML Kit |
 
-## Health Connect (smartwatch, sola lettura)
+## Smartwatch: Health Connect & Gadgetbridge (sola lettura, sync ogni 1 ora)
 
-L'app usa Health Connect come ponte unico (Pixel Watch nativo; Galaxy Watch, Garmin, Amazfit e Fitbit tramite le loro app). Richiede esclusivamente permessi in **sola lettura** (`READ_SLEEP`, `READ_STEPS`, `READ_EXERCISE`, `READ_RESTING_HEART_RATE`, `READ_HEART_RATE_VARIABILITY`, `READ_ACTIVE_CALORIES_BURNED`, `READ_TOTAL_CALORIES_BURNED`, `READ_DISTANCE`). Supporta concessioni parziali e sincronizzazione periodica opt-in ogni 6 ore (`JobScheduler`, disattivata di default). Nessun dato biometrico viene inviato a server esterni dall'app. Se Health Connect non è disponibile, l'app degrada senza crash.
+- **Health Connect**: ponte in sola lettura (Pixel Watch nativo; Galaxy Watch, Garmin, Amazfit e Fitbit tramite le rispettive app) con permessi granulari (`READ_SLEEP`, `READ_STEPS`, `READ_EXERCISE`, `READ_RESTING_HEART_RATE`, `READ_HEART_RATE_VARIABILITY`, `READ_ACTIVE_CALORIES_BURNED`, `READ_TOTAL_CALORIES_BURNED`, `READ_DISTANCE`). Se non disponibile sul dispositivo, degrada senza crash.
+- **Gadgetbridge (100% offline)**: legge in locale database SQLite `.db` o archivi `.zip` esportati dall'utente, oppure monitora una cartella SAF scelta esplicitamente (`GadgetbridgeImporter` + `GadgetbridgeSyncJobService`). Nessun dato viene trasmesso in rete.
+- **Frequenza e deduplica**: la sincronizzazione periodica opt-in tramite `JobScheduler` viene eseguita ogni **1 ora** (`3.600.000 ms`, disattivata di default) per entrambe le sorgenti, con deduplica cross-source ±45 minuti per evitare doppioni. Nessun dato biometrico lascia il dispositivo.
 
 ## Permessi Android
 
 | Permesso | Uso | Carattere |
 |----------|-----|-----------|
-| `INTERNET` | meteo, barcode e AI opzionale configurata dall'utente | opzionale |
+| `INTERNET` | meteo Open-Meteo e lookup barcode Open Food Facts (HTTPS) | opzionale |
 | `POST_NOTIFICATIONS` | promemoria locali e azioni rapide | richiesto su Android 13+ |
-| `RECEIVE_BOOT_COMPLETED` | ripianificazione promemoria, backup automatico e sync Health Connect | sistema |
+| `RECEIVE_BOOT_COMPLETED` | ripianificazione promemoria, backup automatico e sync smartwatch (1h) | sistema |
 | `PACKAGE_USAGE_STATS` | statistiche d'uso locali per Social Detox | accesso speciale opt-in |
 | `SYSTEM_ALERT_WINDOW` | schermata di pausa del blocker social opt-in | opzionale |
 | `FOREGROUND_SERVICE` / `MEDIA_PLAYBACK` / `SPECIAL_USE` | lettura PDF TTS Cultura e blocker social opt-in | opt-in |
-| `android.permission.health.READ_*` | import smartwatch in sola lettura | opzionale, granulare |
+| `android.permission.health.READ_*` | import smartwatch Health Connect in sola lettura | opzionale, granulare |
 
 L'app **non dichiara `android.permission.CAMERA`**: usa il contratto fotocamera di sistema.
 
@@ -95,5 +100,5 @@ I backup ZIP streamabili (`manifest.json`, `data.json`, `photos/`) includono che
 
 ## Sicurezza e rilascio
 
-- Nessuna password/token/keystore nel repository.
+- Nessuna password, chiave API, token o keystore nel repository.
 - Le release pubbliche (`com.progressone.nativeapp`) sono firmate in CI tramite secret dell'ambiente protetto `production` e verificate con SHA-256, allineamento 16 KiB ZIP/ELF e `actions/attest-build-provenance`.
