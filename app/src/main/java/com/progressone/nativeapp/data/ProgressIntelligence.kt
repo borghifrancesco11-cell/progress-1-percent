@@ -34,7 +34,6 @@ object SmartScoreEngine {
         "food" to 0.15f,
         "gym" to 0.15f,
         "sleep" to 0.14f,
-        "lookmax" to 0.06f,
         "challenges" to 0.05f,
         "social" to 0.02f,
         "school" to 0.01f,
@@ -147,14 +146,6 @@ object DailyProgressEngine {
                 val recoveryFactor = sleepScore?.let { 0.70f + 0.30f * (it / 100f) } ?: 1f
                 scores["gym"] = (100f * recoveryFactor).roundToInt().coerceIn(0, 100)
                 actions += workouts.size
-            }
-        }
-
-        if ("lookmax" in enabledModules) {
-            val lm = LookmaxEngine.summary(snapshot, date, computeStreak = false)
-            if (lm.completedTodayCount > 0) {
-                lm.score?.let { scores["lookmax"] = it }
-                actions += lm.completedTodayCount
             }
         }
 
@@ -445,7 +436,7 @@ private fun adjustedSleepScore(
 /** Fixed route order keeps coaching deterministic even when the enabled set is unordered. */
 private val COACH_CORE_ROUTE_PRIORITY = listOf("track", "tasks", "calendar")
 private val COACH_OPTIONAL_ROUTE_PRIORITY = listOf(
-    "food", "gym", "sleep", "lookmax", "challenges", "social", "school", "money"
+    "food", "gym", "sleep", "challenges", "social", "school", "money"
 )
 
 /** Returns an enabled module route, or Settings when no module route is available. */
@@ -694,70 +685,6 @@ object LocalCoachEngine {
                 message = "No sleep entry is available for today, so this plan does not use recovery data. Follow the planned workout without adding unnecessary intensity.",
                 actionLabel = "View templates",
                 actionRoute = "gym",
-                tone = CoachTone.NEUTRAL,
-            )
-        }
-    }
-
-    fun lookmax(
-        snapshot: AppSnapshot,
-        enabledModules: Set<String>,
-        sleepTargetHours: Double = 8.0,
-        date: String = LocalDate.now().toString(),
-    ): CoachInsight {
-        if ("lookmax" !in enabledModules) {
-            return CoachInsight(
-                eyebrow = "CARE DISABLED",
-                title = "Care & Look is off",
-                message = "Your routine and check-ins are kept. Re-enable Care & Look in Settings anytime.",
-                actionLabel = "Open settings",
-                actionRoute = "settings",
-            )
-        }
-        val summary = LookmaxEngine.summary(snapshot, date, computeStreak = false)
-        val recovery = if ("sleep" in enabledModules) {
-            adjustedSleepScore(snapshot, date, sleepTargetHours)
-        } else null
-        val trainedToday = "gym" in enabledModules && snapshot.gymWorkouts.any { it.optString("date") == date }
-        return when {
-            recovery != null && recovery < 55 -> CoachInsight(
-                eyebrow = "RECOVERY & CARE",
-                title = "Keep it gentle tonight",
-                message = "Low sleep recovery shows up fast. Stick to simple cleansing, hydration and an earlier bedtime.",
-                actionLabel = "Open sleep",
-                actionRoute = "sleep",
-                tone = CoachTone.RECOVERY,
-            )
-            trainedToday && summary.pmDone < summary.pmTotal -> CoachInsight(
-                eyebrow = "POST-WORKOUT CARE",
-                title = "Post-workout cleanse",
-                message = "You trained today. A gentle rinse and moisturizer helps keep skin calm after sweat.",
-                actionLabel = "Open routine",
-                actionRoute = "lookmax",
-                tone = CoachTone.ACTION,
-            )
-            summary.amTotal > 0 && summary.amDone == summary.amTotal && summary.pmDone < summary.pmTotal -> CoachInsight(
-                eyebrow = "EVENING CHECK-IN",
-                title = "Wrap up your PM routine",
-                message = "Morning steps are done. Finish your evening cleanse and posture reset before bed.",
-                actionLabel = "Open routine",
-                actionRoute = "lookmax",
-                tone = CoachTone.ACTION,
-            )
-            summary.dailyTotal > 0 && summary.dailyDone == summary.dailyTotal -> CoachInsight(
-                eyebrow = "CONSISTENCY",
-                title = "Daily care complete",
-                message = "AM and PM basics are done. Small daily habits compound far better than occasional big routines.",
-                actionLabel = "Open routine",
-                actionRoute = "lookmax",
-                tone = CoachTone.POSITIVE,
-            )
-            else -> CoachInsight(
-                eyebrow = "CARE & LOOK",
-                title = "Start with the morning basics",
-                message = "Cleanse, moisturize and SPF take under two minutes and anchor your day.",
-                actionLabel = "Open routine",
-                actionRoute = "lookmax",
                 tone = CoachTone.NEUTRAL,
             )
         }

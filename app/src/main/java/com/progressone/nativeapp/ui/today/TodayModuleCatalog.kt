@@ -1,6 +1,5 @@
 package com.progressone.nativeapp.ui.today
 
-import com.progressone.nativeapp.data.LookmaxEngine
 import com.progressone.nativeapp.data.Metrics
 import com.progressone.nativeapp.data.SleepUtils
 import com.progressone.nativeapp.data.TaskHistory
@@ -224,29 +223,6 @@ fun buildHomeModuleTiles(
             },
             isEmpty = lastSleep == null,
             route = AppRoute.Sleep,
-        )
-    }
-
-    if ("lookmax" in enabledModules) {
-        val lm = LookmaxEngine.summary(snapshot, date, computeStreak = false)
-        val ratio = if (lm.dailyTotal > 0) (lm.dailyDone.toFloat() / lm.dailyTotal).coerceIn(0f, 1f) else null
-        tiles += HomeModuleTile(
-            id = "lookmax",
-            domain = HomeDomain.BODY_CARE,
-            titleKey = "Care & Look",
-            kpiText = if (lm.dailyDone == 0 && lm.completedTodayCount == 0) {
-                translate("Start AM")
-            } else {
-                "${lm.dailyDone}/${lm.dailyTotal}"
-            },
-            progress = ratio,
-            tone = when {
-                lm.dailyTotal > 0 && lm.dailyDone >= lm.dailyTotal -> TileTone.COMPLETE
-                lm.completedTodayCount > 0 -> TileTone.ACTIVE
-                else -> TileTone.NEUTRAL
-            },
-            isEmpty = lm.completedTodayCount == 0,
-            route = AppRoute.Lookmax,
         )
     }
 

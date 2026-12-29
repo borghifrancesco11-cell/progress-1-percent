@@ -14,18 +14,16 @@ import java.util.UUID
 
 internal class LocalStoreBackup(private val store: LocalStore) {
 
+    /** Removed v2.2.0 entity types accepted on import so old archives never crash media validation. */
+    private val legacyIgnoredTypes = setOf("lookmax_item", "lookmax_photo")
+
     /** Sensitive physique progress photos are excluded from exports unless explicitly opted in. */
     private fun includePhysiquePhotos(): Boolean =
         store.setting("backup_include_physique_photos", "false") == "true"
 
-    /** Sensitive Care & Look check-in photos are excluded from exports unless explicitly opted in. */
-    private fun includeLookmaxPhotos(): Boolean =
-        store.setting("backup_include_lookmax_photos", "false") == "true"
-
-    private fun shouldExportEntityType(type: String, includePhysique: Boolean, includeLookmax: Boolean): Boolean =
+    private fun shouldExportEntityType(type: String, includePhysique: Boolean): Boolean =
         when (type) {
             "physique_photo" -> includePhysique
-            "lookmax_photo" -> includeLookmax
             else -> true
         }
 
@@ -110,13 +108,21 @@ internal class LocalStoreBackup(private val store: LocalStore) {
         try {
             val archive = BackupArchive.extract(input, staging)
             val payload = try {
-                NativeBackupReader.read(archive.dataFile)
+                NativeBackupReader.read(archive.dataFile, LocalStore.TYPES.toSet() + legacyIgnoredTypes)
             } catch (e: Exception) {
                 throw IllegalArgumentException("Invalid backup data.json", e)
             }
+            val ignoredLegacyPhotos = payload.entities["lookmax_photo"].orEmpty()
+                .flatMap { record ->
+                    LocalStoreValidation.PHOTO_FIELDS.mapNotNull { field ->
+                        record.optString(field).trim().takeIf { it.isNotBlank() && BackupArchive.isSafePhotoName(it) }
+                    }
+                }
+                .toSet()
             val prepared = prepareNativePayload(payload)
-            validateArchiveMedia(prepared, archive.photos.keys)
-            applyPreparedData(prepared, archive.photos)
+            val activeArchivePhotos = archive.photos.filterKeys { it !in ignoredLegacyPhotos }
+            validateArchiveMedia(prepared, activeArchivePhotos.keys)
+            applyPreparedData(prepared, activeArchivePhotos)
             return "Native archive restored"
         } finally {
             staging.deleteRecursively()
@@ -191,11 +197,10 @@ internal class LocalStoreBackup(private val store: LocalStore) {
         root.put("version", 1)
         root.put("exportedAt", System.currentTimeMillis())
         val includePhysique = includePhysiquePhotos()
-        val includeLookmax = includeLookmaxPhotos()
         val groups = JSONObject()
         for (type in LocalStore.TYPES) {
             val array = JSONArray()
-            if (shouldExportEntityType(type, includePhysique, includeLookmax)) {
+            if (shouldExportEntityType(type, includePhysique)) {
                 store.all(type).forEach { array.put(it) }
             }
             groups.put(type, array)
@@ -526,9 +531,8 @@ internal class LocalStoreBackup(private val store: LocalStore) {
     private fun collectReferencedPhotos(): List<BackupArchive.PhotoSource> {
         val result = linkedMapOf<String, BackupArchive.PhotoSource>()
         val includePhysique = includePhysiquePhotos()
-        val includeLookmax = includeLookmaxPhotos()
         for (type in LocalStoreValidation.MEDIA_TYPES) {
-            if (!shouldExportEntityType(type, includePhysique, includeLookmax)) continue
+            if (!shouldExportEntityType(type, includePhysique)) continue
             store.queryEntities(type) { source ->
                 val clean = LocalStoreValidation.sanitizeEntity(type, source) ?: return@queryEntities
                 removeMissingPhotoReferencesInRecord(clean)
@@ -591,11 +595,10 @@ internal class LocalStoreBackup(private val store: LocalStore) {
             out.write("  \"exportedAt\": ${System.currentTimeMillis()},\n")
             out.write("  \"entities\": {\n")
             val includePhysique = includePhysiquePhotos()
-            val includeLookmax = includeLookmaxPhotos()
             for ((typeIndex, type) in LocalStore.TYPES.withIndex()) {
                 out.write("    ${JSONObject.quote(type)}: [\n")
                 var first = true
-                if (shouldExportEntityType(type, includePhysique, includeLookmax)) {
+                if (shouldExportEntityType(type, includePhysique)) {
                     store.queryEntities(type) { source ->
                         val clean = LocalStoreValidation.sanitizeEntity(type, source) ?: return@queryEntities
                         if (type in LocalStoreValidation.MEDIA_TYPES) removeMissingPhotoReferencesInRecord(clean)

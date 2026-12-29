@@ -28,7 +28,6 @@ private fun tileIconFor(id: String): ImageVector = when (id) {
     "food" -> Icons.Rounded.Restaurant
     "gym" -> Icons.Rounded.FitnessCenter
     "sleep" -> Icons.Rounded.Bedtime
-    "lookmax" -> Icons.Rounded.Spa
     "wardrobe" -> Icons.Rounded.Checkroom
     "school" -> Icons.Rounded.School
     "culture" -> Icons.AutoMirrored.Rounded.MenuBook

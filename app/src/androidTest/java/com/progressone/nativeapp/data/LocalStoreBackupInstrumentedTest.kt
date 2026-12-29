@@ -2,6 +2,7 @@ package com.progressone.nativeapp.data
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -254,68 +255,79 @@ class LocalStoreBackupInstrumentedTest {
     }
 
     @Test
-    fun lookmaxItemsRoundTripAndPhotosAreOptIn() {
+    fun legacyLookmaxBackupImportsSafelyWithoutUnreferencedPhotoCrash() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val store = LocalStore(context)
-        val itemId = "lm-item-${UUID.randomUUID()}"
-        val photoId = "lm-photo-${UUID.randomUUID()}"
-        val photoName = "lookmax_${UUID.randomUUID()}.jpg"
+        val tempDir = File(context.cacheDir, "legacy-lm-${UUID.randomUUID()}").apply { mkdirs() }
+        val legacyPhotoName = "lookmax_${UUID.randomUUID()}.jpg"
+        val trackerId = "trk-${UUID.randomUUID()}"
 
         try {
-            assertTrue(
-                store.put(
-                    "lookmax_item",
-                    LocalStore.obj(
-                        "id" to itemId,
-                        "title" to "SPF 50 Test",
-                        "period" to "am",
-                        "category" to "skincare",
-                        "sortOrder" to 1,
-                        "active" to true,
-                        "created" to "2026-12-29",
-                    )
+            val dataFile = File(tempDir, "data.json")
+            val payload = JSONObject()
+                .put("format", BackupArchive.DATA_FORMAT)
+                .put("version", 1)
+                .put("exportedAt", System.currentTimeMillis())
+                .put(
+                    "entities",
+                    JSONObject()
+                        .put(
+                            "tracker",
+                            JSONArray().put(
+                                JSONObject().put("id", trackerId).put("name", "Read daily").put("type", "habit")
+                            )
+                        )
+                        .put(
+                            "lookmax_item",
+                            JSONArray().put(
+                                JSONObject()
+                                    .put("id", "lm-legacy-1")
+                                    .put("title", "Legacy step")
+                                    .put("period", "am")
+                                    .put("category", "skincare")
+                            )
+                        )
+                        .put(
+                            "lookmax_photo",
+                            JSONArray().put(
+                                JSONObject()
+                                    .put("id", "lm-photo-1")
+                                    .put("angle", "front")
+                                    .put("date", "2026-12-29")
+                                    .put("photo", legacyPhotoName)
+                            )
+                        )
                 )
-            )
-            val file = store.photoFile(photoName)!!
-            file.parentFile?.mkdirs()
-            file.writeBytes(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte()))
-            assertTrue(
-                store.put(
-                    "lookmax_photo",
-                    LocalStore.obj("id" to photoId, "angle" to "front", "date" to "2026-12-29", "photo" to photoName)
+                .put("entries", JSONArray())
+                .put(
+                    "settings",
+                    JSONObject()
+                        .put("backup_include_lookmax_photos", "true")
+                        .put("lookmax_consent_accepted", "true")
                 )
+            dataFile.writeText(payload.toString())
+
+            val photoFile = File(tempDir, legacyPhotoName)
+            photoFile.writeBytes(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte()))
+            val archiveBytes = ByteArrayOutputStream().also { out ->
+                BackupArchive.write(out, dataFile, listOf(BackupArchive.PhotoSource(legacyPhotoName, photoFile)))
+            }.toByteArray()
+
+            store.importArchive(ByteArrayInputStream(archiveBytes))
+
+            assertNotNull("Valid tracker from legacy archive must restore", store.find("tracker", trackerId))
+            assertTrue(store.all("lookmax_item").isEmpty())
+            assertTrue(store.all("lookmax_photo").isEmpty())
+            assertTrue(
+                "Legacy lookmax photo must not be promoted into app media storage",
+                !(store.photoFile(legacyPhotoName)?.exists() ?: false)
             )
-
-            store.cleanupOrphanedPhotos()
-            assertTrue("Local lookmax photo must survive orphan cleanup", file.isFile)
-
-            store.setSetting("backup_include_lookmax_photos", "false")
-            val offArchive = ByteArrayOutputStream().also { store.exportArchive(it) }.toByteArray()
-            BackupArchive.extract(ByteArrayInputStream(offArchive), File(context.cacheDir, "lm-off-${UUID.randomUUID()}")).use { extracted ->
-                val entities = JSONObject(extracted.dataFile.readText()).getJSONObject("entities")
-                assertEquals(0, entities.getJSONArray("lookmax_photo").length())
-                assertTrue(!extracted.photos.containsKey(photoName))
-                val items = entities.getJSONArray("lookmax_item")
-                assertTrue((0 until items.length()).any { items.getJSONObject(it).optString("id") == itemId })
-            }
-
-            store.setSetting("backup_include_lookmax_photos", "true")
-            val onArchive = ByteArrayOutputStream().also { store.exportArchive(it) }.toByteArray()
-            BackupArchive.extract(ByteArrayInputStream(onArchive), File(context.cacheDir, "lm-on-${UUID.randomUUID()}")).use { extracted ->
-                val entities = JSONObject(extracted.dataFile.readText()).getJSONObject("entities")
-                val photos = entities.getJSONArray("lookmax_photo")
-                assertTrue((0 until photos.length()).any { photos.getJSONObject(it).optString("id") == photoId })
-                assertTrue(extracted.photos.containsKey(photoName))
-            }
-
-            store.importArchive(ByteArrayInputStream(onArchive))
-            assertNotNull(store.find("lookmax_item", itemId))
-            assertNotNull(store.find("lookmax_photo", photoId))
+            assertEquals("", store.setting("backup_include_lookmax_photos", ""))
+            assertEquals("", store.setting("lookmax_consent_accepted", ""))
         } finally {
-            store.remove("lookmax_item", itemId)
-            store.remove("lookmax_photo", photoId)
-            store.photoFile(photoName)?.delete()
-            store.setSetting("backup_include_lookmax_photos", "false")
+            store.remove("tracker", trackerId)
+            store.photoFile(legacyPhotoName)?.delete()
+            tempDir.deleteRecursively()
             store.close()
         }
     }

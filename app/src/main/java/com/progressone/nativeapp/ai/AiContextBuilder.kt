@@ -1,6 +1,5 @@
 package com.progressone.nativeapp.ai
 
-import com.progressone.nativeapp.data.LookmaxEngine
 import com.progressone.nativeapp.data.ProgressBreakdown
 import com.progressone.nativeapp.data.TaskHistory
 import com.progressone.nativeapp.ui.AppSnapshot
@@ -72,18 +71,6 @@ object AiContextBuilder {
                         .put("quality", lastSleep.optInt("quality", 0))
                 )
             }
-        }
-
-        if ("lookmax" in enabledModules) {
-            val lm = LookmaxEngine.summary(snapshot, date, computeStreak = false)
-            ctx.put(
-                "careRoutine",
-                JSONObject()
-                    .put("dailyDone", lm.dailyDone)
-                    .put("dailyTotal", lm.dailyTotal)
-                    .put("weeklyDone", lm.weeklyDone)
-                    .put("weeklyTotal", lm.weeklyTotal)
-            )
         }
 
         return ctx

@@ -14,9 +14,9 @@ class AppNavigationTest {
         assertEquals(AppRoute.Progress(ProgressTab.CHALLENGES), AppRoute.fromLegacyRoute("challenges"))
         assertEquals(AppRoute.Food, AppRoute.fromLegacyRoute("food"))
         assertEquals(AppRoute.Gym, AppRoute.fromLegacyRoute("gym"))
-        assertEquals(AppRoute.Lookmax, AppRoute.fromLegacyRoute("lookmax"))
-        assertEquals(AppRoute.Lookmax, AppRoute.fromLegacyRoute("lookmaxing"))
-        assertEquals(AppRoute.Lookmax, AppRoute.fromLegacyRoute("care"))
+        assertEquals(AppRoute.Today, AppRoute.fromLegacyRoute("lookmax"))
+        assertEquals(AppRoute.Today, AppRoute.fromLegacyRoute("lookmaxing"))
+        assertEquals(AppRoute.Today, AppRoute.fromLegacyRoute("care"))
         assertEquals(AppRoute.Today, AppRoute.fromLegacyRoute("modules"))
         assertEquals(AppRoute.Culture, AppRoute.fromLegacyRoute("culture"))
         assertEquals(AppRoute.Tasks, AppRoute.fromLegacyRoute("tasks"))
@@ -28,7 +28,6 @@ class AppNavigationTest {
         assertTrue(AppRoute.isAccessible(AppRoute.Food, enabled))
         assertTrue(AppRoute.isAccessible(AppRoute.Tasks, enabled))
         assertFalse(AppRoute.isAccessible(AppRoute.Gym, enabled))
-        assertFalse(AppRoute.isAccessible(AppRoute.Lookmax, enabled))
         assertFalse(AppRoute.isAccessible(AppRoute.Culture, enabled))
         assertFalse(AppRoute.isAccessible(AppRoute.Progress(ProgressTab.CHALLENGES), enabled))
 
@@ -36,7 +35,6 @@ class AppNavigationTest {
         assertTrue("food" in quickAddIds)
         assertTrue("tasks" in quickAddIds)
         assertFalse("gym" in quickAddIds)
-        assertFalse("lookmax" in quickAddIds)
         assertFalse("culture" in quickAddIds)
     }
 

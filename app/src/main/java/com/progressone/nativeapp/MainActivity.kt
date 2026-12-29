@@ -303,7 +303,6 @@ fun NativeRoot(
                             onOpen = openLegacy
                         )
                         AppRoute.Sleep -> SleepScreen(store, snapshot)
-                        AppRoute.Lookmax -> LookmaxScreen(store, snapshot, openLegacy)
                         AppRoute.Social -> SocialScreen(store)
                         AppRoute.Culture -> CultureScreen(store)
                         AppRoute.Today -> TodayScreen(

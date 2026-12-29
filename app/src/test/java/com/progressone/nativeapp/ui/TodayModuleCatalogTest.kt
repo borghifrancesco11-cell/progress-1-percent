@@ -1,6 +1,5 @@
 package com.progressone.nativeapp.ui
 
-import com.progressone.nativeapp.data.LookmaxDefaults
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.ui.today.CultureTileState
 import com.progressone.nativeapp.ui.today.HomeDomain
@@ -49,7 +48,6 @@ class TodayModuleCatalogTest {
         goalGrade = 7.0,
         monthBudget = monthBudget,
         pdfBooks = pdfBooks,
-        lookmaxItems = LookmaxDefaults.defaultItems("2026-12-29"),
     )
 
     @Test
@@ -70,7 +68,7 @@ class TodayModuleCatalogTest {
 
     @Test
     fun groupsIntoThreeDomainsAndPromotesOrphans() {
-        val all = setOf("track", "tasks", "challenges", "food", "gym", "sleep", "lookmax", "wardrobe", "school", "culture", "money", "social")
+        val all = setOf("track", "tasks", "challenges", "food", "gym", "sleep", "wardrobe", "school", "culture", "money", "social")
         val tiles = buildHomeModuleTiles(
             snapshot = baseSnapshot(
                 pdfBooks = listOf(JSONObject().put("id", "b1").put("title", "Book")),
@@ -85,7 +83,7 @@ class TodayModuleCatalogTest {
             translate = identityTr,
             translateFmt = identityTrf,
         )
-        assertEquals(12, tiles.size)
+        assertEquals(11, tiles.size)
         assertEquals("Playing p.2", tiles.first { it.id == "culture" }.kpiText)
         assertEquals("Score 84", tiles.first { it.id == "social" }.kpiText)
         assertEquals("500 kcal", tiles.first { it.id == "food" }.kpiText)
@@ -104,7 +102,7 @@ class TodayModuleCatalogTest {
         val groups = groupHomeModuleTiles(tiles)
         assertEquals(listOf(HomeDomain.DAILY, HomeDomain.BODY_CARE, HomeDomain.MIND_LIFE), groups.map { it.domain })
         assertTrue("3 Daily tiles -> wide last", groups[0].promoteLastToWide)
-        assertTrue("5 Body & Care tiles -> wide last", groups[1].promoteLastToWide)
+        assertFalse("4 Body & Care tiles -> balanced 2x2", groups[1].promoteLastToWide)
         assertFalse("4 Mind & Life tiles -> balanced 2x2", groups[2].promoteLastToWide)
     }
 
@@ -112,14 +110,14 @@ class TodayModuleCatalogTest {
     fun disabledModulesDisappearCompletely() {
         val tiles = buildHomeModuleTiles(
             snapshot = baseSnapshot(),
-            enabledModules = setOf("track", "lookmax"),
+            enabledModules = setOf("track", "sleep"),
             date = "2026-12-29",
             translate = identityTr,
             translateFmt = identityTrf,
         )
-        assertEquals(listOf("track", "lookmax"), tiles.map { it.id })
-        assertEquals("Start AM", tiles.first { it.id == "lookmax" }.kpiText)
-        assertEquals(TileTone.NEUTRAL, tiles.first { it.id == "lookmax" }.tone)
+        assertEquals(listOf("track", "sleep"), tiles.map { it.id })
+        assertEquals("Log night", tiles.first { it.id == "sleep" }.kpiText)
+        assertEquals(TileTone.NEUTRAL, tiles.first { it.id == "sleep" }.tone)
     }
 
     @Test
@@ -138,7 +136,7 @@ class TodayModuleCatalogTest {
         )
         val picked = buildNextActions(
             urgent,
-            setOf("tasks", "school", "money", "lookmax"),
+            setOf("tasks", "school", "money"),
             "2026-12-29",
             maxItems = 2,
             urgentOnly = true,
@@ -147,16 +145,5 @@ class TodayModuleCatalogTest {
         assertEquals(2, picked.size)
         assertEquals(AppRoute.Tasks, picked[0].route)
         assertEquals(AppRoute.School, picked[1].route)
-
-        val eveningOnly = buildNextActions(
-            calm,
-            setOf("lookmax"),
-            "2026-12-29",
-            maxItems = 2,
-            urgentOnly = true,
-            hourOfDay = 19,
-        )
-        assertEquals(1, eveningOnly.size)
-        assertEquals(AppRoute.Lookmax, eveningOnly[0].route)
     }
 }

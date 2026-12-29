@@ -1,6 +1,5 @@
 package com.progressone.nativeapp.ui.today
 
-import com.progressone.nativeapp.data.LookmaxEngine
 import com.progressone.nativeapp.data.Metrics
 import com.progressone.nativeapp.data.SleepUtils
 import com.progressone.nativeapp.data.TaskHistory
@@ -94,18 +93,6 @@ fun buildNextActions(
                     title = "Monthly budget exceeded",
                     subtitle = "Review spending in Money",
                     route = AppRoute.Money
-                )
-            }
-        }
-
-        if ("lookmax" in enabledModules && hourOfDay >= 18) {
-            val lm = LookmaxEngine.summary(snapshot, date, computeStreak = false)
-            if (lm.pmTotal > 0 && lm.pmDone < lm.pmTotal) {
-                actions += NextAction(
-                    id = "lookmax_pm",
-                    title = "Finish evening care routine",
-                    subtitle = "PM steps still open today",
-                    route = AppRoute.Lookmax
                 )
             }
         }

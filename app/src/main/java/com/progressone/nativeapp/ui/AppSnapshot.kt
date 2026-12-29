@@ -33,10 +33,6 @@ data class AppSnapshot(
     val workoutPlans: List<JSONObject> = emptyList(),
     /** Saved PDF library items for the Culture audio reader. */
     val pdfBooks: List<JSONObject> = emptyList(),
-    /** Customizable AM/PM/Weekly Care & Look routine steps. */
-    val lookmaxItems: List<JSONObject> = emptyList(),
-    /** Private Care & Look check-in photo records (excluded from backups by default). */
-    val lookmaxPhotos: List<JSONObject> = emptyList(),
 ) {
     companion object {
         fun load(store: LocalStore): AppSnapshot {
@@ -67,8 +63,6 @@ data class AppSnapshot(
                 physiquePhotos = store.all("physique_photo"),
                 workoutPlans = store.all("workout_plan"),
                 pdfBooks = store.all("pdf_book"),
-                lookmaxItems = store.all("lookmax_item"),
-                lookmaxPhotos = store.all("lookmax_photo"),
             )
         }
 
