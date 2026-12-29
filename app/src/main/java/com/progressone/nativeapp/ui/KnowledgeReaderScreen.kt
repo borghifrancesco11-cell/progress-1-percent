@@ -19,10 +19,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.progressone.nativeapp.ai.AiClient
-import com.progressone.nativeapp.ai.AiSettings
 import com.progressone.nativeapp.data.*
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /**
@@ -31,7 +28,7 @@ import java.time.LocalDate
  * 0: Hook + 3 crisp insight cards
  * 1: Cross-discipline connection + quote + clickable related lesson
  * 2..4: 3 interactive quiz questions with instant feedback & explanation
- * 5: Summary, personal takeaway note & optional AI Socratic deep-dive (strictly OFF by default)
+ * 5: Summary and personal takeaway note
  */
 @Composable
 fun KnowledgeReaderScreen(
@@ -50,14 +47,6 @@ fun KnowledgeReaderScreen(
     var selectedAnswers by remember(lesson.id) { mutableStateOf(mapOf<Int, Int>()) }
     var noteText by remember(lesson.id) { mutableStateOf(existing?.optString("note").orEmpty()) }
     var noteSaved by remember(lesson.id) { mutableStateOf(false) }
-    var aiBusy by remember(lesson.id) { mutableStateOf(false) }
-    var aiReply by remember(lesson.id) { mutableStateOf<String?>(null) }
-
-    val aiSettings = remember(store.revision) { AiSettings.load(store) }
-    val aiHost = remember(aiSettings.endpoint) {
-        AiClient.validateEndpoint(aiSettings.endpoint).getOrNull()?.host.orEmpty()
-    }
-    val scope = rememberCoroutineScope()
 
     val quizCount = lesson.quiz.size
     val totalSteps = 2 + quizCount + 1 // 0: cards, 1: connection, 2..4: quiz, 5: summary
@@ -339,48 +328,6 @@ fun KnowledgeReaderScreen(
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text(if (noteSaved) tr("Saved ✓") else tr("Save note"), color = Ice)
-                        }
-                    }
-
-                    // Optional External AI Socratic Deep-Dive (strictly hidden unless AI is configured)
-                    if (aiSettings.isConfigured) {
-                        FrostCard(modifier = Modifier.fillMaxWidth()) {
-                            Eyebrow("SOCRATIC DEEP-DIVE · OPTIONAL AI", Ice)
-                            Text(
-                                if (aiHost.isNotBlank()) trf("Sends only the lesson title & discipline to %s.", aiHost)
-                                else tr("Sends only the lesson title & discipline to your configured endpoint."),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Mist
-                            )
-                            if (!aiReply.isNullOrBlank()) {
-                                Text(
-                                    aiReply.orEmpty(),
-                                    style = editorialSerifStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal, fontStyle = FontStyle.Italic),
-                                    color = MaterialTheme.colorScheme.onBackground
-                                )
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    if (!aiBusy) {
-                                        scope.launch {
-                                            aiBusy = true
-                                            val res = AiClient.askSocraticDeepDive(
-                                                settings = aiSettings,
-                                                lessonTitle = lesson.title.resolve(lang),
-                                                discipline = lesson.discipline.label(lang),
-                                                language = lang
-                                            )
-                                            aiBusy = false
-                                            aiReply = res.text.takeIf { res.isAi && it.isNotBlank() }
-                                        }
-                                    }
-                                },
-                                enabled = !aiBusy,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                                shape = RoundedCornerShape(RadiusSm)
-                            ) {
-                                Text(if (aiBusy) tr("Thinking…") else tr("Ask a Socratic question"))
-                            }
                         }
                     }
                 }

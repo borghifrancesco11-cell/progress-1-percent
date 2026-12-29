@@ -35,7 +35,7 @@ object WorkoutPlanValidator {
     private val thinkBlock = Regex("""<think>.*?</think>\s*""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val fenceBlock = Regex("""```(?:json)?\s*(.*?)\s*```""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val firstRepsInt = Regex("""(\d{1,3})""")
-    val ALLOWED_SOURCES = setOf("ai", "ocr", "offline_template", "manual")
+    val ALLOWED_SOURCES = setOf("ai", "ocr", "pdf", "offline_template", "manual")
 
     fun parseAndValidateJson(
         rawText: String,
@@ -165,8 +165,8 @@ object WorkoutPlanValidator {
     }
 
     /** Converts a plan day into the template JSON format consumed by GymSession. */
-    fun dayToGymTemplate(planName: String, day: WorkoutPlanDay): JSONObject = JSONObject().apply {
-        put("id", "plan_${LocalStore.freshId().take(8)}")
+    fun dayToGymTemplate(planName: String, day: WorkoutPlanDay, stableId: String? = null): JSONObject = JSONObject().apply {
+        put("id", stableId ?: "plan_${LocalStore.freshId().take(8)}")
         put("name", "$planName · ${day.title}".take(100))
         put("type", "hybrid")
         put("exercises", JSONArray().apply {
@@ -191,6 +191,28 @@ object WorkoutPlanValidator {
                 })
             }
         })
+    }
+
+    /**
+     * Replaces active gym_template entries with this plan's days so the imported
+     * PDF/sheet plan immediately drives Gym's workout program.
+     */
+    fun applyPlanAsTemplates(store: LocalStore, plan: WorkoutPlan): Int {
+        store.all("gym_template").forEach { existing ->
+            val oldId = existing.optString("id")
+            if (oldId.isNotBlank()) store.remove("gym_template", oldId)
+        }
+        var applied = 0
+        plan.days.forEachIndexed { idx, day ->
+            val stableId = "plan_${plan.id.take(12)}_d$idx"
+            val tpl = dayToGymTemplate(plan.name, day, stableId = stableId)
+            tpl.put("planId", plan.id)
+            if (store.put("gym_template", tpl)) applied++
+        }
+        if (applied > 0) {
+            store.setSetting("active_workout_plan_id", plan.id)
+        }
+        return applied
     }
 
     /** Honest deterministic template built locally from GymDefaults and user profile (never labelled AI). */

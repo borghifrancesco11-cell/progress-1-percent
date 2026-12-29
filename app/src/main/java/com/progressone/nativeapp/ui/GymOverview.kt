@@ -2,6 +2,7 @@ package com.progressone.nativeapp.ui
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -202,6 +203,35 @@ internal fun GymOverview(
         }
     }
 
+    val planPdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                planOcrBusy = true
+                planOcrStatus = tr("Reading PDF plan…")
+                try {
+                    val displayName = withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                                if (c.moveToFirst() && !c.isNull(0)) c.getString(0) else null
+                            }
+                        }.getOrNull()
+                    }
+                    val parsed = WorkoutPlanOcrParser.extractFromPdf(context, uri, displayName).getOrThrow()
+                    if (parsed != null) {
+                        planOcrStatus = ""
+                        draftPlan = parsed
+                    } else {
+                        planOcrStatus = tr("No exercises detected in this PDF.")
+                    }
+                } catch (e: Exception) {
+                    planOcrStatus = e.localizedMessage ?: tr("Could not read PDF.")
+                } finally {
+                    planOcrBusy = false
+                }
+            }
+        }
+    }
+
     fun launchGymCamera() {
         runCatching {
             val name = "gym_${UUID.randomUUID()}.jpg"
@@ -280,39 +310,13 @@ internal fun GymOverview(
             }
         }
 
-        // Clean 3-Tab Switcher
+        // Clean Material 3 Capsule Tab Switcher
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(GlassLight, RoundedCornerShape(16.dp))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                tabs.forEachIndexed { index, label ->
-                    val selected = selectedTab == index
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .background(
-                                if (selected) Ice.copy(alpha = 0.22f) else Color.Transparent,
-                                RoundedCornerShape(12.dp)
-                            )
-                            .clickable { selectedTab = index }
-                            .padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selected) Ice else Mist,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
+            SegmentedTabRow(
+                options = tabs.mapIndexed { index, label -> index to label },
+                selected = selectedTab,
+                onSelect = { selectedTab = it }
+            )
         }
 
         if (photoStatus.isNotBlank()) {
@@ -388,21 +392,35 @@ internal fun GymOverview(
 
                 item {
                     FrostCard(Modifier.fillMaxWidth()) {
-                        Eyebrow("OCR · OFFLINE", Mint)
-                        Text(tr("Import paper plan (OCR)"), style = MaterialTheme.typography.titleMedium)
+                        Eyebrow("PDF · OFFLINE", Ice)
+                        Text(tr("Import your workout PDF"), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            tr("Scan a printed sheet to parse exercises offline."),
+                            tr("Extract days, exercises, sets and rest times offline."),
                             style = MaterialTheme.typography.bodySmall,
                             color = Mist,
                         )
-                        OutlinedButton(
-                            onClick = { planOcrGallery.launch("image/*") },
-                            enabled = !planOcrBusy,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(SpaceSm)
                         ) {
-                            Icon(Icons.Rounded.DocumentScanner, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(SpaceSm))
-                            Text(if (planOcrBusy) tr("Reading workout sheet…") else tr("Import paper plan (OCR)"))
+                            Button(
+                                onClick = { planPdfPicker.launch(arrayOf("application/pdf")) },
+                                enabled = !planOcrBusy,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            ) {
+                                Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(SpaceXs))
+                                Text(if (planOcrBusy) tr("Reading…") else tr("Import PDF plan"))
+                            }
+                            OutlinedButton(
+                                onClick = { planOcrGallery.launch("image/*") },
+                                enabled = !planOcrBusy,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Icon(Icons.Rounded.DocumentScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(SpaceXs))
+                                Text(tr("Scan photo"))
+                            }
                         }
                         if (planOcrStatus.isNotBlank()) {
                             Text(planOcrStatus, style = MaterialTheme.typography.bodySmall, color = Mist)
@@ -411,13 +429,33 @@ internal fun GymOverview(
                 }
 
                 val savedPlans = snapshot.workoutPlans.mapNotNull { WorkoutPlanValidator.fromJson(it) }
+                val activePlanId = store.setting("active_workout_plan_id", "")
                 if (savedPlans.isNotEmpty()) {
                     item { SectionHeading(tr("Saved plans"), trf("%d saved", savedPlans.size)) }
-                    items(savedPlans, key = { "wp_${it.id}" }) { plan ->
-                        FrostCard(Modifier.fillMaxWidth()) {
+                    items(
+                        savedPlans.sortedByDescending { it.id == activePlanId },
+                        key = { "wp_${it.id}" }
+                    ) { plan ->
+                        val isActivePlan = plan.id == activePlanId
+                        FrostCard(Modifier.fillMaxWidth(), highlighted = isActivePlan) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(plan.name, style = MaterialTheme.typography.titleMedium)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(SpaceSm)
+                                    ) {
+                                        Text(plan.name, style = MaterialTheme.typography.titleMedium)
+                                        if (isActivePlan) {
+                                            Surface(color = AccentWash, shape = RoundedCornerShape(50)) {
+                                                Text(
+                                                    tr("ACTIVE"),
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = Ice,
+                                                )
+                                            }
+                                        }
+                                    }
                                     Text(
                                         "${tr(workoutPlanSourceLabel(plan.source))} · ${trf("%d days", plan.days.size)}",
                                         style = MaterialTheme.typography.bodySmall,
@@ -431,10 +469,23 @@ internal fun GymOverview(
                                     Icon(Icons.Rounded.Edit, contentDescription = tr("Review workout plan"), tint = Mist)
                                 }
                                 IconButton(
-                                    onClick = { store.remove("workout_plan", plan.id) },
+                                    onClick = {
+                                        store.remove("workout_plan", plan.id)
+                                        if (isActivePlan) store.setSetting("active_workout_plan_id", "")
+                                    },
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = tr("Delete plan"), tint = Mist)
+                                }
+                            }
+                            if (!isActivePlan) {
+                                OutlinedButton(
+                                    onClick = { WorkoutPlanValidator.applyPlanAsTemplates(store, plan) },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                                ) {
+                                    Icon(Icons.Rounded.CheckCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(SpaceXs))
+                                    Text(tr("Apply plan"))
                                 }
                             }
                             plan.days.forEach { day ->

@@ -18,13 +18,14 @@ import com.progressone.nativeapp.data.WorkoutPlanExercise
 import com.progressone.nativeapp.data.WorkoutPlanValidator
 
 internal fun workoutPlanSourceLabel(source: String): String = when (source) {
+    "pdf" -> "PDF import"
     "ai" -> "AI generated"
     "ocr" -> "OCR import"
     "offline_template" -> "Offline template"
     else -> "Manual"
 }
 
-/** Editable review and save sheet shared by AI vision, OCR import and offline template workout plans. */
+/** Editable review and save/apply sheet shared by PDF import, photo OCR and offline templates. */
 @Composable
 internal fun GymWorkoutPlanSheet(
     store: LocalStore,
@@ -38,7 +39,7 @@ internal fun GymWorkoutPlanSheet(
     var errorMessage by remember(initialPlan.id) { mutableStateOf("") }
 
     val badgeTint = when (initialPlan.source) {
-        "ai" -> Ice
+        "pdf", "ai" -> Ice
         "ocr" -> Mint
         else -> Mist
     }
@@ -180,41 +181,53 @@ internal fun GymWorkoutPlanSheet(
             Text(errorMessage, color = Danger, style = MaterialTheme.typography.bodySmall)
         }
 
-        Button(
-            onClick = {
-                val cleaned = initialPlan.copy(
-                    name = planName.trim(),
-                    daysPerWeek = days.size,
-                    notes = planNotes.trim(),
-                    days = days.map { day ->
-                        day.copy(
-                            title = day.title.trim(),
-                            exercises = day.exercises.map { ex ->
-                                ex.copy(
-                                    name = ex.name.trim(),
-                                    sets = ex.sets.coerceIn(1, 12),
-                                    reps = ex.reps.trim().ifBlank { "10" },
-                                    restSec = ex.restSec.coerceIn(15, 600),
-                                )
-                            }
+        fun buildCleanedPlan(): WorkoutPlan = initialPlan.copy(
+            name = planName.trim(),
+            daysPerWeek = days.size,
+            notes = planNotes.trim(),
+            days = days.map { day ->
+                day.copy(
+                    title = day.title.trim(),
+                    exercises = day.exercises.map { ex ->
+                        ex.copy(
+                            name = ex.name.trim(),
+                            sets = ex.sets.coerceIn(1, 12),
+                            reps = ex.reps.trim().ifBlank { "10" },
+                            restSec = ex.restSec.coerceIn(15, 600),
                         )
                     }
                 )
-                val obj = WorkoutPlanValidator.toJson(cleaned)
-                if (cleaned.name.isBlank() || cleaned.days.any { it.title.isBlank() || it.exercises.any { e -> e.name.isBlank() } }) {
-                    errorMessage = tr("Fill in the plan name, day titles and exercise names.")
-                } else if (store.put("workout_plan", obj)) {
-                    onSaved()
-                } else {
-                    errorMessage = tr("Could not save workout plan.")
-                }
-            },
+            }
+        )
+
+        fun persist(applyNow: Boolean) {
+            val cleaned = buildCleanedPlan()
+            val obj = WorkoutPlanValidator.toJson(cleaned)
+            if (cleaned.name.isBlank() || cleaned.days.any { it.title.isBlank() || it.exercises.any { e -> e.name.isBlank() } }) {
+                errorMessage = tr("Fill in the plan name, day titles and exercise names.")
+            } else if (store.put("workout_plan", obj)) {
+                if (applyNow) WorkoutPlanValidator.applyPlanAsTemplates(store, cleaned)
+                onSaved()
+            } else {
+                errorMessage = tr("Could not save workout plan.")
+            }
+        }
+
+        Button(
+            onClick = { persist(applyNow = true) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             enabled = planName.isNotBlank() && days.isNotEmpty()
         ) {
             Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(SpaceSm))
-            Text(tr("Save plan"))
+            Text(tr("Save & apply plan"))
+        }
+        OutlinedButton(
+            onClick = { persist(applyNow = false) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            enabled = planName.isNotBlank() && days.isNotEmpty()
+        ) {
+            Text(tr("Save only"))
         }
     }
 }

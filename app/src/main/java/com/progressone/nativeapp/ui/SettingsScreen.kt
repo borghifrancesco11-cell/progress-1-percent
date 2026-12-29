@@ -23,11 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.health.connect.client.PermissionController
-import com.progressone.nativeapp.ai.AiClient
-import com.progressone.nativeapp.ai.AiSettings
 import com.progressone.nativeapp.data.AutoBackupScheduler
 import com.progressone.nativeapp.data.GadgetbridgeImporter
 import com.progressone.nativeapp.data.HealthConnectSync
@@ -520,102 +516,6 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("MIND OPTIONS")
                 ModuleToggleGroup(store, ModulePreferences.home.filter { it.id == "knowledge" || it.id == "quotes" })
-            }
-        }
-        item {
-            val savedAi = remember(uiRevision) { AiSettings.load(store) }
-            var aiEnabled by remember(savedAi) { mutableStateOf(savedAi.enabled) }
-            var aiEndpoint by remember(savedAi) { mutableStateOf(savedAi.endpoint) }
-            var aiModel by remember(savedAi) { mutableStateOf(savedAi.model) }
-            var aiApiKey by remember(savedAi) { mutableStateOf(savedAi.apiKey) }
-            var aiTimeout by remember(savedAi) { mutableIntStateOf(savedAi.timeoutSeconds) }
-            var showKey by remember { mutableStateOf(false) }
-            var aiStatus by remember { mutableStateOf("") }
-            var aiTesting by remember { mutableStateOf(false) }
-
-            FrostCard(Modifier.fillMaxWidth()) {
-                Eyebrow("AI ASSISTANT (OPTIONAL)", Ice)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(tr("External AI Coach"), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            tr("Optional OpenAI-compatible or LAN endpoint."),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Mist
-                        )
-                    }
-                    Switch(
-                        checked = aiEnabled,
-                        onCheckedChange = { on ->
-                            aiEnabled = on
-                            AiSettings.save(store, AiSettings(on, aiEndpoint, aiModel, aiApiKey, aiTimeout))
-                        }
-                    )
-                }
-                Text(
-                    tr("API keys are never included in ZIP backups."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Mist
-                )
-                FormField("Endpoint URL (https:// or LAN http://)", aiEndpoint, { aiEndpoint = it.take(300) })
-                FormField("Model name", aiModel, { aiModel = it.take(120) })
-                OutlinedTextField(
-                    value = aiApiKey,
-                    onValueChange = { aiApiKey = it.take(512) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(tr("API key (optional for local LAN)")) },
-                    singleLine = true,
-                    visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { showKey = !showKey }) {
-                            Icon(
-                                if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = tr(if (showKey) "Hide API key" else "Show API key")
-                            )
-                        }
-                    },
-                    shape = RoundedCornerShape(RadiusSm)
-                )
-                Text(tr("Timeout"), style = MaterialTheme.typography.labelMedium, color = Mist)
-                Row(horizontalArrangement = Arrangement.spacedBy(SpaceSm)) {
-                    listOf(15, 25, 45).forEach { sec ->
-                        FilterChip(
-                            selected = aiTimeout == sec,
-                            onClick = { aiTimeout = sec },
-                            label = { Text("${sec}s") }
-                        )
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(SpaceSm), modifier = Modifier.fillMaxWidth()) {
-                    Button(
-                        onClick = {
-                            AiSettings.save(store, AiSettings(aiEnabled, aiEndpoint, aiModel, aiApiKey, aiTimeout))
-                            aiStatus = tr("AI settings saved.")
-                        },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                    ) { Text(tr("Save AI")) }
-                    OutlinedButton(
-                        onClick = {
-                            val candidate = AiSettings(true, aiEndpoint, aiModel, aiApiKey, aiTimeout)
-                            AiSettings.save(store, AiSettings(aiEnabled, aiEndpoint, aiModel, aiApiKey, aiTimeout))
-                            scope.launch {
-                                aiTesting = true
-                                aiStatus = tr("Testing connection…")
-                                val res = AiClient.testConnection(candidate)
-                                aiTesting = false
-                                aiStatus = res.fold(
-                                    onSuccess = { it },
-                                    onFailure = { it.localizedMessage ?: tr("Connection failed.") }
-                                )
-                            }
-                        },
-                        enabled = !aiTesting && aiEndpoint.isNotBlank() && aiModel.isNotBlank(),
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                    ) { Text(tr("Test connection")) }
-                }
-                if (aiStatus.isNotBlank()) {
-                    Text(aiStatus, style = MaterialTheme.typography.bodySmall, color = Mint)
-                }
             }
         }
         item {

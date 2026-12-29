@@ -23,8 +23,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import com.progressone.nativeapp.ai.AiClient
-import com.progressone.nativeapp.ai.AiSettings
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.WorkoutPlan
 import com.progressone.nativeapp.data.WorkoutPlanValidator
@@ -38,19 +36,12 @@ import java.util.UUID
 
 private val PHYSIQUE_ANGLES = listOf("front" to "Front", "side" to "Side", "back" to "Rear")
 
-private const val VISION_SYSTEM_PROMPT =
-    "You are a training program architect. Generate a structured weekly workout split JSON ONLY. " +
-        "Do NOT estimate body fat percentage, weight, health metrics, or comment on body appearance. " +
-        "Return strict JSON matching: {\"name\":\"string\",\"goal\":\"string\",\"notes\":\"string\"," +
-        "\"days\":[{\"title\":\"string\",\"focus\":\"string\",\"exercises\":[{\"name\":\"string\"," +
-        "\"sets\":3,\"reps\":\"8-12\",\"restSec\":90}]}]}."
-
 @Composable
 internal fun GymPhysiqueSection(
     store: LocalStore,
     snapshot: AppSnapshot,
     discipline: String,
-    onOpenSettings: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpenSettings: () -> Unit,
     onPlanDraftReady: (WorkoutPlan) -> Unit,
 ) {
     val context = LocalContext.current
@@ -59,17 +50,11 @@ internal fun GymPhysiqueSection(
     val consentAccepted = remember(store.revision) {
         store.setting("physique_consent_accepted", "false") == "true"
     }
-    val aiSettings = remember(store.revision) { AiSettings.load(store) }
-    val aiHost = remember(aiSettings.endpoint) {
-        AiClient.validateEndpoint(aiSettings.endpoint).getOrNull()?.host.orEmpty()
-    }
 
     var selectedAngle by rememberSaveable { mutableStateOf("front") }
     var pendingCaptureFile by rememberSaveable { mutableStateOf("") }
     var pendingCaptureAngle by rememberSaveable { mutableStateOf("front") }
     var statusMessage by rememberSaveable { mutableStateOf("") }
-    var busyAi by remember { mutableStateOf(false) }
-    var confirmAiPhoto by remember { mutableStateOf<JSONObject?>(null) }
     var beforeId by rememberSaveable { mutableStateOf("") }
     var afterId by rememberSaveable { mutableStateOf("") }
 
@@ -344,117 +329,32 @@ internal fun GymPhysiqueSection(
                 }
             }
 
-            // Workout Plan Generator (AI with explicit per-action consent OR honest offline template)
+            // Offline Template Workout Plan Builder
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("WORKOUT PLAN GENERATOR", Ice)
-                if (aiSettings.isConfigured && aiHost.isNotBlank()) {
-                    Text(
-                        tr("Build an editable weekly split with your AI endpoint."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Mist,
-                    )
-                    Button(
-                        onClick = {
-                            val target = anglePhotos.lastOrNull() ?: snapshot.physiquePhotos.lastOrNull()
-                            if (target == null) {
-                                statusMessage = tr("Add a physique photo first.")
-                            } else {
-                                confirmAiPhoto = target
-                            }
-                        },
-                        enabled = !busyAi && snapshot.physiquePhotos.isNotEmpty(),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(SpaceSm))
-                        Text(if (busyAi) tr("Generating plan…") else tr("Generate plan from photo (AI)"))
-                    }
-                } else {
-                    Text(
-                        tr("Set up AI in Settings, or create an offline template."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Mist,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(SpaceSm), modifier = Modifier.fillMaxWidth()) {
-                        Button(
-                            onClick = {
-                                val weight = store.setting("user_weight_kg", "").toDoubleOrNull()
-                                val height = store.setting("user_height_cm", "").toDoubleOrNull()
-                                onPlanDraftReady(
-                                    WorkoutPlanValidator.buildOfflineTemplatePlan(
-                                        discipline = discipline,
-                                        weightKg = weight,
-                                        heightCm = height,
-                                    )
-                                )
-                            },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) {
-                            Text(tr("Create offline template plan"))
-                        }
-                        OutlinedButton(
-                            onClick = onOpenSettings,
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        ) {
-                            Text(tr("Open Settings"))
-                        }
-                    }
+                Text(
+                    tr("Create a starter plan offline or import a PDF in Train."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Mist,
+                )
+                Button(
+                    onClick = {
+                        val weight = store.setting("user_weight_kg", "").toDoubleOrNull()
+                        val height = store.setting("user_height_cm", "").toDoubleOrNull()
+                        onPlanDraftReady(
+                            WorkoutPlanValidator.buildOfflineTemplatePlan(
+                                discipline = discipline,
+                                weightKg = weight,
+                                heightCm = height,
+                            )
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) {
+                    Text(tr("Create offline template plan"))
                 }
             }
         }
-    }
-
-    confirmAiPhoto?.let { photoRec ->
-        val hostLabel = aiHost.ifBlank { aiSettings.endpoint }
-        AppDialog(
-            title = trf("Send photo to %s?", hostLabel),
-            message = trf(
-                "Only the selected photo and a structured prompt will be sent once to %s to draft an editable workout plan. No body-fat estimate is requested.",
-                hostLabel,
-            ),
-            confirmLabel = tr("Send once"),
-            dismissLabel = tr("Cancel"),
-            onConfirm = {
-                confirmAiPhoto = null
-                scope.launch {
-                    busyAi = true
-                    statusMessage = ""
-                    try {
-                        val file = store.photoFile(photoRec.optString("photo"))
-                            ?: error("Photo file missing.")
-                        val bmp = withContext(Dispatchers.IO) { decodeGymFile(file, 960) }
-                            ?: error("Could not decode photo.")
-                        val b64 = try {
-                            ImageProcessor.encodeBase64Jpeg(bmp, maxSide = 768, quality = 80)
-                        } finally {
-                            bmp.recycle()
-                        }
-                        val weight = store.setting("user_weight_kg", "")
-                        val height = store.setting("user_height_cm", "")
-                        val userPrompt = buildString {
-                            append("Build a balanced $discipline weekly workout plan as strict JSON only.")
-                            if (weight.isNotBlank() && height.isNotBlank()) {
-                                append(" Profile: ${weight}kg, ${height}cm.")
-                            }
-                            append(" Focus strictly on structure, exercises, sets, reps, and rest seconds.")
-                        }
-                        val raw = AiClient.sendVisionJsonRequest(
-                            settings = aiSettings,
-                            systemPrompt = VISION_SYSTEM_PROMPT,
-                            userPrompt = userPrompt,
-                            base64Jpeg = b64,
-                        ).getOrThrow()
-                        val parsed = WorkoutPlanValidator.parseAndValidateJson(raw, source = "ai").getOrThrow()
-                        onPlanDraftReady(parsed)
-                    } catch (e: Exception) {
-                        statusMessage = e.localizedMessage ?: tr("Could not generate workout plan.")
-                    } finally {
-                        busyAi = false
-                    }
-                }
-            },
-            onDismiss = { confirmAiPhoto = null },
-        )
     }
 }
 
