@@ -358,7 +358,7 @@ object GadgetbridgeMapper {
 /** Offline Gadgetbridge SQLite / ZIP importer with optional SAF folder auto-sync via JobScheduler. */
 object GadgetbridgeImporter {
     const val JOB_ID = 4109
-    private const val SYNC_INTERVAL_MS = 6L * 60L * 60L * 1000L
+    const val SYNC_INTERVAL_MS = 1L * 60L * 60L * 1000L
     private const val MAX_IMPORT_BYTES = 128L * 1024L * 1024L
     private val SQLITE_MAGIC = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
     private val SYNC_LOCK = Any()

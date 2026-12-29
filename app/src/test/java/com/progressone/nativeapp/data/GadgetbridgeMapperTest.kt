@@ -94,6 +94,7 @@ class GadgetbridgeMapperTest {
         assertTrue(HealthConnectSync.isWatchEntry(workout))
         assertEquals("Gadgetbridge · Amazfit Bip 5", HealthConnectSync.watchSourceLabel(workout))
         assertEquals(7.5, workout.optDouble("distanceKm"), 0.01)
+        assertEquals(3_600_000L, GadgetbridgeImporter.SYNC_INTERVAL_MS)
 
         val manualSameWindow = JSONObject()
             .put("id", "manual_1")

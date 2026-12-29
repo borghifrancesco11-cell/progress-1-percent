@@ -273,7 +273,7 @@ object HealthConnectMapper {
 /** Optional Health Connect read-only sync for sleep, steps, workouts and watch biometrics. */
 object HealthConnectSync {
     const val JOB_ID = 4108
-    private const val SYNC_INTERVAL_MS = 6L * 60L * 60L * 1000L
+    const val SYNC_INTERVAL_MS = 1L * 60L * 60L * 1000L
 
     val CORE_PERMISSIONS: Set<String> = setOf(
         HealthDataType.SLEEP.permission,

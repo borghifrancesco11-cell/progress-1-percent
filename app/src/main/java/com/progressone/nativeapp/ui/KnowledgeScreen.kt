@@ -57,6 +57,7 @@ fun KnowledgeScreen(
     var selectedDiscipline by remember { mutableStateOf<KnowledgeDiscipline?>(null) }
     var filterMode by remember { mutableStateOf(KnowledgeFilter.ALL) }
     var showMastery by remember { mutableStateOf(false) }
+    var showCatalog by remember { mutableStateOf(false) }
 
     val filteredLessons = remember(selectedDiscipline, filterMode, progressMap, catalog) {
         catalog.filter { lesson ->
@@ -199,6 +200,7 @@ fun KnowledgeScreen(
                                     .clickable {
                                         filterMode = KnowledgeFilter.ALL
                                         selectedDiscipline = if (active) null else discipline
+                                        showCatalog = true
                                     }
                                     .padding(vertical = 2.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -231,107 +233,146 @@ fun KnowledgeScreen(
             }
         }
 
-        // 3. M3 Capsule Filter Chips
+        // 3. Collapsible Catalog Dropdown (filter chips + all lessons & quizzes)
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(SpaceSm)) {
-                item {
-                    FilterChip(
-                        selected = selectedDiscipline == null && filterMode == KnowledgeFilter.ALL,
-                        onClick = {
-                            selectedDiscipline = null
-                            filterMode = KnowledgeFilter.ALL
-                        },
-                        label = { Text(tr("All")) },
-                        shape = RoundedCornerShape(50)
-                    )
-                }
-                item {
-                    FilterChip(
-                        selected = selectedDiscipline == null && filterMode == KnowledgeFilter.SAVED,
-                        onClick = {
-                            selectedDiscipline = null
-                            filterMode = KnowledgeFilter.SAVED
-                        },
-                        label = { Text(tr("Saved")) },
-                        shape = RoundedCornerShape(50)
-                    )
-                }
-                items(KnowledgeDiscipline.entries) { discipline ->
-                    FilterChip(
-                        selected = selectedDiscipline == discipline,
-                        onClick = {
-                            filterMode = KnowledgeFilter.ALL
-                            selectedDiscipline = if (selectedDiscipline == discipline) null else discipline
-                        },
-                        label = { Text(discipline.label(lang)) },
-                        shape = RoundedCornerShape(50)
+            FrostCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { showCatalog = !showCatalog }
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            tr("All lessons & quizzes"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        val subtitle = when {
+                            selectedDiscipline != null -> "${selectedDiscipline!!.label(lang)} · ${trf("%d lessons", filteredLessons.size)}"
+                            filterMode == KnowledgeFilter.SAVED -> "${tr("Saved")} · ${trf("%d lessons", filteredLessons.size)}"
+                            else -> trf("%d lessons", filteredLessons.size)
+                        }
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Mist,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Icon(
+                        if (showCatalog) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                        contentDescription = null,
+                        tint = Mist
                     )
                 }
             }
         }
 
-        // 4. Clean Minimal Lesson List
-        if (filteredLessons.isEmpty()) {
+        if (showCatalog) {
             item {
-                EmptyPanel(
-                    title = "No saved lessons yet",
-                    subtitle = "Bookmark any lesson while reading to keep it handy here.",
-                    icon = Icons.Rounded.BookmarkBorder,
-                    actionLabel = "Show all lessons",
-                    onAdd = {
-                        selectedDiscipline = null
-                        filterMode = KnowledgeFilter.ALL
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(SpaceSm)) {
+                    item {
+                        FilterChip(
+                            selected = selectedDiscipline == null && filterMode == KnowledgeFilter.ALL,
+                            onClick = {
+                                selectedDiscipline = null
+                                filterMode = KnowledgeFilter.ALL
+                            },
+                            label = { Text(tr("All")) },
+                            shape = RoundedCornerShape(50)
+                        )
                     }
-                )
+                    item {
+                        FilterChip(
+                            selected = selectedDiscipline == null && filterMode == KnowledgeFilter.SAVED,
+                            onClick = {
+                                selectedDiscipline = null
+                                filterMode = KnowledgeFilter.SAVED
+                            },
+                            label = { Text(tr("Saved")) },
+                            shape = RoundedCornerShape(50)
+                        )
+                    }
+                    items(KnowledgeDiscipline.entries) { discipline ->
+                        FilterChip(
+                            selected = selectedDiscipline == discipline,
+                            onClick = {
+                                filterMode = KnowledgeFilter.ALL
+                                selectedDiscipline = if (selectedDiscipline == discipline) null else discipline
+                            },
+                            label = { Text(discipline.label(lang)) },
+                            shape = RoundedCornerShape(50)
+                        )
+                    }
+                }
             }
-        } else {
-            items(filteredLessons, key = { it.id }) { lesson ->
-                val done = progressMap[lesson.id]?.completed == true
-                val saved = progressMap[lesson.id]?.bookmarked == true
-                val score = progressMap[lesson.id]
-                FrostCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = { onOpenLesson(lesson.id) }
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            Text(
-                                lesson.title.resolve(lang),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onBackground,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                buildString {
-                                    append(lesson.discipline.label(lang))
-                                    append(" · ${lesson.readMinutes} ${tr("min")}")
-                                    if (done && score != null) {
-                                        append(" · ✓ ${score.quizScore}/${score.quizTotal}")
-                                    }
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (done) Mint else Mist,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+
+            if (filteredLessons.isEmpty()) {
+                item {
+                    EmptyPanel(
+                        title = "No saved lessons yet",
+                        subtitle = "Bookmark any lesson while reading to keep it handy here.",
+                        icon = Icons.Rounded.BookmarkBorder,
+                        actionLabel = "Show all lessons",
+                        onAdd = {
+                            selectedDiscipline = null
+                            filterMode = KnowledgeFilter.ALL
                         }
-                        IconButton(
-                            onClick = { KnowledgeEngine.toggleBookmark(store, lesson.id) },
-                            modifier = Modifier.size(44.dp)
+                    )
+                }
+            } else {
+                items(filteredLessons, key = { it.id }) { lesson ->
+                    val done = progressMap[lesson.id]?.completed == true
+                    val saved = progressMap[lesson.id]?.bookmarked == true
+                    val score = progressMap[lesson.id]
+                    FrostCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onOpenLesson(lesson.id) }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(
-                                if (saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                contentDescription = if (saved) tr("Remove bookmark") else tr("Bookmark lesson"),
-                                tint = if (saved) Ice else Mist
-                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    lesson.title.resolve(lang),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    buildString {
+                                        append(lesson.discipline.label(lang))
+                                        append(" · ${lesson.readMinutes} ${tr("min")}")
+                                        if (done && score != null) {
+                                            append(" · ✓ ${score.quizScore}/${score.quizTotal}")
+                                        }
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (done) Mint else Mist,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            IconButton(
+                                onClick = { KnowledgeEngine.toggleBookmark(store, lesson.id) },
+                                modifier = Modifier.size(44.dp)
+                            ) {
+                                Icon(
+                                    if (saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                    contentDescription = if (saved) tr("Remove bookmark") else tr("Bookmark lesson"),
+                                    tint = if (saved) Ice else Mist
+                                )
+                            }
                         }
                     }
                 }

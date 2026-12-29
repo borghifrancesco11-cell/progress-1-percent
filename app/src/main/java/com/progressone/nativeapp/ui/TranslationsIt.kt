@@ -1108,7 +1108,7 @@ internal object TranslationsIt {
         "Active kcal" to "kcal attive",
         "Total kcal" to "kcal totali",
         "Distance" to "Distanza",
-        "Periodic watch sync (6h)" to "Sincronizzazione periodica orologio (6h)",
+        "Periodic watch sync (1h)" to "Sincronizzazione periodica orologio (1h)",
         "Runs in the background via Android JobScheduler." to "Eseguita in background tramite Android JobScheduler.",
         "Grant permissions" to "Concedi permessi",
         "Permissions" to "Permessi",
@@ -1392,7 +1392,7 @@ internal object TranslationsIt {
         "Offline import from Gadgetbridge (.db or .zip)." to "Importazione offline da Gadgetbridge (.db o .zip).",
         "Import Gadgetbridge DB" to "Importa DB Gadgetbridge",
         "Auto-sync folder" to "Cartella auto-sync",
-        "Auto-sync Gadgetbridge (6h)" to "Auto-sync Gadgetbridge (6h)",
+        "Auto-sync Gadgetbridge (1h)" to "Auto-sync Gadgetbridge (1h)",
         "Or enable Health Connect inside Gadgetbridge settings." to "Oppure attiva Health Connect nelle impostazioni di Gadgetbridge.",
         "Gadgetbridge import failed" to "Importazione Gadgetbridge fallita",
         "Gadgetbridge folder connected." to "Cartella Gadgetbridge collegata.",
@@ -1414,5 +1414,7 @@ internal object TranslationsIt {
         "Apply plan" to "Applica scheda",
         "Create a starter plan offline or import a PDF in Train." to "Crea una scheda base offline o importa un PDF in Allenamento.",
         "Read lesson" to "Leggi lezione",
+        "All lessons & quizzes" to "Tutte le lezioni e i quiz",
+        "%d lessons" to "%d lezioni",
     )
 }

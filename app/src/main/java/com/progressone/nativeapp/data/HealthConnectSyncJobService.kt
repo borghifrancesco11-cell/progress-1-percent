@@ -6,7 +6,7 @@ import com.progressone.nativeapp.widget.WidgetUpdater
 import kotlinx.coroutines.runBlocking
 
 /**
- * Periodic read-only Health Connect sync job (runs every 6 hours when opted in).
+ * Periodic read-only Health Connect sync job (runs every 1 hour when opted in).
  * Degrades silently when Health Connect is unavailable or permissions are revoked.
  */
 class HealthConnectSyncJobService : JobService() {

@@ -587,7 +587,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(tr("Periodic watch sync (6h)"), style = MaterialTheme.typography.bodyMedium)
+                            Text(tr("Periodic watch sync (1h)"), style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 tr("Runs in the background via Android JobScheduler."),
                                 style = MaterialTheme.typography.bodySmall,
@@ -715,7 +715,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                 if (gbHasPerm) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(tr("Auto-sync Gadgetbridge (6h)"), style = MaterialTheme.typography.bodyMedium)
+                            Text(tr("Auto-sync Gadgetbridge (1h)"), style = MaterialTheme.typography.bodyMedium)
                         }
                         Switch(
                             checked = gbAutoSync,

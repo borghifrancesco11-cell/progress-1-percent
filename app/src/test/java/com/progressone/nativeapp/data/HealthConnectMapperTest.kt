@@ -144,5 +144,6 @@ class HealthConnectMapperTest {
     @Test fun exposesAllEightWatchDataTypes() {
         assertEquals(8, HealthDataType.entries.size)
         assertEquals(8, HealthConnectSync.ALL_PERMISSIONS.size)
+        assertEquals(3_600_000L, HealthConnectSync.SYNC_INTERVAL_MS)
     }
 }

@@ -4,7 +4,7 @@ import android.app.job.JobParameters
 import android.app.job.JobService
 
 /**
- * Periodic offline Gadgetbridge folder sync job (runs every 6 hours when opted in).
+ * Periodic offline Gadgetbridge folder sync job (runs every 1 hour when opted in).
  * Degrades silently when folder permission is revoked or no export exists yet.
  */
 class GadgetbridgeSyncJobService : JobService() {
