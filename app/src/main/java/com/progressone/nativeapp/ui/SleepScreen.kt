@@ -379,8 +379,18 @@ private fun SleepNightCard(entry: JSONObject, onEdit: () -> Unit, onDelete: () -
                         color = Ice,
                         fontWeight = FontWeight.Bold
                     )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "${entry.optString("bed")} → ${entry.optString("wake")}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Mist,
+                        maxLines = 1
+                    )
                     if (HealthConnectSync.isWatchEntry(entry)) {
-                        Spacer(Modifier.width(6.dp))
                         Surface(
                             color = Mint.copy(alpha = 0.16f),
                             shape = RoundedCornerShape(RadiusSm)
@@ -391,16 +401,16 @@ private fun SleepNightCard(entry: JSONObject, onEdit: () -> Unit, onDelete: () -
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Icon(Icons.Rounded.Watch, contentDescription = null, tint = Mint, modifier = Modifier.size(12.dp))
-                                Text(tr(HealthConnectSync.watchSourceLabel(entry)), style = MaterialTheme.typography.labelSmall, color = Mint)
+                                Text(
+                                    tr(HealthConnectSync.watchSourceLabel(entry)),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Mint,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
                 }
-                Text(
-                    text = "${entry.optString("bed")} → ${entry.optString("wake")}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Mist
-                )
                 if (entry.optString("note").isNotBlank()) {
                     Text(
                         text = entry.optString("note"),

@@ -1398,5 +1398,6 @@ internal object TranslationsIt {
         "Gadgetbridge folder connected." to "Cartella Gadgetbridge collegata.",
         "Sync now" to "Sincronizza ora",
         "Open app to add habits" to "Apri l'app per aggiungere abitudini",
+        "GETTING STARTED" to "PER INIZIARE",
     )
 }
