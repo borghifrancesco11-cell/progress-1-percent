@@ -68,6 +68,14 @@ fun SleepScreen(
         HealthConnectMapper.adjustRecoveryScore(baseScore, lastNightRhr, lastNightHrv)
     }
     val hcLastSync = remember(store.revision) { store.setting("hc_last_sync", "") }
+    val gbLastSync = remember(store.revision) { store.setting("gb_last_sync", "") }
+    val latestWatchSync = remember(hcLastSync, gbLastSync) {
+        when {
+            gbLastSync.isNotBlank() && gbLastSync >= hcLastSync -> "$gbLastSync · Gadgetbridge"
+            hcLastSync.isNotBlank() -> hcLastSync
+            else -> ""
+        }
+    }
     val latestRhrSetting = remember(store.revision) { store.setting("hc_latest_rhr", "") }
     val latestHrvSetting = remember(store.revision) { store.setting("hc_latest_hrv", "") }
     val average7 = remember(entries) { SleepUtils.averageMinutesLastWeek(entries) }
@@ -165,7 +173,7 @@ fun SleepScreen(
             }
         }
 
-        if (hcLastSync.isNotBlank() || latestRhrSetting.isNotBlank() || latestHrvSetting.isNotBlank()) {
+        if (latestWatchSync.isNotBlank() || latestRhrSetting.isNotBlank() || latestHrvSetting.isNotBlank()) {
             item {
                 FrostCard(Modifier.fillMaxWidth()) {
                     Row(
@@ -193,9 +201,9 @@ fun SleepScreen(
                             tint = Mint
                         )
                     }
-                    if (hcLastSync.isNotBlank()) {
+                    if (latestWatchSync.isNotBlank()) {
                         Text(
-                            "${tr("Last sync")}: $hcLastSync",
+                            "${tr("Last sync")}: $latestWatchSync",
                             style = MaterialTheme.typography.labelSmall,
                             color = Mist
                         )
@@ -383,7 +391,7 @@ private fun SleepNightCard(entry: JSONObject, onEdit: () -> Unit, onDelete: () -
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Icon(Icons.Rounded.Watch, contentDescription = null, tint = Mint, modifier = Modifier.size(12.dp))
-                                Text(tr("From watch"), style = MaterialTheme.typography.labelSmall, color = Mint)
+                                Text(tr(HealthConnectSync.watchSourceLabel(entry)), style = MaterialTheme.typography.labelSmall, color = Mint)
                             }
                         }
                     }

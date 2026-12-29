@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.LocalStore
 import com.progressone.nativeapp.data.SleepUtils
 import java.time.LocalDate
@@ -48,9 +49,9 @@ fun BodyHubScreen(
     val todaySleep = remember(snapshot.sleeps, todayIso) {
         snapshot.sleeps.firstOrNull { it.optString("date") == todayIso }
     }
-    val watchSynced = remember(snapshot.biometrics, todayIso) {
+    val watchSynced = remember(snapshot.biometrics, todaySleep, todayIso) {
         snapshot.biometrics.any { it.optString("date") == todayIso } ||
-            todaySleep?.optString("source") == "health_connect"
+            (todaySleep != null && HealthConnectSync.isWatchEntry(todaySleep))
     }
 
     Column(modifier = Modifier.fillMaxSize()) {

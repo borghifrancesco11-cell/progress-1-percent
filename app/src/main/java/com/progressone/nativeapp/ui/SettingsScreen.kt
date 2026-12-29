@@ -29,6 +29,7 @@ import androidx.health.connect.client.PermissionController
 import com.progressone.nativeapp.ai.AiClient
 import com.progressone.nativeapp.ai.AiSettings
 import com.progressone.nativeapp.data.AutoBackupScheduler
+import com.progressone.nativeapp.data.GadgetbridgeImporter
 import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.HealthDataType
 import com.progressone.nativeapp.data.InputValidation
@@ -90,6 +91,37 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
     val openBackup = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) { pendingImport = uri; importConfirmation = true }
+    }
+    var gbRefresh by remember { mutableIntStateOf(0) }
+    val gbImportDb = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) scope.launch {
+            busy = true
+            val res = withContext(Dispatchers.IO) { GadgetbridgeImporter.importFromUri(ctx, store, uri) }
+            busy = false
+            gbRefresh++
+            res.onSuccess { r ->
+                message = trf("Synced: %d sleep, %d workouts, %d steps", r.sleepImported, r.workoutsImported, r.todaySteps.toInt())
+            }.onFailure { message = it.localizedMessage ?: tr("Gadgetbridge import failed") }
+        }
+    }
+    val gbChooseFolder = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+            val prev = store.setting("gb_tree_uri", "")
+            runCatching { ctx.contentResolver.takePersistableUriPermission(uri, flags) }
+            if (prev.isNotBlank() && prev != uri.toString()) {
+                runCatching { ctx.contentResolver.releasePersistableUriPermission(Uri.parse(prev), flags) }
+            }
+            store.setSetting("gb_tree_uri", uri.toString())
+            store.setSetting("gb_last_error", "")
+            GadgetbridgeImporter.reschedule(ctx, store)
+            gbRefresh++
+            message = tr("Gadgetbridge folder connected.")
+        }
     }
     var autoBackupRefresh by remember { mutableIntStateOf(0) }
     val autoBackupEnabled = remember(uiRevision, autoBackupRefresh) {
@@ -708,6 +740,98 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                         }
                     }
                 }
+            }
+        }
+        item {
+            val gbLastSync = remember(uiRevision, gbRefresh) { store.setting("gb_last_sync", "") }
+            val gbDevice = remember(uiRevision, gbRefresh) { store.setting("gb_device_name", "") }
+            val gbSteps = remember(uiRevision, gbRefresh) { store.setting("gb_today_steps", "0") }
+            val gbTreeUri = remember(uiRevision, gbRefresh) { store.setting("gb_tree_uri", "") }
+            val gbAutoSync = remember(uiRevision, gbRefresh) { store.setting("gb_auto_sync_enabled", "false") == "true" }
+            val gbLastError = remember(uiRevision, gbRefresh) { store.setting("gb_last_error", "") }
+            val gbHasPerm = remember(ctx, gbTreeUri, gbRefresh) {
+                GadgetbridgeImporter.hasValidReadTreePermission(ctx, gbTreeUri)
+            }
+            FrostCard(Modifier.fillMaxWidth()) {
+                Eyebrow("GADGETBRIDGE", Mint)
+                Text(
+                    tr("Offline import from Gadgetbridge (.db or .zip)."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Mist
+                )
+                if (gbLastSync.isNotBlank()) {
+                    val parts = buildList {
+                        if (gbDevice.isNotBlank()) add(gbDevice)
+                        add("${tr("Last sync")}: $gbLastSync")
+                        add("$gbSteps ${tr("steps")}")
+                    }
+                    Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Mint)
+                }
+                if (gbLastError.isNotBlank()) {
+                    Text(gbLastError, style = MaterialTheme.typography.bodySmall, color = Danger)
+                }
+                Button(
+                    onClick = { gbImportDb.launch(arrayOf("*/*")) },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) {
+                    Icon(Icons.Rounded.Watch, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr("Import Gadgetbridge DB"))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SpaceSm)
+                ) {
+                    OutlinedButton(
+                        onClick = { gbChooseFolder.launch(null) },
+                        enabled = !busy,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) {
+                        Text(tr(if (gbHasPerm) "Change folder" else "Auto-sync folder"))
+                    }
+                    if (gbHasPerm) {
+                        OutlinedButton(
+                            onClick = {
+                                scope.launch {
+                                    busy = true
+                                    val res = withContext(Dispatchers.IO) {
+                                        GadgetbridgeImporter.syncFromFolder(ctx, store, force = true)
+                                    }
+                                    busy = false
+                                    gbRefresh++
+                                    res.onSuccess { r ->
+                                        message = trf("Synced: %d sleep, %d workouts, %d steps", r.sleepImported, r.workoutsImported, r.todaySteps.toInt())
+                                    }.onFailure { message = it.localizedMessage ?: tr("Gadgetbridge import failed") }
+                                }
+                            },
+                            enabled = !busy,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        ) {
+                            Text(tr("Sync now"))
+                        }
+                    }
+                }
+                if (gbHasPerm) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tr("Auto-sync Gadgetbridge (6h)"), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Switch(
+                            checked = gbAutoSync,
+                            onCheckedChange = { on ->
+                                store.setSetting("gb_auto_sync_enabled", on.toString())
+                                GadgetbridgeImporter.reschedule(ctx, store)
+                                gbRefresh++
+                            }
+                        )
+                    }
+                }
+                Text(
+                    tr("Or enable Health Connect inside Gadgetbridge settings."),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Mist
+                )
             }
         }
         item {

@@ -1387,5 +1387,15 @@ internal object TranslationsIt {
         "Used for BMI, templates and portions." to "Usati per BMI, schede e porzioni.",
         "Used for portions, BMI and workout templates." to "Usati per porzioni, BMI e schede di allenamento.",
         "Uses Open-Meteo only. No location permission." to "Solo Open-Meteo. Nessun permesso di posizione.",
+        "GADGETBRIDGE" to "GADGETBRIDGE",
+        "Gadgetbridge" to "Gadgetbridge",
+        "Offline import from Gadgetbridge (.db or .zip)." to "Importazione offline da Gadgetbridge (.db o .zip).",
+        "Import Gadgetbridge DB" to "Importa DB Gadgetbridge",
+        "Auto-sync folder" to "Cartella auto-sync",
+        "Auto-sync Gadgetbridge (6h)" to "Auto-sync Gadgetbridge (6h)",
+        "Or enable Health Connect inside Gadgetbridge settings." to "Oppure attiva Health Connect nelle impostazioni di Gadgetbridge.",
+        "Gadgetbridge import failed" to "Importazione Gadgetbridge fallita",
+        "Gadgetbridge folder connected." to "Cartella Gadgetbridge collegata.",
+        "Sync now" to "Sincronizza ora",
     )
 }

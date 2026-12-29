@@ -248,7 +248,12 @@ internal fun GymOverview(
                             color = Mist
                         )
                         val hcSync = store.setting("hc_last_sync", "")
-                        if (hcSync.isNotBlank()) {
+                        val gbSync = store.setting("gb_last_sync", "")
+                        val watchSync = when {
+                            gbSync.isNotBlank() && gbSync >= hcSync -> gbSync
+                            else -> hcSync
+                        }
+                        if (watchSync.isNotBlank()) {
                             val steps = store.setting("hc_today_steps", "0").toLongOrNull() ?: 0L
                             val kcal = store.setting("hc_today_active_kcal", "0").toIntOrNull() ?: 0
                             val extras = buildList {
@@ -261,8 +266,8 @@ internal fun GymOverview(
                             ) {
                                 Icon(Icons.Rounded.Watch, contentDescription = null, tint = Mint, modifier = Modifier.size(13.dp))
                                 Text(
-                                    text = if (extras.isNotBlank()) "${tr("Watch sync")}: $hcSync · $extras"
-                                    else "${tr("Watch sync")}: $hcSync",
+                                    text = if (extras.isNotBlank()) "${tr("Watch sync")}: $watchSync · $extras"
+                                    else "${tr("Watch sync")}: $watchSync",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Mint,
                                     maxLines = 1
@@ -571,7 +576,7 @@ internal fun GymOverview(
                                                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                                                 ) {
                                                     Icon(Icons.Rounded.Watch, contentDescription = null, tint = Ice, modifier = Modifier.size(11.dp))
-                                                    Text(tr("From watch"), style = MaterialTheme.typography.labelSmall, color = Ice)
+                                                    Text(tr(HealthConnectSync.watchSourceLabel(workout)), style = MaterialTheme.typography.labelSmall, color = Ice)
                                                 }
                                             }
                                         }
@@ -834,7 +839,7 @@ internal fun GymOverview(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Rounded.Watch, contentDescription = null, tint = Ice, modifier = Modifier.size(14.dp))
-                        Text(tr("From watch"), style = MaterialTheme.typography.labelSmall, color = Ice)
+                        Text(tr(HealthConnectSync.watchSourceLabel(workout)), style = MaterialTheme.typography.labelSmall, color = Ice)
                     }
                 }
             }

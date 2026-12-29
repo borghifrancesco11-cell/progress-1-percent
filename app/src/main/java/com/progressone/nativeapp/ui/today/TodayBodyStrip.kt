@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.progressone.nativeapp.data.HealthConnectSync
 import com.progressone.nativeapp.data.SleepUtils
 import com.progressone.nativeapp.ui.*
 import java.time.LocalDate
@@ -61,7 +62,7 @@ fun buildBodyPulseModel(
 
     val todaySleep = snapshot.sleeps.firstOrNull { it.optString("date") == date }
     val watchSynced = snapshot.biometrics.any { it.optString("date") == date } ||
-        todaySleep?.optString("source") == "health_connect"
+        (todaySleep != null && HealthConnectSync.isWatchEntry(todaySleep))
 
     return BodyPulseModel(
         showNutrition = "food" in enabledModules,

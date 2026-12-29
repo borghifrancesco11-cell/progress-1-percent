@@ -311,7 +311,16 @@ object HealthConnectSync {
     }
 
     fun isWatchEntry(entry: JSONObject): Boolean =
-        entry.optString("source") == "watch" || entry.optString("hcId").isNotBlank()
+        entry.optString("source") in setOf("watch", "health_connect", "gadgetbridge") ||
+            entry.optString("hcId").isNotBlank()
+
+    fun watchSourceLabel(entry: JSONObject): String =
+        if (entry.optString("source") == "gadgetbridge") {
+            entry.optString("watchDevice").takeIf { it.isNotBlank() }?.let { "Gadgetbridge · $it" }
+                ?: "Gadgetbridge"
+        } else {
+            "From watch"
+        }
 
     fun reschedule(context: Context, store: LocalStore) {
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
