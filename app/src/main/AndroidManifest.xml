@@ -83,6 +83,7 @@
         </service>
         <receiver
             android:name=".widget.ProgressWidgetProvider"
+            android:label="@string/widget_dashboard_label"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
@@ -90,6 +91,28 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/progress_widget_info"/>
+        </receiver>
+        <receiver
+            android:name=".widget.ScoreCompactWidgetProvider"
+            android:label="@string/widget_score_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_score_compact_info"/>
+        </receiver>
+        <receiver
+            android:name=".widget.RhythmWidgetProvider"
+            android:label="@string/widget_rhythm_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_rhythm_info"/>
         </receiver>
         <activity
             android:name=".ui.SocialBlockActivity"

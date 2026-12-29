@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_dashboard_label" formatted="false">Progress 1% · Riepilogo</string>
+    <string name="widget_score_label" formatted="false">Progress 1% · Punteggio 1%</string>
+    <string name="widget_rhythm_label" formatted="false">Progress 1% · Ritmo di oggi</string>
+</resources>

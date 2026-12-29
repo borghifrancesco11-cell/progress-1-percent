@@ -29,6 +29,7 @@ import com.progressone.nativeapp.reminders.ReminderDestination
 import com.progressone.nativeapp.reminders.ReminderDestinationType
 import com.progressone.nativeapp.reminders.ReminderScheduler
 import com.progressone.nativeapp.ui.*
+import com.progressone.nativeapp.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -148,7 +149,10 @@ fun NativeRoot(
         }
     }
     LaunchedEffect(revision) {
-        withContext(Dispatchers.IO) { ReminderScheduler.reschedule(context, store) }
+        withContext(Dispatchers.IO) {
+            ReminderScheduler.reschedule(context, store)
+            WidgetUpdater.refreshAll(context)
+        }
     }
 
     // Return to Today if currently viewing a disabled optional module.

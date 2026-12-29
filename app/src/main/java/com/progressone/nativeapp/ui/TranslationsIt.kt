@@ -1397,5 +1397,6 @@ internal object TranslationsIt {
         "Gadgetbridge import failed" to "Importazione Gadgetbridge fallita",
         "Gadgetbridge folder connected." to "Cartella Gadgetbridge collegata.",
         "Sync now" to "Sincronizza ora",
+        "Open app to add habits" to "Apri l'app per aggiungere abitudini",
     )
 }

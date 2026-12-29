@@ -2,6 +2,7 @@ package com.progressone.nativeapp.data
 
 import android.app.job.JobParameters
 import android.app.job.JobService
+import com.progressone.nativeapp.widget.WidgetUpdater
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -25,6 +26,7 @@ class HealthConnectSyncJobService : JobService() {
                         runBlocking {
                             HealthConnectSync.syncLastDays(appContext, store, days = 7L)
                         }
+                        WidgetUpdater.refreshAll(appContext)
                     } else if (!enabled) {
                         HealthConnectSync.reschedule(appContext, store)
                     }

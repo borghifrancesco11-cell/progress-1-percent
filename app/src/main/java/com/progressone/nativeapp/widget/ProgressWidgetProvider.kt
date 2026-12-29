@@ -1,104 +1,50 @@
 package com.progressone.nativeapp.widget
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.widget.RemoteViews
-import com.progressone.nativeapp.MainActivity
 import com.progressone.nativeapp.R
-import com.progressone.nativeapp.data.HomeProgressEngine
-import com.progressone.nativeapp.data.LocalStore
-import com.progressone.nativeapp.data.TaskHistory
-import com.progressone.nativeapp.data.enabledModuleIds
-import com.progressone.nativeapp.ui.AppLocalization
-import com.progressone.nativeapp.ui.AppSnapshot
 import com.progressone.nativeapp.ui.tr
-import java.time.LocalDate
 
-/** Native OLED Home screen widget showing daily score, streak, open tasks, and quick actions. */
+/** Upgraded 4x2 Obsidian Pine dashboard widget with 270° 1% split-arc ring and quick actions. */
 class ProgressWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
+        appWidgetIds: IntArray,
     ) {
-        val views = buildViews(context)
+        val model = WidgetRenderer.loadModel(context)
+        val views = buildViews(context, model)
         appWidgetIds.forEach { appWidgetManager.updateAppWidget(it, views) }
     }
 
     companion object {
-        const val EXTRA_ROUTE = "extra_route"
+        const val EXTRA_ROUTE = WidgetRenderer.EXTRA_ROUTE
 
         fun refreshAll(context: Context) {
-            runCatching {
-                val appContext = context.applicationContext
-                val manager = AppWidgetManager.getInstance(appContext)
-                val ids = manager.getAppWidgetIds(ComponentName(appContext, ProgressWidgetProvider::class.java))
-                if (ids.isEmpty()) return
-                val views = buildViews(appContext)
-                ids.forEach { manager.updateAppWidget(it, views) }
-            }
+            runCatching { WidgetUpdater.refreshAll(context) }
         }
 
-        private fun buildViews(context: Context): RemoteViews {
+        internal fun buildViews(context: Context, model: WidgetDataModel): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_progress)
-            var scoreText = "-- / 100"
-            var streak = 0
-            var openTasks = 0
-            var lang = "en"
-            runCatching {
-                LocalStore(context.applicationContext).use { store ->
-                    lang = AppLocalization.resolveLanguage(store.setting("app_language", "system"))
-                    val snapshot = AppSnapshot.load(store)
-                    val today = LocalDate.now()
-                    val todayIso = today.toString()
-                    val enabled = store.enabledModuleIds()
-                    val sleepTarget = (store.setting("sleep_target_hours", "8").toDoubleOrNull() ?: 8.0)
-                        .coerceIn(4.0, 12.0)
-                    val progress = HomeProgressEngine.calculate(
-                        snapshot = snapshot,
-                        enabledModules = enabled,
-                        socialScore = null,
-                        date = todayIso,
-                        today = today,
-                        sleepTargetHours = sleepTarget,
-                        lookbackDays = 90
-                    )
-                    scoreText = "${progress.dailyBreakdown.score} / 100"
-                    streak = progress.streak
-                    openTasks = snapshot.tasks.count {
-                        !it.optBoolean("done") && TaskHistory.dueDate(it)?.toString() == todayIso
-                    }
-                }
-            }
-            views.setTextViewText(R.id.widget_score, scoreText)
+            val lang = model.language
+            val arcBmp = WidgetRenderer.renderScoreArcBitmap(context, model.score, sizeDp = 76)
+            views.setImageViewBitmap(R.id.widget_arc, arcBmp)
+            views.setTextViewText(R.id.widget_streak, "${model.streak}${tr("d", lang)}")
             views.setTextViewText(
                 R.id.widget_stats,
-                "${tr("Streak", lang)} $streak · ${tr("Tasks", lang)} $openTasks"
+                "${tr("Habits", lang)} ${model.habitsDone}/${model.habitsTotal} · ${tr("Tasks", lang)} ${model.openTasks}",
             )
             views.setTextViewText(R.id.widget_btn_food, tr("Food", lang))
             views.setTextViewText(R.id.widget_btn_gym, tr("Gym", lang))
             views.setTextViewText(R.id.widget_btn_tasks, tr("Tasks", lang))
 
-            views.setOnClickPendingIntent(R.id.widget_root, routeIntent(context, "today", 8101))
-            views.setOnClickPendingIntent(R.id.widget_btn_food, routeIntent(context, "food", 8102))
-            views.setOnClickPendingIntent(R.id.widget_btn_gym, routeIntent(context, "gym", 8103))
-            views.setOnClickPendingIntent(R.id.widget_btn_tasks, routeIntent(context, "tasks", 8104))
+            views.setOnClickPendingIntent(R.id.widget_root, WidgetRenderer.routeIntent(context, "today", 8101))
+            views.setOnClickPendingIntent(R.id.widget_btn_food, WidgetRenderer.routeIntent(context, "food", 8102))
+            views.setOnClickPendingIntent(R.id.widget_btn_gym, WidgetRenderer.routeIntent(context, "gym", 8103))
+            views.setOnClickPendingIntent(R.id.widget_btn_tasks, WidgetRenderer.routeIntent(context, "tasks", 8104))
             return views
         }
-
-        private fun routeIntent(context: Context, route: String, requestCode: Int): PendingIntent =
-            PendingIntent.getActivity(
-                context,
-                requestCode,
-                Intent(context, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    putExtra(EXTRA_ROUTE, route)
-                },
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
     }
 }
