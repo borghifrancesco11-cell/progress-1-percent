@@ -13,7 +13,7 @@
         cold launch before Compose draws its first frame.
     -->
     <style name="Theme.ProgressOne" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#07090D</item>
+        <item name="android:windowBackground">#000000</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>

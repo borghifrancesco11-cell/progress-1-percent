@@ -32,7 +32,7 @@ private val moduleDisplayNames = mapOf(
     "money" to "Money",
 )
 
-/** Clean dominant Hero Card: centered 156dp 270° split-arc ring, bold 44sp %, streak pill & compact footer. */
+/** Balanced Material 3 Hero Card: 114dp horizontal 270° split-arc ring beside date, streak & key stats. */
 @Composable
 internal fun TodayHeroCard(
     dateLabel: String,
@@ -59,87 +59,89 @@ internal fun TodayHeroCard(
             { showBreakdown = !showBreakdown }
         } else null
     ) {
-        // Top row: uppercase date + mint streak pill
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                dateLabel.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                color = Mist,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Surface(
-                color = AccentWash,
-                shape = RoundedCornerShape(RadiusLg)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = Ice,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        "${dailyStreak}${tr("d")}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = Ice,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-
-        // Dominant centered 1% split-arc gauge
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(top = SpaceXs, bottom = SpaceXs),
-            contentAlignment = Alignment.Center
+            horizontalArrangement = Arrangement.spacedBy(SpaceMd)
         ) {
             ProgressRing(
                 progress = animatedScore / 100f,
                 caption = "TODAY",
-                sizeDp = 156.dp,
-                valueTextStyle = MaterialTheme.typography.displaySmall.copy(
+                sizeDp = 114.dp,
+                valueTextStyle = MaterialTheme.typography.headlineLarge.copy(
                     fontFamily = AppFontFamily,
-                    fontSize = 44.sp,
-                    lineHeight = 48.sp,
+                    fontSize = 30.sp,
+                    lineHeight = 34.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = (-1.4).sp,
+                    letterSpacing = (-0.8).sp,
                     fontFeatureSettings = "tnum"
                 )
             )
-        }
-
-        // Compact single-row stat footer
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            InlineHeroStat(
-                label = tr("HABITS"),
-                value = if (goalsTodayTotal == 0) "—" else "$goalsTodayDone/$goalsTodayTotal"
-            )
-            InlineHeroStat(
-                label = tr("TASKS"),
-                value = "$todayTasksLeft"
-            )
-            if (synthesisLine.isNotBlank()) {
-                Text(
-                    synthesisLine,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Mist,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        dateLabel.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Mist,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(SpaceXs))
+                    Surface(
+                        color = AccentWash,
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.LocalFireDepartment,
+                                contentDescription = null,
+                                tint = Ice,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                "${dailyStreak}${tr("d")}",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = Ice,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    InlineHeroStat(
+                        label = tr("HABITS"),
+                        value = if (goalsTodayTotal == 0) "—" else "$goalsTodayDone/$goalsTodayTotal"
+                    )
+                    InlineHeroStat(
+                        label = tr("TASKS"),
+                        value = "$todayTasksLeft"
+                    )
+                }
+                if (synthesisLine.isNotBlank()) {
+                    Text(
+                        synthesisLine,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Mist,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
 
@@ -184,14 +186,11 @@ internal fun TodayHeroCard(
 
 @Composable
 private fun InlineHeroStat(label: String, value: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1)
         Text(
             value,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1
         )

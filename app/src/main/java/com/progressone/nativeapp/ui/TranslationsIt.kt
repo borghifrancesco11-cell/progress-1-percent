@@ -1399,5 +1399,6 @@ internal object TranslationsIt {
         "Sync now" to "Sincronizza ora",
         "Open app to add habits" to "Apri l'app per aggiungere abitudini",
         "GETTING STARTED" to "PER INIZIARE",
+        "AMOLED Black" to "Nero AMOLED",
     )
 }

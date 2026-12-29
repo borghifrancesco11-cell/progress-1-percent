@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
@@ -226,36 +227,39 @@ fun NativeRoot(
         },
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(containerColor = Glass, tonalElevation = 0.dp) {
-                    val navColors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Ice,
-                        selectedTextColor = Ice,
-                        indicatorColor = AccentWash,
-                        unselectedIconColor = Mist,
-                        unselectedTextColor = Mist
-                    )
-                    visibleTabs.forEach { tabRoute ->
-                        val isSelected = when (tabRoute) {
-                            is AppRoute.Today -> currentRoute is AppRoute.Today
-                            is AppRoute.Body -> currentRoute is AppRoute.Body
-                            is AppRoute.Mind -> currentRoute is AppRoute.Mind
-                            is AppRoute.Life -> currentRoute is AppRoute.Life
-                            else -> false
-                        }
-                        val (icon, label) = when (tabRoute) {
-                            is AppRoute.Today -> Icons.Rounded.Home to "Today"
-                            is AppRoute.Body -> Icons.Rounded.FitnessCenter to "Body"
-                            is AppRoute.Mind -> Icons.Rounded.AutoStories to "Mind"
-                            is AppRoute.Life -> Icons.Rounded.CalendarMonth to "Life"
-                            else -> Icons.Rounded.Home to "Today"
-                        }
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = { navigateTo(tabRoute) },
-                            icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(tr(label)) },
-                            colors = navColors
+                Column {
+                    HorizontalDivider(thickness = 0.5.dp, color = OutlineSubtle.copy(alpha = 0.5f))
+                    NavigationBar(containerColor = Night, tonalElevation = 0.dp) {
+                        val navColors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Ice,
+                            selectedTextColor = Ice,
+                            indicatorColor = AccentWash,
+                            unselectedIconColor = Mist,
+                            unselectedTextColor = Mist
                         )
+                        visibleTabs.forEach { tabRoute ->
+                            val isSelected = when (tabRoute) {
+                                is AppRoute.Today -> currentRoute is AppRoute.Today
+                                is AppRoute.Body -> currentRoute is AppRoute.Body
+                                is AppRoute.Mind -> currentRoute is AppRoute.Mind
+                                is AppRoute.Life -> currentRoute is AppRoute.Life
+                                else -> false
+                            }
+                            val (icon, label) = when (tabRoute) {
+                                is AppRoute.Today -> Icons.Rounded.Home to "Today"
+                                is AppRoute.Body -> Icons.Rounded.FitnessCenter to "Body"
+                                is AppRoute.Mind -> Icons.Rounded.AutoStories to "Mind"
+                                is AppRoute.Life -> Icons.Rounded.CalendarMonth to "Life"
+                                else -> Icons.Rounded.Home to "Today"
+                            }
+                            NavigationBarItem(
+                                selected = isSelected,
+                                onClick = { navigateTo(tabRoute) },
+                                icon = { Icon(icon, contentDescription = null) },
+                                label = { Text(tr(label)) },
+                                colors = navColors
+                            )
+                        }
                     }
                 }
             }
@@ -264,6 +268,7 @@ fun NativeRoot(
             if (showBottomBar) {
                 FloatingActionButton(
                     onClick = { showQuickAdd = true },
+                    shape = RoundedCornerShape(16.dp),
                     containerColor = Ice,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ) {

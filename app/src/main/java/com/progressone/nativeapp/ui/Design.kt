@@ -75,26 +75,26 @@ data class VisualStyle(
 
 object ThemeCatalog {
     val themes = listOf(
-        // Obsidian Pine dark anchored on ic_launcher_foreground.png (#92F8D5 / #206055 / #E3FFF7 on #07090C)
+        // Pure AMOLED Black dark theme with logo green strictly on focal details
         VisualStyle(
             key = "oled",
-            title = "Obsidian Pine",
+            title = "AMOLED Black",
             dark = true,
-            background = Color(0xFF07090C),
-            surface = Color(0xFF0E1312),
-            raised = Color(0xFF151D1B),
-            border = Color(0xFF22302C),
+            background = Color(0xFF000000),
+            surface = Color(0xFF101211),
+            raised = Color(0xFF191D1B),
+            border = Color(0xFF242A27),
             accent = Color(0xFF92F8D5),
             second = Color(0xFF3DD69E),
             third = Color(0xFFE0A446),
             danger = Color(0xFFF07171),
             text = Color(0xFFF1F5F3),
             muted = Color(0xFF8FA39C),
-            roundness = 14,
+            roundness = 20,
             glass = false,
             pine = Color(0xFF206055),
             highlight = Color(0xFFE3FFF7),
-            container = Color(0xFF163B34)
+            container = Color(0xFF12332C)
         ),
         // Botanical Paper light theme paired with deepened logo pine (AA contrast >= 4.5:1)
         VisualStyle(
@@ -312,7 +312,7 @@ fun editorialSerifStyle(
     letterSpacing = (-0.2).sp
 )
 
-/** Hero / hub header surface with restrained logo-pine hairline border. */
+/** Material 3 hero surface with restrained logo-pine hairline border. */
 @Composable
 fun HeroSurface(
     modifier: Modifier = Modifier,
@@ -320,8 +320,8 @@ fun HeroSurface(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val style = LocalVisualStyle.current
-    val shape = RoundedCornerShape(RadiusLg)
-    val borderColor = style.pine.copy(alpha = if (style.dark) 0.65f else 0.35f)
+    val shape = RoundedCornerShape(24.dp)
+    val borderColor = style.pine.copy(alpha = if (style.dark) 0.45f else 0.25f)
     Column(
         modifier = modifier
             .clip(shape)
@@ -333,7 +333,7 @@ fun HeroSurface(
                     .clickable(onClick = onClick)
                 else Modifier
             )
-            .padding(SpaceMd),
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(SpaceSm),
         content = content
     )
@@ -355,7 +355,7 @@ fun BrandArcMark(modifier: Modifier = Modifier, sizeDp: Dp = 22.dp) {
     }
 }
 
-/** Scrollable tonal pill strip shared by merged Body, Mind and Life hubs. */
+/** Material 3 capsule tab strip shared by merged Body, Mind and Life hubs. */
 @Composable
 fun <T> HubTabBar(
     tabs: List<Pair<T, String>>,
@@ -371,18 +371,16 @@ fun <T> HubTabBar(
         items(tabs.size) { index ->
             val (tab, label) = tabs[index]
             val active = tab == selected
-            val shape = RoundedCornerShape(RadiusLg)
+            val shape = RoundedCornerShape(50)
             val bg = if (active) AccentWash else Glass
-            val borderColor = if (active) Ice.copy(alpha = 0.55f) else OutlineSubtle
             val fg = if (active) Ice else Mist
             Box(
                 modifier = Modifier
-                    .heightIn(min = 44.dp)
+                    .heightIn(min = 40.dp)
                     .clip(shape)
                     .background(bg)
-                    .border(1.dp, borderColor, shape)
                     .clickable { onSelect(tab) }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -398,7 +396,49 @@ fun <T> HubTabBar(
     }
 }
 
-/** Flat editorial surface card; separation uses tonal hierarchy and spacing instead of glass/glow. */
+/** Material 3 equal-width segmented capsule row for sub-sections inside hubs. */
+@Composable
+fun <T> SegmentedTabRow(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(50))
+            .background(Glass)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        options.forEach { (value, label) ->
+            val active = value == selected
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (active) AccentWash else Color.Transparent)
+                    .clickable { onSelect(value) }
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    tr(label),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
+                    ),
+                    color = if (active) Ice else Mist,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** Material 3 filled tonal card: pure tonal elevation on AMOLED black, hairline only on light theme. */
 @Composable
 fun FrostCard(
     modifier: Modifier = Modifier,
@@ -407,14 +447,16 @@ fun FrostCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val style = LocalVisualStyle.current
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(20.dp)
     val bg = if (highlighted) style.raised else style.surface
-    val borderColor = if (highlighted) style.pine.copy(alpha = if (style.dark) 0.55f else 0.30f) else style.border
     Column(
         modifier = modifier
             .clip(shape)
             .background(bg)
-            .border(1.dp, borderColor, shape)
+            .then(
+                if (!style.dark) Modifier.border(1.dp, style.border, shape)
+                else Modifier
+            )
             .then(
                 if (onClick != null) Modifier
                     .defaultMinSize(minHeight = 48.dp)
@@ -497,8 +539,8 @@ fun ProgressRing(
     val highlight = style.highlight
     val totalSweep = 270f
     val startAngle = 135f
-    val defaultNumeralStyle = if (sizeDp >= 140.dp) {
-        MaterialTheme.typography.displaySmall.copy(
+    val defaultNumeralStyle = when {
+        sizeDp >= 140.dp -> MaterialTheme.typography.displaySmall.copy(
             fontFamily = AppFontFamily,
             fontSize = 42.sp,
             lineHeight = 46.sp,
@@ -506,8 +548,15 @@ fun ProgressRing(
             letterSpacing = (-1.2).sp,
             fontFeatureSettings = "tnum"
         )
-    } else {
-        MaterialTheme.typography.headlineSmall.copy(
+        sizeDp >= 110.dp -> MaterialTheme.typography.headlineLarge.copy(
+            fontFamily = AppFontFamily,
+            fontSize = 29.sp,
+            lineHeight = 33.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.8).sp,
+            fontFeatureSettings = "tnum"
+        )
+        else -> MaterialTheme.typography.headlineSmall.copy(
             fontFamily = AppFontFamily,
             fontWeight = FontWeight.Bold,
             fontFeatureSettings = "tnum"
@@ -515,10 +564,10 @@ fun ProgressRing(
     }
     Box(modifier = modifier.size(sizeDp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val stroke = (if (sizeDp >= 140.dp) {
-                (sizeDp.value * 0.085f).coerceIn(6f, 13f)
-            } else {
-                (sizeDp.value * 0.082f).coerceIn(5.5f, 10f)
+            val stroke = (when {
+                sizeDp >= 140.dp -> (sizeDp.value * 0.085f).coerceIn(6f, 13f)
+                sizeDp >= 110.dp -> 9f
+                else -> (sizeDp.value * 0.082f).coerceIn(5.5f, 10f)
             }).dp.toPx()
             val inset = stroke / 2f
             val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
@@ -561,7 +610,16 @@ fun ProgressRing(
 
 @Composable
 fun SmallStat(label: String, value: String, modifier: Modifier = Modifier, tint: Color = Ice) {
-    FrostCard(modifier) {
+    val style = LocalVisualStyle.current
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(style.surface)
+            .then(if (!style.dark) Modifier.border(1.dp, style.border, shape) else Modifier)
+            .padding(SpaceMd),
+        verticalArrangement = Arrangement.spacedBy(SpaceSm)
+    ) {
         Eyebrow(label)
         Text(
             value,
@@ -628,7 +686,7 @@ fun AppDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(RadiusLg),
+        shape = RoundedCornerShape(24.dp),
         title = { Text(tr(title), style = MaterialTheme.typography.headlineSmall) },
         text = { Text(tr(message), style = MaterialTheme.typography.bodyMedium, color = Mist) },
         confirmButton = {
@@ -679,7 +737,7 @@ fun FormField(
         label = { Text(tr(label)) },
         singleLine = singleLine,
         keyboardOptions = keyboardOptions,
-        shape = RoundedCornerShape(RadiusSm)
+        shape = RoundedCornerShape(14.dp)
     )
 }
 
@@ -688,7 +746,7 @@ fun BottomSheetFrame(title: String, onDismiss: () -> Unit, content: @Composable 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = RadiusLg, topEnd = RadiusLg),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = { BottomSheetDefaults.DragHandle(color = OutlineSubtle) }
     ) {
         Column(
