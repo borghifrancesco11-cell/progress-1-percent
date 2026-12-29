@@ -143,7 +143,7 @@ class TodayModuleCatalogTest {
             hourOfDay = 20,
         )
         assertEquals(2, picked.size)
-        assertEquals(AppRoute.Tasks, picked[0].route)
-        assertEquals(AppRoute.School, picked[1].route)
+        assertEquals(AppRoute.Life(LifeTab.TASKS), picked[0].route)
+        assertEquals(AppRoute.Mind(MindTab.SCHOOL), picked[1].route)
     }
 }

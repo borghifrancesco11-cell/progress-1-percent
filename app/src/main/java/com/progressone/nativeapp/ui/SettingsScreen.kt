@@ -393,7 +393,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
         item {
             FrostCard(Modifier.fillMaxWidth()) {
                 Eyebrow("APPEARANCE")
-                SectionHeading("Theme", "OLED Dark or Light. Mint is the accent.")
+                SectionHeading("Theme", "Obsidian Pine dark or Botanical Paper light — logo green at the center.")
                 ThemeCatalog.themes.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { item ->
@@ -496,7 +496,7 @@ fun SettingsScreen(store: LocalStore, onBack: () -> Unit, onReplayTutorial: () -
                     color = Mist,
                     style = MaterialTheme.typography.bodySmall
                 )
-                ModuleToggleGroup(store, ModulePreferences.home.filter { it.id == "quotes" })
+                ModuleToggleGroup(store, ModulePreferences.home.filter { it.id == "knowledge" || it.id == "quotes" })
             }
         }
         item {

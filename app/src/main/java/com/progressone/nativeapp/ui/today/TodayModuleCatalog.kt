@@ -4,6 +4,9 @@ import com.progressone.nativeapp.data.Metrics
 import com.progressone.nativeapp.data.SleepUtils
 import com.progressone.nativeapp.data.TaskHistory
 import com.progressone.nativeapp.ui.AppRoute
+import com.progressone.nativeapp.ui.BodyTab
+import com.progressone.nativeapp.ui.LifeTab
+import com.progressone.nativeapp.ui.MindTab
 import com.progressone.nativeapp.ui.AppSnapshot
 import com.progressone.nativeapp.ui.tr
 import com.progressone.nativeapp.ui.trf
@@ -86,7 +89,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = total == 0 || done == 0,
-            route = AppRoute.Track,
+            route = AppRoute.Life(LifeTab.HABITS),
         )
     }
 
@@ -116,7 +119,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = overdue == 0 && dueLeft == 0 && doneToday == 0,
-            route = AppRoute.Tasks,
+            route = AppRoute.Life(LifeTab.TASKS),
         )
     }
 
@@ -142,7 +145,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = activeChallenges.isEmpty() || doneToday == 0,
-            route = AppRoute.Progress(com.progressone.nativeapp.ui.ProgressTab.CHALLENGES),
+            route = AppRoute.Life(LifeTab.CHALLENGES),
         )
     }
 
@@ -170,7 +173,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = meals.isEmpty(),
-            route = AppRoute.Food,
+            route = AppRoute.Body(BodyTab.NUTRITION),
         )
     }
 
@@ -197,7 +200,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = todayWorkouts.isEmpty() && weekDays == 0,
-            route = AppRoute.Gym,
+            route = AppRoute.Body(BodyTab.TRAINING),
         )
     }
 
@@ -222,7 +225,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = lastSleep == null,
-            route = AppRoute.Sleep,
+            route = AppRoute.Body(BodyTab.SLEEP),
         )
     }
 
@@ -242,7 +245,7 @@ fun buildHomeModuleTiles(
             progress = null,
             tone = if (wornToday) TileTone.COMPLETE else if (pcs > 0) TileTone.ACTIVE else TileTone.NEUTRAL,
             isEmpty = pcs == 0 && !wornToday,
-            route = AppRoute.Wardrobe,
+            route = AppRoute.Life(LifeTab.WARDROBE),
         )
     }
 
@@ -271,7 +274,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = snapshot.subjects.isEmpty() && snapshot.grades.isEmpty() && snapshot.exams.isEmpty(),
-            route = AppRoute.School,
+            route = AppRoute.Mind(MindTab.SCHOOL),
         )
     }
 
@@ -296,7 +299,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = pdfCount == 0 && !cultureState.isPlaying,
-            route = AppRoute.Culture,
+            route = AppRoute.Mind(MindTab.LIBRARY),
         )
     }
 
@@ -324,7 +327,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = spent <= 0.0 && !hasBudget,
-            route = AppRoute.Money,
+            route = AppRoute.Life(LifeTab.MONEY),
         )
     }
 
@@ -348,7 +351,7 @@ fun buildHomeModuleTiles(
                 else -> TileTone.NEUTRAL
             },
             isEmpty = !socialHasPermission,
-            route = AppRoute.Social,
+            route = AppRoute.Mind(MindTab.FOCUS),
         )
     }
 

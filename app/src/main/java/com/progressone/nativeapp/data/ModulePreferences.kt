@@ -22,25 +22,25 @@ object ModulePreferences {
         FocusPreset(
             id = "essential",
             title = "Essential",
-            subtitle = "Habits & tasks only",
+            subtitle = "Habits, tasks & daily lesson",
             enabledModules = setOf(TRACK, "today"),
         ),
         FocusPreset(
             id = "fitness",
             title = "Fitness & Health",
-            subtitle = "Food, gym & sleep",
+            subtitle = "Body hub: food, gym & sleep",
             enabledModules = setOf(TRACK, "today", "food", "gym", "sleep"),
         ),
         FocusPreset(
             id = "student",
             title = "Student",
-            subtitle = "School, tasks & social",
+            subtitle = "Mind hub: lessons, school & focus",
             enabledModules = setOf(TRACK, "today", "school", "culture", "challenges", "social"),
         ),
         FocusPreset(
             id = "full",
             title = "Full Suite",
-            subtitle = "All modules enabled",
+            subtitle = "All hubs enabled",
             enabledModules = main.map { it.id }.toSet(),
         ),
     )
@@ -50,14 +50,15 @@ object ModulePreferences {
         AppModule("lists", "Wardrobe lists", "Packing and wishes"),
         AppModule("weather", "Weather", "Optional weather in Wardrobe"))
     val home = listOf(
+        AppModule("knowledge", "Daily Knowledge", "5-min micro-lessons, quizzes & wisdom"),
         AppModule("quotes", "Daily quotes", "Short daily quotes"),
         AppModule("summary", "Progress summary", "Extra progress report"),
         AppModule("insights", "Insights", "Additional information cards"))
     val all = main + wardrobe + home
     private val ids = all.map { it.id }.toSet()
     private val parents = mapOf("outfits" to listOf("wardrobe"), "mixmatch" to listOf("wardrobe","outfits"),
-        "lists" to listOf("wardrobe"), "weather" to listOf("wardrobe"), "quotes" to listOf("today"),
-        "summary" to listOf("today"), "insights" to listOf("today"))
+        "lists" to listOf("wardrobe"), "weather" to listOf("wardrobe"), "knowledge" to listOf("today"),
+        "quotes" to listOf("today"), "summary" to listOf("today"), "insights" to listOf("today"))
     fun settingKey(id: String): String = if (id == "school") "show_school" else "module_enabled_$id"
     fun selected(id: String, read: (String, String) -> String): Boolean =
         (id == TRACK || id == "today") || (id in ids && read(settingKey(id), "true") == "true")

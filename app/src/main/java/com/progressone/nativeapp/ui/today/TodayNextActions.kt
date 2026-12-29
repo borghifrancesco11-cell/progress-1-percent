@@ -5,6 +5,9 @@ import com.progressone.nativeapp.data.SleepUtils
 import com.progressone.nativeapp.data.TaskHistory
 import com.progressone.nativeapp.ui.AppRoute
 import com.progressone.nativeapp.ui.AppSnapshot
+import com.progressone.nativeapp.ui.BodyTab
+import com.progressone.nativeapp.ui.LifeTab
+import com.progressone.nativeapp.ui.MindTab
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -38,14 +41,14 @@ fun buildNextActions(
             id = "overdue_tasks",
             title = "Clear overdue tasks",
             subtitle = if (overdueTasks == 1) "1 overdue task waiting" else "$overdueTasks overdue tasks waiting",
-            route = AppRoute.Tasks
+            route = AppRoute.Life(LifeTab.TASKS)
         )
     } else if (!urgentOnly && todayPendingTasks > 0) {
         actions += NextAction(
             id = "today_tasks",
             title = "Complete today's tasks",
             subtitle = if (todayPendingTasks == 1) "1 task due today" else "$todayPendingTasks tasks due today",
-            route = AppRoute.Tasks
+            route = AppRoute.Life(LifeTab.TASKS)
         )
     }
 
@@ -57,7 +60,7 @@ fun buildNextActions(
                     id = "low_sleep",
                     title = "Protect your energy today",
                     subtitle = "Calibrates today's recovery score",
-                    route = AppRoute.Sleep
+                    route = AppRoute.Body(BodyTab.SLEEP)
                 )
             }
         }
@@ -75,7 +78,7 @@ fun buildNextActions(
                         id = "exam_soon",
                         title = "Upcoming exam",
                         subtitle = if (urgentDays == 0) "Today" else "In $urgentDays days",
-                        route = AppRoute.School
+                        route = AppRoute.Mind(MindTab.SCHOOL)
                     )
                 }
             }
@@ -92,7 +95,7 @@ fun buildNextActions(
                     id = "budget_over",
                     title = "Monthly budget exceeded",
                     subtitle = "Review spending in Money",
-                    route = AppRoute.Money
+                    route = AppRoute.Life(LifeTab.MONEY)
                 )
             }
         }
@@ -105,7 +108,7 @@ fun buildNextActions(
             id = "log_sleep",
             title = "Log last night's sleep",
             subtitle = "Calibrates today's recovery score",
-            route = AppRoute.Sleep
+            route = AppRoute.Body(BodyTab.SLEEP)
         )
     }
 
@@ -114,7 +117,7 @@ fun buildNextActions(
             id = "log_meal",
             title = "Log your first meal",
             subtitle = "Snap a photo, search or scan barcode",
-            route = AppRoute.Food
+            route = AppRoute.Body(BodyTab.NUTRITION)
         )
     }
 
@@ -123,7 +126,7 @@ fun buildNextActions(
             id = "log_workout",
             title = "Start today's workout",
             subtitle = "Open plan, template or quick photo",
-            route = AppRoute.Gym
+            route = AppRoute.Body(BodyTab.TRAINING)
         )
     }
 
@@ -135,7 +138,7 @@ fun buildNextActions(
             id = "habit_checkin",
             title = "Check in a habit",
             subtitle = if (left == 1) "1 habit left today" else "$left habits left today",
-            route = AppRoute.Track
+            route = AppRoute.Life(LifeTab.HABITS)
         )
     }
 
@@ -144,7 +147,7 @@ fun buildNextActions(
             id = "log_expense",
             title = "Review today's spending",
             subtitle = "Keep monthly budget on track",
-            route = AppRoute.Money
+            route = AppRoute.Life(LifeTab.MONEY)
         )
     }
 

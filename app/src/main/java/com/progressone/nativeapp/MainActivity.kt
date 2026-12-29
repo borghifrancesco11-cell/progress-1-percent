@@ -32,7 +32,7 @@ import com.progressone.nativeapp.ui.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** App shell with typed routes, 3-tab bottom bar, and unified quick-add FAB. */
+/** App shell with typed unified hubs (Today, Body, Mind, Life), TopBar Settings icon, and quick-add FAB. */
 class MainActivity : ComponentActivity() {
     private var requestedDestination by mutableStateOf<ReminderDestination?>(null)
     private var requestedRoute by mutableStateOf<String?>(null)
@@ -163,6 +163,7 @@ fun NativeRoot(
 
     val showChrome = currentRoute != AppRoute.Onboarding
     val showBottomBar = showChrome && currentRoute.isTopLevelTab
+    val visibleTabs = remember(revision) { AppRoute.visibleTopLevelTabs(enabled) }
 
     Scaffold(
         containerColor = Night,
@@ -170,18 +171,20 @@ fun NativeRoot(
             Surface(color = Night) {
                 Row(
                     Modifier.fillMaxWidth().statusBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (showChrome && !currentRoute.isTopLevelTab) {
-                        IconButton(onClick = navigateBack) {
+                        IconButton(onClick = navigateBack, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = tr("Back to Home")
+                                contentDescription = tr("Back")
                             )
                         }
                     }
                     if (currentRoute == AppRoute.Today || currentRoute == AppRoute.Onboarding) {
+                        BrandArcMark(sizeDp = 22.dp)
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             "Progress",
                             style = MaterialTheme.typography.titleLarge,
@@ -201,35 +204,59 @@ fun NativeRoot(
                         )
                     }
                     Spacer(Modifier.weight(1f))
+                    if (showBottomBar) {
+                        IconButton(
+                            onClick = { navigateTo(AppRoute.Settings) },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Settings,
+                                contentDescription = tr("Settings"),
+                                tint = Mist
+                            )
+                        }
+                    }
                 }
             }
         },
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(containerColor = Glass, tonalElevation = 0.dp) {
-                    NavigationBarItem(
-                        selected = currentRoute is AppRoute.Today,
-                        onClick = { navigateTo(AppRoute.Today) },
-                        icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
-                        label = { Text(tr("Today")) }
+                    val navColors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Ice,
+                        selectedTextColor = Ice,
+                        indicatorColor = AccentWash,
+                        unselectedIconColor = Mist,
+                        unselectedTextColor = Mist
                     )
-                    NavigationBarItem(
-                        selected = currentRoute is AppRoute.Progress,
-                        onClick = { navigateTo(AppRoute.Progress()) },
-                        icon = { Icon(Icons.Rounded.BarChart, contentDescription = null) },
-                        label = { Text(tr("Progress")) }
-                    )
-                    NavigationBarItem(
-                        selected = currentRoute is AppRoute.Settings,
-                        onClick = { navigateTo(AppRoute.Settings) },
-                        icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                        label = { Text(tr("Settings")) }
-                    )
+                    visibleTabs.forEach { tabRoute ->
+                        val isSelected = when (tabRoute) {
+                            is AppRoute.Today -> currentRoute is AppRoute.Today
+                            is AppRoute.Body -> currentRoute is AppRoute.Body
+                            is AppRoute.Mind -> currentRoute is AppRoute.Mind
+                            is AppRoute.Life -> currentRoute is AppRoute.Life
+                            else -> false
+                        }
+                        val (icon, label) = when (tabRoute) {
+                            is AppRoute.Today -> Icons.Rounded.Home to "Today"
+                            is AppRoute.Body -> Icons.Rounded.FitnessCenter to "Body"
+                            is AppRoute.Mind -> Icons.Rounded.AutoStories to "Mind"
+                            is AppRoute.Life -> Icons.Rounded.CalendarMonth to "Life"
+                            else -> Icons.Rounded.Home to "Today"
+                        }
+                        NavigationBarItem(
+                            selected = isSelected,
+                            onClick = { navigateTo(tabRoute) },
+                            icon = { Icon(icon, contentDescription = null) },
+                            label = { Text(tr(label)) },
+                            colors = navColors
+                        )
+                    }
                 }
             }
         },
         floatingActionButton = {
-            if (showBottomBar && currentRoute !is AppRoute.Settings) {
+            if (showBottomBar) {
                 FloatingActionButton(
                     onClick = { showQuickAdd = true },
                     containerColor = Ice,
@@ -264,47 +291,38 @@ fun NativeRoot(
                         })
                         AppRoute.Settings -> SettingsScreen(
                             store = store,
-                            onBack = { routeKey = AppRoute.Today.key },
+                            onBack = navigateBack,
                             onReplayTutorial = { routeKey = AppRoute.Onboarding.key }
                         )
-                        is AppRoute.Progress -> ProgressHubScreen(
+                        is AppRoute.Body -> BodyHubScreen(
                             store = store,
                             snapshot = snapshot,
                             isEnabled = enabled,
                             initialTab = selected.initialTab,
-                            onOpenRoute = navigateTo
+                            onOpenLegacy = openLegacy
                         )
-                        AppRoute.Modules -> ModulesScreen(
+                        is AppRoute.Mind -> MindHubScreen(
                             store = store,
                             snapshot = snapshot,
                             isEnabled = enabled,
-                            onOpen = navigateTo
+                            initialTab = selected.initialTab,
+                            onOpenLesson = { lessonId -> navigateTo(AppRoute.KnowledgeReader(lessonId)) }
                         )
-                        AppRoute.Track -> TrackScreen(
+                        is AppRoute.Life -> LifeHubScreen(
                             store = store,
                             snapshot = snapshot,
-                            onChallenges = { navigateTo(AppRoute.Progress(ProgressTab.CHALLENGES)) },
-                            showChallenges = enabled("challenges")
-                        )
-                        AppRoute.Wardrobe -> WardrobeScreen(store, snapshot)
-                        AppRoute.Food -> FoodScreen(store, snapshot, openLegacy)
-                        AppRoute.School -> SchoolScreen(store, snapshot)
-                        AppRoute.Money -> FinanceScreen(store, snapshot)
-                        AppRoute.Tasks -> TasksScreen(
-                            store = store,
-                            snapshot = snapshot,
+                            isEnabled = enabled,
+                            initialTab = selected.initialTab,
                             focusTaskId = requestedTaskId,
-                            onTaskFocusHandled = { requestedTaskId = null }
+                            onTaskFocusHandled = { requestedTaskId = null },
+                            onOpenRoute = navigateTo
                         )
-                        AppRoute.Gym -> GymScreen(
+                        is AppRoute.KnowledgeReader -> KnowledgeReaderScreen(
                             store = store,
-                            snapshot = snapshot,
-                            onBack = { routeKey = AppRoute.Today.key },
-                            onOpen = openLegacy
+                            lessonId = selected.lessonId,
+                            onBack = navigateBack,
+                            onOpenLesson = { nextId -> navigateTo(AppRoute.KnowledgeReader(nextId)) }
                         )
-                        AppRoute.Sleep -> SleepScreen(store, snapshot)
-                        AppRoute.Social -> SocialScreen(store)
-                        AppRoute.Culture -> CultureScreen(store)
                         AppRoute.Today -> TodayScreen(
                             store = store,
                             snapshot = snapshot,

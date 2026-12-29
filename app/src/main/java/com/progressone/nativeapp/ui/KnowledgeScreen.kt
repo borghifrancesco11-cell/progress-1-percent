@@ -390,7 +390,7 @@ private fun TodaySpotlightLessonCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Eyebrow("${tr("TODAY'S LESSON")} · ${lesson.discipline.label(lang).uppercase()} · ${lesson.readMinutes} ${tr("MIN")}", Ice)
-                    if (done && progress != null) {
+                    if (done) {
                         Surface(color = AccentWash, shape = RoundedCornerShape(RadiusSm)) {
                             Text(
                                 "✓ ${progress.quizScore}/${progress.quizTotal}",
@@ -458,7 +458,7 @@ private fun LessonRowCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = if (done) Mint else Mist
                     )
-                    if (done && progress != null) {
+                    if (done) {
                         Text(
                             "· ${progress.quizScore}/${progress.quizTotal}",
                             style = MaterialTheme.typography.labelSmall,
